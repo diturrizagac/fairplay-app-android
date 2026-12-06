@@ -4,6 +4,14 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// Default API base URL per environment. Override one from the command line or CI, for example
+// -Pfairplay.api.prod=https://staging.example/api/v1 (the property name is lowercase).
+val defaultApiBaseUrls = mapOf(
+    "LOCAL" to "http://10.0.2.2:8000/api/v1",
+    "DEV" to "https://fairplay-api-dev-development.up.railway.app/api/v1",
+    "PROD" to "https://fairplay-api-production-01fc.up.railway.app/api/v1",
+)
+
 android {
     namespace = "com.iturrizaga.fairplay"
     compileSdk = 36
@@ -20,6 +28,10 @@ android {
         // Debug builds hit the local API unless overridden with -Pfairplay.env=dev|prod.
         val env = (project.findProperty("fairplay.env") as String?) ?: "local"
         buildConfigField("String", "FAIRPLAY_ENV", "\"$env\"")
+        defaultApiBaseUrls.forEach { (name, default) ->
+            val url = (project.findProperty("fairplay.api.${name.lowercase()}") as String?) ?: default
+            buildConfigField("String", "API_BASE_URL_$name", "\"$url\"")
+        }
     }
 
     buildTypes {

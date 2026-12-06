@@ -2,10 +2,11 @@ package com.iturrizaga.fairplay.core.network
 
 import com.iturrizaga.fairplay.BuildConfig
 
+/** API base URLs come from build.gradle.kts (API_BASE_URL_*), overridable per build. */
 enum class AppEnvironment(val baseUrl: String) {
-    LOCAL("http://10.0.2.2:8000/api/v1"),
-    DEV("https://fairplay-api-dev-development.up.railway.app/api/v1"),
-    PROD("https://fairplay-api-production-01fc.up.railway.app/api/v1");
+    LOCAL(BuildConfig.API_BASE_URL_LOCAL),
+    DEV(BuildConfig.API_BASE_URL_DEV),
+    PROD(BuildConfig.API_BASE_URL_PROD);
 
     companion object {
         /** Release builds always use PROD; see FAIRPLAY_ENV in app/build.gradle.kts. */
