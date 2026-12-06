@@ -42,5 +42,28 @@ The instrumentation test is still the Android Studio template.
 
 ## Release
 
-See [../docs/RELEASE_CHECKLIST.md](../docs/RELEASE_CHECKLIST.md). Signing is not configured in the
-repository yet (blocker B5). Bump `versionName` and `versionCode` for each upload.
+See [../docs/RELEASE_CHECKLIST.md](../docs/RELEASE_CHECKLIST.md). Bump `versionName` and `versionCode` for each upload.
+
+### Signing the release build
+
+The upload keystore is never stored in the repository. `assembleRelease` signs the APK only when all four
+values are set, either as Gradle properties or as environment variables:
+
+| Gradle property | Environment variable | Value |
+|---|---|---|
+| `fairplay.keystore.path` | `FAIRPLAY_KEYSTORE_PATH` | Path to the `.jks` keystore file |
+| `fairplay.keystore.password` | `FAIRPLAY_KEYSTORE_PASSWORD` | Keystore password |
+| `fairplay.key.alias` | `FAIRPLAY_KEY_ALIAS` | Key alias inside the keystore |
+| `fairplay.key.password` | `FAIRPLAY_KEY_PASSWORD` | Key password |
+
+```bash
+./gradlew bundleRelease \
+  -Pfairplay.keystore.path=/secure/path/fairplay-upload.jks \
+  -Pfairplay.keystore.password=... \
+  -Pfairplay.key.alias=fairplay-upload \
+  -Pfairplay.key.password=...
+```
+
+If any value is missing, the release build stays unsigned (`app-release-unsigned.apk`). CI runs
+`assembleRelease` without these secrets, so it still succeeds. Keep the keystore and its passwords in a
+password manager or the CI secret store; `*.jks` and `*.keystore` are ignored by git.

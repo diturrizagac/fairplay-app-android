@@ -13,3 +13,7 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Release signing keys. Never commit them.
+*.jks
+*.keystore

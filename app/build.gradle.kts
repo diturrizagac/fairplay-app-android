@@ -12,6 +12,16 @@ val defaultApiBaseUrls = mapOf(
     "PROD" to "https://fairplay-api-production-01fc.up.railway.app/api/v1",
 )
 
+// Release signing comes from Gradle properties (-Pfairplay.keystore.path=...) or the matching environment
+// variables. Without all four the release build stays unsigned, so CI can still run assembleRelease.
+fun releaseSigningSetting(property: String, envName: String): String? =
+    ((project.findProperty(property) as String?) ?: System.getenv(envName))?.takeIf { it.isNotBlank() }
+
+val releaseKeystorePath = releaseSigningSetting("fairplay.keystore.path", "FAIRPLAY_KEYSTORE_PATH")
+val releaseStorePassword = releaseSigningSetting("fairplay.keystore.password", "FAIRPLAY_KEYSTORE_PASSWORD")
+val releaseKeyAlias = releaseSigningSetting("fairplay.key.alias", "FAIRPLAY_KEY_ALIAS")
+val releaseKeyPassword = releaseSigningSetting("fairplay.key.password", "FAIRPLAY_KEY_PASSWORD")
+
 android {
     namespace = "com.iturrizaga.fairplay"
     compileSdk = 36
@@ -34,8 +44,22 @@ android {
         }
     }
 
+    signingConfigs {
+        if (releaseKeystorePath != null && releaseStorePassword != null &&
+            releaseKeyAlias != null && releaseKeyPassword != null
+        ) {
+            create("release") {
+                storeFile = file(releaseKeystorePath)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             buildConfigField("String", "FAIRPLAY_ENV", "\"prod\"")
             isMinifyEnabled = false
             proguardFiles(
