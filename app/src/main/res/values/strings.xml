@@ -16,7 +16,7 @@
     <string name="signup_name">Full name</string>
     <string name="signup_email">Email</string>
     <string name="signup_password">Password</string>
-    <string name="signup_password_min">Minimum 6 characters</string>
+    <string name="signup_password_min">Minimum %1$d characters</string>
     <string name="signup_confirm_password">Confirm password</string>
     <string name="signup_create_button">Create Account</string>
     <string name="signup_has_account">Already have an account?</string>

@@ -18,6 +18,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.iturrizaga.fairplay.R
 import com.iturrizaga.fairplay.features.auth.AuthState
+import com.iturrizaga.fairplay.features.auth.SIGNUP_MIN_PASSWORD_LENGTH
+import com.iturrizaga.fairplay.features.auth.canSignup
 import com.iturrizaga.fairplay.ui.theme.FairplayTheme
 
 @Composable
@@ -105,7 +107,7 @@ fun SignupScreen(
         )
 
         Text(
-            text = stringResource(R.string.signup_password_min),
+            text = stringResource(R.string.signup_password_min, SIGNUP_MIN_PASSWORD_LENGTH),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -169,19 +171,6 @@ fun SignupScreen(
             }
         }
     }
-}
-
-private fun canSignup(
-    name: String,
-    email: String,
-    password: String,
-    confirmPassword: String
-): Boolean {
-    return name.isNotEmpty() &&
-        email.isNotEmpty() &&
-        password.isNotEmpty() &&
-        password.length >= 6 &&
-        password == confirmPassword
 }
 
 @Preview
