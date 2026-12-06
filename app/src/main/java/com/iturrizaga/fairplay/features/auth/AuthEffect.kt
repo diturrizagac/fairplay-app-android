@@ -63,7 +63,7 @@ suspend fun authEffect(
         sessionStore.clear()
         emptyList()
     }
-    is AuthAction.SessionExpired -> {
+    is AuthAction.SessionExpired, is AuthAction.AccountDeleted -> {
         client.token = null
         sessionStore.clear()
         emptyList()

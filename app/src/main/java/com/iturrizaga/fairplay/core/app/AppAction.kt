@@ -10,6 +10,7 @@ import com.iturrizaga.fairplay.features.navigation.NavigationAction
 import com.iturrizaga.fairplay.features.onboarding.OnboardingAction
 import com.iturrizaga.fairplay.features.players.PlayerDetailAction
 import com.iturrizaga.fairplay.features.players.PlayerListAction
+import com.iturrizaga.fairplay.features.profile.ProfileAction
 import com.iturrizaga.fairplay.features.teamarrangement.TeamArrangementAction
 
 sealed class AppAction {
@@ -18,6 +19,7 @@ sealed class AppAction {
     data class Onboarding(val action: OnboardingAction) : AppAction()
     data class PlayerList(val action: PlayerListAction) : AppAction()
     data class PlayerDetail(val action: PlayerDetailAction) : AppAction()
+    data class Profile(val action: ProfileAction) : AppAction()
     data class MatchList(val action: MatchListAction) : AppAction()
     data class MatchRegistration(val action: MatchRegistrationAction) : AppAction()
     data class MatchCreation(val action: MatchCreationAction) : AppAction()

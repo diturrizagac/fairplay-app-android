@@ -25,6 +25,12 @@
 
     <!-- Profile -->
     <string name="profile_logout">Sign Out</string>
+    <string name="profile_delete_account">Delete account</string>
+    <string name="profile_delete_account_title">Delete your account?</string>
+    <string name="profile_delete_account_message">This permanently deletes your account, player profile and match registrations. It cannot be undone. Enter your password to confirm.</string>
+    <string name="profile_delete_account_confirm">Delete</string>
+    <string name="profile_delete_account_error_password">The password is incorrect.</string>
+    <string name="profile_delete_account_error_generic">Couldn\'t delete your account. Try again.</string>
 
     <!-- Language picker -->
     <string name="language_title">Language</string>

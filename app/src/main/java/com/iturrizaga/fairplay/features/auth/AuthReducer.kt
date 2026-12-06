@@ -14,6 +14,7 @@ fun authReducer(state: AuthState, action: AuthAction): AuthState = when (action)
     )
     is AuthAction.LoginFailure   -> state.copy(isLoading = false, error = action.error)
     is AuthAction.Logout         -> AuthState()
+    is AuthAction.AccountDeleted -> AuthState()
     is AuthAction.SessionExpired ->
         if (state.session == AppSession.AUTHENTICATED) AuthState(isSessionExpired = true) else state
     is AuthAction.ClearError     -> state.copy(error = null, isSessionExpired = false)

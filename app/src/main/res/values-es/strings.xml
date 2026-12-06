@@ -23,6 +23,12 @@
 
     <!-- Profile -->
     <string name="profile_logout">Cerrar sesión</string>
+    <string name="profile_delete_account">Eliminar cuenta</string>
+    <string name="profile_delete_account_title">¿Eliminar tu cuenta?</string>
+    <string name="profile_delete_account_message">Esto elimina permanentemente tu cuenta, tu perfil de jugador y tus inscripciones a partidos. No se puede deshacer. Ingresa tu contraseña para confirmar.</string>
+    <string name="profile_delete_account_confirm">Eliminar</string>
+    <string name="profile_delete_account_error_password">La contraseña es incorrecta.</string>
+    <string name="profile_delete_account_error_generic">No se pudo eliminar tu cuenta. Inténtalo de nuevo.</string>
 
     <!-- Language picker -->
     <string name="language_title">Idioma</string>

@@ -31,6 +31,14 @@ class AuthReducerTest {
         assertEquals(AuthState(), state)
     }
 
+    @Test fun accountDeleted_resetsStateWithoutFlaggingExpiry() {
+        val state = authReducer(
+            AuthState(currentUser = makeUser(), token = "t", session = AppSession.AUTHENTICATED),
+            AuthAction.AccountDeleted
+        )
+        assertEquals(AuthState(), state)
+    }
+
     @Test fun sessionExpired_logsOutAndFlagsMessage() {
         val state = authReducer(
             AuthState(currentUser = makeUser(), token = "t", session = AppSession.AUTHENTICATED),

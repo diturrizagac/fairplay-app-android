@@ -67,6 +67,15 @@ class AuthEffectTest {
         assertNull(store.token)
     }
 
+    @Test fun accountDeleted_clearsTokenWithoutCallingServer() = runBlocking<Unit> {
+        val client = FakeAPIClient().apply { token = "t" }
+        val store = FakeSessionStore("t")
+        authEffect(AuthState(), AuthAction.AccountDeleted, client, store)
+        assertFalse(client.logoutCalled)
+        assertNull(client.token)
+        assertNull(store.token)
+    }
+
     @Test fun sessionExpired_clearsTokenWithoutCallingServer() = runBlocking<Unit> {
         val client = FakeAPIClient().apply { token = "t" }
         val store = FakeSessionStore("t")

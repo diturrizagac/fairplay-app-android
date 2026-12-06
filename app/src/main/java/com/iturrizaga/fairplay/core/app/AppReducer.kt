@@ -9,6 +9,7 @@ import com.iturrizaga.fairplay.features.navigation.navigationReducer
 import com.iturrizaga.fairplay.features.onboarding.onboardingReducer
 import com.iturrizaga.fairplay.features.players.playerDetailReducer
 import com.iturrizaga.fairplay.features.players.playerListReducer
+import com.iturrizaga.fairplay.features.profile.profileReducer
 import com.iturrizaga.fairplay.features.teamarrangement.teamArrangementReducer
 
 fun appReducer(state: AppState, action: AppAction): AppState = when (action) {
@@ -17,6 +18,7 @@ fun appReducer(state: AppState, action: AppAction): AppState = when (action) {
     is AppAction.Onboarding      -> state.copy(onboarding      = onboardingReducer(state.onboarding, action.action))
     is AppAction.PlayerList      -> state.copy(playerList      = playerListReducer(state.playerList, action.action))
     is AppAction.PlayerDetail    -> state.copy(playerDetail    = playerDetailReducer(state.playerDetail, action.action))
+    is AppAction.Profile         -> state.copy(profile         = profileReducer(state.profile, action.action))
     is AppAction.MatchList       -> state.copy(matchList       = matchListReducer(state.matchList, action.action))
     is AppAction.MatchRegistration -> state.copy(matchRegistration = matchRegistrationReducer(state.matchRegistration, action.action))
     is AppAction.MatchCreation   -> state.copy(matchCreation   = matchCreationReducer(state.matchCreation, action.action))

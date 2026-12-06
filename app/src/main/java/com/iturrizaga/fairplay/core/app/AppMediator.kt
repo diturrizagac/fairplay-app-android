@@ -11,6 +11,7 @@ import com.iturrizaga.fairplay.features.navigation.NavigationAction
 import com.iturrizaga.fairplay.features.onboarding.OnboardingAction
 import com.iturrizaga.fairplay.features.players.PlayerDetailAction
 import com.iturrizaga.fairplay.features.players.PlayerListAction
+import com.iturrizaga.fairplay.features.profile.ProfileAction
 import com.iturrizaga.fairplay.features.teamarrangement.TeamArrangementAction
 
 private fun push(route: AppRoute) = AppAction.Navigation(NavigationAction.Push(route))
@@ -51,6 +52,10 @@ fun makeMediator(): Effect<AppState, AppAction> = { state, action ->
             is MatchFinishAction.Cancel -> listOf(pop)
             else -> emptyList()
         }
+        is AppAction.Profile -> when (action.action) {
+            is ProfileAction.DeleteAccountSucceeded -> listOf(AppAction.Auth(AuthAction.AccountDeleted))
+            else -> emptyList()
+        }
         is AppAction.PlayerList -> when (val a = action.action) {
             is PlayerListAction.ShowDetail -> listOf(
                 AppAction.PlayerDetail(PlayerDetailAction.Load(a.player)),
@@ -73,11 +78,12 @@ private fun authRoutes(action: AuthAction): List<AppAction> = when (action) {
         ) else listOf(mirrorUser, AppAction.Navigation(NavigationAction.ClearStack))
     }
     // Back to initial state so the next account never sees this one's data.
-    is AuthAction.Logout, is AuthAction.SessionExpired -> listOf(
+    is AuthAction.Logout, is AuthAction.SessionExpired, is AuthAction.AccountDeleted -> listOf(
         AppAction.Navigation(NavigationAction.ClearStack),
         AppAction.Onboarding(OnboardingAction.Reset),
         AppAction.PlayerList(PlayerListAction.Reset),
         AppAction.PlayerDetail(PlayerDetailAction.Reset),
+        AppAction.Profile(ProfileAction.Reset),
         AppAction.MatchList(MatchListAction.Reset),
         AppAction.MatchRegistration(MatchRegistrationAction.Reset),
         AppAction.MatchCreation(MatchCreationAction.Reset),

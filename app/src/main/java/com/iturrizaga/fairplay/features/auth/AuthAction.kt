@@ -9,5 +9,7 @@ sealed class AuthAction {
     data class LoginFailure(val error: String) : AuthAction()
     data object Logout : AuthAction()
     data object SessionExpired : AuthAction()
+    /** The server deleted the account; its token is no longer valid, so no logout call is made. */
+    data object AccountDeleted : AuthAction()
     data object ClearError : AuthAction()
 }

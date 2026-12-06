@@ -38,6 +38,8 @@ interface APIClient {
     suspend fun signup(email: String, password: String, name: String): Pair<AuthUser, String>
     suspend fun login(email: String, password: String): Pair<AuthUser, String>
     suspend fun logout()
+    /** Deletes the account after re-checking [password]. Throws [APIError.InvalidPassword] on a wrong password. */
+    suspend fun deleteAccount(password: String)
 
     // Players
     /** Returns the new player's id. */
@@ -91,6 +93,16 @@ class HttpAPIClient(environment: AppEnvironment, private val languageProvider: (
 
     override suspend fun logout(): Unit = withContext(Dispatchers.IO) {
         postVoid("/auth/logout")
+    }
+
+    override suspend fun deleteAccount(password: String): Unit = withContext(Dispatchers.IO) {
+        val body = JSONObject().put("password", password)
+        try {
+            // A 401 here means the password was wrong, not that the session expired: don't log the user out.
+            send("DELETE", "/auth/me", body, reportUnauthorized = false)
+        } catch (_: APIError.Unauthorized) {
+            throw APIError.InvalidPassword()
+        }
     }
 
     // MARK: - Players
@@ -247,7 +259,13 @@ class HttpAPIClient(environment: AppEnvironment, private val languageProvider: (
         send("DELETE", path)
     }
 
-    private fun send(method: String, path: String, body: JSONObject? = null, authorized: Boolean = true): String {
+    private fun send(
+        method: String,
+        path: String,
+        body: JSONObject? = null,
+        authorized: Boolean = true,
+        reportUnauthorized: Boolean = true
+    ): String {
         val conn = URL(baseUrl + path).openConnection() as HttpURLConnection
         try {
             conn.requestMethod = method
@@ -267,18 +285,18 @@ class HttpAPIClient(environment: AppEnvironment, private val languageProvider: (
             val response = (if (code in 200..299) conn.inputStream else conn.errorStream)
                 ?.bufferedReader()?.readText() ?: ""
             NetworkLogger.logResponse(code, conn.url.toString(), response)
-            validate(code, response, sentToken = authorized && token != null)
+            validate(code, response, reportUnauthorized = reportUnauthorized && authorized && token != null)
             return response
         } finally {
             conn.disconnect()
         }
     }
 
-    private fun validate(code: Int, body: String, sentToken: Boolean) {
+    private fun validate(code: Int, body: String, reportUnauthorized: Boolean) {
         if (code in 200..299) return
         when (code) {
             401 -> {
-                if (sentToken) _unauthorizedEvents.tryEmit(Unit)
+                if (reportUnauthorized) _unauthorizedEvents.tryEmit(Unit)
                 throw APIError.Unauthorized()
             }
             else -> {

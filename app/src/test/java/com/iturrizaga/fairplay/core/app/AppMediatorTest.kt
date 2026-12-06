@@ -18,6 +18,8 @@ import com.iturrizaga.fairplay.features.onboarding.OnboardingAction
 import com.iturrizaga.fairplay.features.players.PlayerDetailState
 import com.iturrizaga.fairplay.features.players.PlayerListAction
 import com.iturrizaga.fairplay.features.players.PlayerListState
+import com.iturrizaga.fairplay.features.profile.ProfileAction
+import com.iturrizaga.fairplay.features.profile.ProfileState
 import com.iturrizaga.fairplay.support.makeMatch
 import com.iturrizaga.fairplay.support.makePlayer
 import com.iturrizaga.fairplay.support.makeTeam
@@ -108,6 +110,14 @@ class AppMediatorTest {
         assertFalse(state.auth.isSessionExpired)
     }
 
+    @Test fun accountDeleted_resetsEveryFeatureAndReturnsToAuth() = runBlocking<Unit> {
+        val state = dispatch(AppAction.Profile(ProfileAction.DeleteAccountSucceeded), loggedInStateWithData())
+        assertInitialFeatureState(state)
+        assertEquals(AppSession.UNAUTHENTICATED, state.auth.session)
+        assertNull(state.auth.token)
+        assertFalse(state.auth.isSessionExpired)
+    }
+
     @Test fun sessionExpired_resetsEveryFeatureAndFlagsMessage() = runBlocking<Unit> {
         val state = dispatch(AppAction.Auth(AuthAction.SessionExpired), loggedInStateWithData())
         assertInitialFeatureState(state)
@@ -121,6 +131,7 @@ class AppMediatorTest {
         state = dispatch(AppAction.MatchList(MatchListAction.MarkRegistered("m1")), state)
         state = dispatch(AppAction.PlayerList(PlayerListAction.FetchSuccess(listOf(makePlayer()))), state)
         state = dispatch(AppAction.PlayerList(PlayerListAction.ShowDetail(makePlayer())), state)
+        state = dispatch(AppAction.Profile(ProfileAction.ShowDeleteAccount), state)
         state = dispatch(AppAction.MatchList(MatchListAction.ShowRegistration(makeMatch())), state)
         state = dispatch(AppAction.MatchCreation(MatchCreationAction.SetName("Jueves")), state)
         state = dispatch(AppAction.Onboarding(OnboardingAction.Setup(makeUser(playerId = null), "t")), state)
@@ -135,6 +146,7 @@ class AppMediatorTest {
         assertTrue(state.navigation.stack.isEmpty())
         assertEquals(PlayerListState(), state.playerList)
         assertEquals(PlayerDetailState(), state.playerDetail)
+        assertEquals(ProfileState(), state.profile)
         assertEquals(MatchListState(), state.matchList)
         assertEquals(MatchRegistrationState(), state.matchRegistration)
         assertEquals(TeamArrangementState(), state.teamArrangement)

@@ -10,6 +10,7 @@ import com.iturrizaga.fairplay.features.navigation.NavigationState
 import com.iturrizaga.fairplay.features.onboarding.OnboardingState
 import com.iturrizaga.fairplay.features.players.PlayerDetailState
 import com.iturrizaga.fairplay.features.players.PlayerListState
+import com.iturrizaga.fairplay.features.profile.ProfileState
 import com.iturrizaga.fairplay.features.teamarrangement.TeamArrangementState
 
 data class AppState(
@@ -18,6 +19,7 @@ data class AppState(
     val onboarding: OnboardingState = OnboardingState(),
     val playerList: PlayerListState = PlayerListState(),
     val playerDetail: PlayerDetailState = PlayerDetailState(),
+    val profile: ProfileState = ProfileState(),
     val matchList: MatchListState = MatchListState(),
     val matchRegistration: MatchRegistrationState = MatchRegistrationState(),
     val matchCreation: MatchCreationState = MatchCreationState(),

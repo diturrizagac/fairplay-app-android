@@ -105,8 +105,10 @@ private fun Home(state: AppState, send: (AppAction) -> Unit) {
                 user = user,
                 player = state.playerList.players.firstOrNull { it.id == user?.playerId },
                 language = state.language,
+                profile = state.profile,
                 onLanguageChange = { send(AppAction.SetLanguage(it)) },
                 onLogout = { send(AppAction.Auth(AuthAction.Logout)) },
+                onProfileAction = { send(AppAction.Profile(it)) },
                 modifier = modifier
             )
         }
