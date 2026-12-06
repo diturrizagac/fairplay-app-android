@@ -42,7 +42,7 @@ The instrumentation test is still the Android Studio template.
 
 ## Release
 
-See [../docs/RELEASE_CHECKLIST.md](../docs/RELEASE_CHECKLIST.md). Bump `versionName` and `versionCode` for each upload.
+See [the release checklist](https://github.com/diturrizagac/fairplay-api/blob/main/docs/release/RELEASE_CHECKLIST.md). Bump `versionName` and `versionCode` for each upload.
 
 ### Signing the release build
 
