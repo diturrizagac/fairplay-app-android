@@ -11,6 +11,7 @@ fun matchListReducer(state: MatchListState, action: MatchListAction): MatchListS
     is MatchListAction.Unregister        -> state.copy(registeredMatchIds = state.registeredMatchIds - action.matchId)
     is MatchListAction.UnregisterFailure ->
         state.copy(registeredMatchIds = state.registeredMatchIds + action.matchId, error = action.error)
+    is MatchListAction.CancelMatchFailure -> state.copy(error = action.error)
     is MatchListAction.AddMatch          -> state.copy(matches = state.matches + action.match)
     is MatchListAction.UpdateMatch       -> {
         val exists = state.matches.any { it.id == action.match.id }
@@ -23,6 +24,7 @@ fun matchListReducer(state: MatchListState, action: MatchListAction): MatchListS
         if (state.currentUserId == action.userId) state.copy(isAdmin = action.isAdmin)
         else state.copy(currentUserId = action.userId, isAdmin = action.isAdmin, registeredMatchIds = emptySet())
             .syncingRegistrations(state.matches)
+    is MatchListAction.CancelMatch,
     is MatchListAction.ShowRegistration,
     is MatchListAction.ShowCreation,
     is MatchListAction.ShowArrangement,

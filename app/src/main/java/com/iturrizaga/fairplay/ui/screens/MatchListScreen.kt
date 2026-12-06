@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -151,9 +152,17 @@ private fun PlayerActions(match: Match, isRegistered: Boolean, onAction: (MatchL
 @Composable
 private fun AdminActions(match: Match, onAction: (MatchListAction) -> Unit) {
     when (match.status) {
-        MatchStatus.CREATED -> if (match.isFull) {
-            TextButton(onClick = { onAction(MatchListAction.ShowArrangement(match)) }) {
-                Text(stringResource(R.string.match_arrange_teams))
+        MatchStatus.CREATED -> {
+            if (match.isFull) {
+                TextButton(onClick = { onAction(MatchListAction.ShowArrangement(match)) }) {
+                    Text(stringResource(R.string.match_arrange_teams))
+                }
+            }
+            TextButton(
+                onClick = { onAction(MatchListAction.CancelMatch(match.id)) },
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+            ) {
+                Text(stringResource(R.string.match_cancel))
             }
         }
         MatchStatus.READY -> {

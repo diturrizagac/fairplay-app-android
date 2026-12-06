@@ -12,6 +12,11 @@ suspend fun matchListEffect(state: MatchListState, action: MatchListAction, clie
         } catch (e: Exception) {
             listOf(MatchListAction.UnregisterFailure(action.matchId, e.message ?: "Error al cancelar la inscripción."))
         }
+        is MatchListAction.CancelMatch -> try {
+            listOf(MatchListAction.UpdateMatch(client.cancelMatch(action.matchId)))
+        } catch (e: Exception) {
+            listOf(MatchListAction.CancelMatchFailure(e.message ?: "Error al cancelar el partido."))
+        }
         else -> emptyList()
     }
 

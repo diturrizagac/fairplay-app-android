@@ -11,6 +11,8 @@ sealed class MatchListAction {
     data class MarkRegistered(val matchId: String) : MatchListAction()
     data class Unregister(val matchId: String) : MatchListAction()
     data class UnregisterFailure(val matchId: String, val error: String) : MatchListAction()
+    data class CancelMatch(val matchId: String) : MatchListAction()
+    data class CancelMatchFailure(val error: String) : MatchListAction()
     data class AddMatch(val match: Match) : MatchListAction()
     data class UpdateMatch(val match: Match) : MatchListAction()
     data class SetFilter(val filter: MatchListFilter) : MatchListAction()

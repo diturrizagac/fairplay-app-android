@@ -125,6 +125,7 @@
     <string name="match_history_empty_title">Aún no hay partidos finalizados</string>
     <string name="match_unregister">Cancelar inscripción</string>
     <string name="match_arrange_teams">Armar equipos</string>
+    <string name="match_cancel">Cancelar partido</string>
     <string name="match_view_teams">Ver equipos</string>
     <string name="match_enter_result">Cargar resultado</string>
     <string name="match_new">Nuevo partido</string>

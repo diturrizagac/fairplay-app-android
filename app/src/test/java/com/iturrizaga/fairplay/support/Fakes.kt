@@ -31,6 +31,8 @@ class FakeAPIClient : APIClient {
     var deleteAccountResult: Result<Unit> = Result.success(Unit)
     var deletedWithPassword: String? = null
     var unregisteredMatchId: String? = null
+    var cancelledMatchId: String? = null
+    var cancelMatchResult: Result<Match> = Result.failure(IllegalStateException("not stubbed"))
     var finishedWith: List<FinishTeamInput>? = null
 
     override suspend fun fetchCurrentUser(): AuthUser = currentUserResult.getOrThrow()
@@ -49,6 +51,10 @@ class FakeAPIClient : APIClient {
     override suspend fun registerForMatch(matchId: String): Unit = unexpected()
     override suspend fun unregisterFromMatch(matchId: String) { unregisteredMatchId = matchId }
     override suspend fun arrangeTeams(matchId: String): Match = unexpected()
+    override suspend fun cancelMatch(matchId: String): Match {
+        cancelledMatchId = matchId
+        return cancelMatchResult.getOrThrow()
+    }
     override suspend fun finishMatch(matchId: String, teams: List<FinishTeamInput>): Match {
         finishedWith = teams
         return makeMatch(id = matchId, status = MatchStatus.FINISHED)

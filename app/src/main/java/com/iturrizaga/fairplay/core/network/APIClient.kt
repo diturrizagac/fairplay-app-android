@@ -56,6 +56,8 @@ interface APIClient {
     // Admin: match lifecycle
     suspend fun arrangeTeams(matchId: String): Match
     suspend fun finishMatch(matchId: String, teams: List<FinishTeamInput>): Match
+    /** Only works on CREATED matches; the server rejects other statuses. */
+    suspend fun cancelMatch(matchId: String): Match
 }
 
 class HttpAPIClient(environment: AppEnvironment, private val languageProvider: () -> Language = { Language.ENGLISH }) : APIClient {
@@ -165,6 +167,10 @@ class HttpAPIClient(environment: AppEnvironment, private val languageProvider: (
             })
         }
         postObject("/matches/$matchId/finish", JSONObject().put("teams", teamsJson)).toMatch()
+    }
+
+    override suspend fun cancelMatch(matchId: String): Match = withContext(Dispatchers.IO) {
+        postObject("/matches/$matchId/cancel", null).toMatch()
     }
 
     // MARK: - Parsing
