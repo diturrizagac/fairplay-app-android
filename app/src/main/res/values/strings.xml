@@ -7,7 +7,6 @@
     <string name="auth_email">Email</string>
     <string name="auth_password">Password</string>
     <string name="auth_login_button">Sign In</string>
-    <string name="auth_forgot_password">Forgot your password?</string>
     <string name="auth_no_account">Don\'t have an account?</string>
     <string name="auth_signup_link">Sign Up</string>
 

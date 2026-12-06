@@ -126,11 +126,6 @@ fun AuthScreen(
             }
         }
 
-        // Forgot password button
-        TextButton(onClick = { }) {
-            Text(stringResource(R.string.auth_forgot_password))
-        }
-
         Spacer(modifier = Modifier.height(16.dp))
 
         // Sign up footer
