@@ -17,3 +17,6 @@ local.properties
 # Release signing keys. Never commit them.
 *.jks
 *.keystore
+
+# Codex task worktrees
+.claude/worktrees/
