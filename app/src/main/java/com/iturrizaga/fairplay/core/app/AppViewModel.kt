@@ -3,7 +3,6 @@ package com.iturrizaga.fairplay.core.app
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.iturrizaga.fairplay.core.localization.Language
 import com.iturrizaga.fairplay.core.network.APIClient
 import com.iturrizaga.fairplay.core.network.AppEnvironment
 import com.iturrizaga.fairplay.core.network.HttpAPIClient
@@ -26,15 +25,16 @@ import com.iturrizaga.fairplay.features.teamarrangement.teamArrangementEffect
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-private const val PREF_LANGUAGE = "app_language"
-
 class AppViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val prefs = application.getSharedPreferences("fairplay", android.content.Context.MODE_PRIVATE)
+    private val languagePreferences = object : LanguagePreferenceStore {
+        private val prefs = application.getSharedPreferences("fairplay", android.content.Context.MODE_PRIVATE)
 
-    private fun savedLanguage(): Language {
-        val code = prefs.getString(PREF_LANGUAGE, null) ?: return Language.system
-        return Language.fromCode(code)
+        override fun savedLanguageCode(): String? = prefs.getString(PREF_LANGUAGE, null)
+
+        override fun saveLanguageCode(code: String) {
+            prefs.edit().putString(PREF_LANGUAGE, code).apply()
+        }
     }
 
     private val client: APIClient by lazy {
@@ -46,10 +46,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val store = Store(
         initialState = AppState(
             auth = AuthState(session = AppSession.RESTORING),
-            language = savedLanguage()
+            language = languagePreferences.savedLanguage()
         ),
         reducer = ::appReducer,
         effects = listOf(
+            languagePreferenceEffect(languagePreferences),
             scopedEffect(
                 stateSelector  = { it.auth },
                 actionExtractor = { (it as? AppAction.Auth)?.action },
@@ -117,9 +118,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun send(action: AppAction) {
-        if (action is AppAction.SetLanguage) {
-            prefs.edit().putString(PREF_LANGUAGE, action.language.code).apply()
-        }
         store.send(action)
     }
 
