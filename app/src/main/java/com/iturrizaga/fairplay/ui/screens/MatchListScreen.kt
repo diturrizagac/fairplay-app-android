@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -30,6 +29,7 @@ import com.iturrizaga.fairplay.core.models.MatchStatus
 import com.iturrizaga.fairplay.features.matches.MatchListAction
 import com.iturrizaga.fairplay.features.matches.MatchListFilter
 import com.iturrizaga.fairplay.features.matches.MatchListState
+import com.iturrizaga.fairplay.ui.components.GlassCard
 import com.iturrizaga.fairplay.ui.components.ErrorText
 import com.iturrizaga.fairplay.ui.components.LoadingState
 import com.iturrizaga.fairplay.ui.components.MessageState
@@ -100,7 +100,7 @@ private fun MatchCard(
     isAdmin: Boolean,
     onAction: (MatchListAction) -> Unit
 ) {
-    Card(
+    GlassCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onAction(MatchListAction.ShowRegistration(match)) }

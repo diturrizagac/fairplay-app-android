@@ -86,7 +86,6 @@ fun GlassCard(
     Box(
         modifier = modifier
             .glassSurface(GlassShape, hazeState = null, blurAllowed = false)
-            .padding(16.dp)
     ) {
         content()
     }

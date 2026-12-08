@@ -14,7 +14,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -30,6 +29,7 @@ import com.iturrizaga.fairplay.R
 import com.iturrizaga.fairplay.core.models.Team
 import com.iturrizaga.fairplay.features.matchfinish.MatchFinishAction
 import com.iturrizaga.fairplay.features.matchfinish.MatchFinishState
+import com.iturrizaga.fairplay.ui.components.GlassCard
 import com.iturrizaga.fairplay.ui.components.DetailScaffold
 import com.iturrizaga.fairplay.ui.components.ErrorText
 
@@ -63,7 +63,7 @@ fun MatchFinishScreen(state: MatchFinishState, onAction: (MatchFinishAction) -> 
 
 @Composable
 private fun TeamResultCard(team: Team, state: MatchFinishState, onAction: (MatchFinishAction) -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
+    GlassCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(team.name, style = MaterialTheme.typography.titleMedium)
             Stepper(

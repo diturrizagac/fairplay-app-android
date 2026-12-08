@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -25,6 +24,7 @@ import com.iturrizaga.fairplay.core.models.Team
 import com.iturrizaga.fairplay.core.models.displayName
 import com.iturrizaga.fairplay.features.teamarrangement.TeamArrangementAction
 import com.iturrizaga.fairplay.features.teamarrangement.TeamArrangementState
+import com.iturrizaga.fairplay.ui.components.GlassCard
 import com.iturrizaga.fairplay.ui.components.DetailScaffold
 import com.iturrizaga.fairplay.ui.components.ErrorText
 
@@ -71,7 +71,7 @@ fun TeamArrangementScreen(state: TeamArrangementState, onAction: (TeamArrangemen
 
 @Composable
 private fun TeamCard(team: Team) {
-    Card(Modifier.fillMaxWidth()) {
+    GlassCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(team.name, style = MaterialTheme.typography.titleMedium)
             team.members.forEach { member ->
