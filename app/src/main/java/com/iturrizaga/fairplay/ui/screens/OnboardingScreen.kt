@@ -2,6 +2,7 @@ package com.iturrizaga.fairplay.ui.screens
 
 import android.app.DatePickerDialog
 import android.widget.DatePicker
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -198,7 +199,9 @@ private fun BirthDatePage(
     birthDate: Long,
     onDateSelected: (Long) -> Unit
 ) {
-    val context = LocalContext.current
+    // Dialogs need the Activity as their context: MainActivity overrides LocalContext
+    // with a locale-configured context that is not an Activity, which crashes on show().
+    val dialogContext = LocalActivity.current ?: LocalContext.current
     val cal = Calendar.getInstance().apply { timeInMillis = birthDate }
     val formatted = remember(birthDate) {
         SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()).format(Date(birthDate))
@@ -240,7 +243,7 @@ private fun BirthDatePage(
         OutlinedButton(
             onClick = {
                 DatePickerDialog(
-                    context,
+                    dialogContext,
                     { _: DatePicker, year, month, day ->
                         val selected = Calendar.getInstance().apply {
                             set(year, month, day, 0, 0, 0)

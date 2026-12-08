@@ -2,6 +2,7 @@ package com.iturrizaga.fairplay.ui.screens
 
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,12 +35,13 @@ import java.util.Calendar
 
 @Composable
 fun MatchCreationScreen(state: MatchCreationState, onAction: (MatchCreationAction) -> Unit) {
-    val context = LocalContext.current
+    // Dialogs need the Activity as their context (see BirthDatePage in OnboardingScreen).
+    val dialogContext = LocalActivity.current ?: LocalContext.current
 
     fun pickDateTime() {
         val calendar = Calendar.getInstance().apply { timeInMillis = state.date }
-        DatePickerDialog(context, { _, year, month, day ->
-            TimePickerDialog(context, { _, hour, minute ->
+        DatePickerDialog(dialogContext, { _, year, month, day ->
+            TimePickerDialog(dialogContext, { _, hour, minute ->
                 calendar.set(year, month, day, hour, minute, 0)
                 onAction(MatchCreationAction.SetDate(calendar.timeInMillis))
             }, calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE), true).show()
