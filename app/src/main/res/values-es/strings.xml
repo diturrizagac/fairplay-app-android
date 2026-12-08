@@ -129,6 +129,7 @@
     <string name="match_view_teams">Ver equipos</string>
     <string name="match_enter_result">Cargar resultado</string>
     <string name="match_new">Nuevo partido</string>
+    <string name="match_summon">Convocar</string>
     <string name="match_registration_roster">Inscritos (%1$d/%2$d)</string>
     <string name="match_registration_already">Ya estás inscrito en este partido.</string>
     <string name="match_registration_closed">Las inscripciones de este partido están cerradas.</string>
