@@ -22,7 +22,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import com.iturrizaga.fairplay.ui.theme.Aqua
+import com.iturrizaga.fairplay.ui.theme.Cloud
+import com.iturrizaga.fairplay.ui.theme.Floodlight
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -96,9 +98,9 @@ fun MessageState(
 @Composable
 fun StatusChip(status: MatchStatus) {
     val color = when (status) {
-        MatchStatus.CREATED -> Color(0xFF1E88E5)
-        MatchStatus.READY -> Color(0xFFFB8C00)
-        MatchStatus.FINISHED -> Color(0xFF757575)
+        MatchStatus.CREATED -> Aqua
+        MatchStatus.READY -> Floodlight
+        MatchStatus.FINISHED -> Cloud.copy(alpha = 0.5f)
     }
     AssistChip(
         onClick = {},
