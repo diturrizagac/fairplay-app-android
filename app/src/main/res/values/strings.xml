@@ -131,6 +131,7 @@
     <string name="match_view_teams">View teams</string>
     <string name="match_enter_result">Enter result</string>
     <string name="match_new">New match</string>
+    <string name="match_summon">Call up</string>
     <string name="match_registration_roster">Registered players (%1$d/%2$d)</string>
     <string name="match_registration_already">You\'re registered for this match.</string>
     <string name="match_registration_closed">Registration is closed for this match.</string>
