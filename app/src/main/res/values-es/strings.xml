@@ -1,6 +1,6 @@
 <resources>
     <!-- Auth -->
-    <string name="auth_title">FairPlay</string>
+    <string name="auth_title">Convocados</string>
     <string name="auth_subtitle">Inicia sesión para continuar</string>
     <string name="auth_email">Correo electrónico</string>
     <string name="auth_password">Contraseña</string>

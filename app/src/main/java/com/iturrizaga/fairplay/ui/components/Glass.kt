@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -29,6 +30,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.iturrizaga.fairplay.ui.theme.Aqua
+import com.iturrizaga.fairplay.ui.theme.Cloud
 import com.iturrizaga.fairplay.ui.theme.Coral
 import com.iturrizaga.fairplay.ui.theme.Dusk
 import com.iturrizaga.fairplay.ui.theme.Midnight
@@ -127,7 +129,10 @@ fun GlassBottomBar(
 @Composable
 fun ConvocadosBackdrop(content: @Composable () -> Unit) {
     val hazeState = remember { HazeState() }
-    CompositionLocalProvider(LocalHazeState provides hazeState) {
+    CompositionLocalProvider(
+        LocalHazeState provides hazeState,
+        LocalContentColor provides Cloud
+    ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
