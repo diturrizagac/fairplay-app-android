@@ -9,12 +9,17 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Cake
+import androidx.compose.material.icons.filled.PanTool
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.SportsSoccer
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -177,10 +182,20 @@ private fun PositionCard(
         shape = RoundedCornerShape(16.dp),
         color = containerColor,
         modifier = modifier
-            .height(88.dp)
+            .height(104.dp)
             .clickable { onTap() }
     ) {
-        Box(contentAlignment = Alignment.Center) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Icon(
+                imageVector = position.icon(),
+                contentDescription = null,
+                tint = contentColor,
+                modifier = Modifier.size(28.dp)
+            )
+            Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = position.displayName(),
                 style = MaterialTheme.typography.bodyMedium.copy(
@@ -191,6 +206,13 @@ private fun PositionCard(
             )
         }
     }
+}
+
+private fun PlayerPosition.icon(): ImageVector = when (this) {
+    PlayerPosition.GOALKEEPER -> Icons.Filled.PanTool
+    PlayerPosition.DEFENDER -> Icons.Filled.Shield
+    PlayerPosition.MIDFIELDER -> Icons.Filled.SwapHoriz
+    PlayerPosition.FORWARD -> Icons.Filled.Bolt
 }
 
 @Composable
