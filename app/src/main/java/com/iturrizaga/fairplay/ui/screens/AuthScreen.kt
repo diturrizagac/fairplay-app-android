@@ -10,7 +10,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import com.iturrizaga.fairplay.ui.components.Wordmark
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -45,17 +48,13 @@ fun AuthScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)
     ) {
         // Header
-        Icon(
-            imageVector = Icons.Filled.SportsSoccer,
+        Image(
+            painter = painterResource(R.drawable.ic_launcher_foreground),
             contentDescription = null,
-            modifier = Modifier.size(64.dp),
-            tint = MaterialTheme.colorScheme.primary
+            modifier = Modifier.size(120.dp)
         )
 
-        Text(
-            text = stringResource(R.string.auth_title),
-            style = MaterialTheme.typography.headlineLarge
-        )
+        Wordmark(label = stringResource(R.string.auth_title))
 
         Text(
             text = stringResource(R.string.auth_subtitle),

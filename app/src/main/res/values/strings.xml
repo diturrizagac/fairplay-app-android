@@ -2,7 +2,7 @@
     <string name="app_name">Fairplay</string>
 
     <!-- Auth -->
-    <string name="auth_title">FairPlay</string>
+    <string name="auth_title">Convocados</string>
     <string name="auth_subtitle">Sign in to continue</string>
     <string name="auth_email">Email</string>
     <string name="auth_password">Password</string>
