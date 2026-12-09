@@ -1,0 +1,203 @@
+package com.iturrizaga.fairplay.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.iturrizaga.fairplay.R
+import com.iturrizaga.fairplay.ui.theme.Aqua
+import com.iturrizaga.fairplay.ui.theme.Cloud
+import com.iturrizaga.fairplay.ui.theme.ConvocadosShapes
+import com.iturrizaga.fairplay.ui.theme.ConvocadosSpacing
+import com.iturrizaga.fairplay.ui.theme.Coral
+import com.iturrizaga.fairplay.ui.theme.Dusk
+import com.iturrizaga.fairplay.ui.theme.Floodlight
+import com.iturrizaga.fairplay.ui.theme.Midnight
+import com.iturrizaga.fairplay.ui.theme.RedCard
+
+enum class TagTone(internal val background: Color, internal val foreground: Color = Midnight) {
+    GLASS(Color.White.copy(alpha = 0.16f), Cloud),
+    CORAL(Coral),
+    AQUA(Aqua),
+    FLOODLIGHT(Floodlight),
+    CLOUD(Cloud),
+    ERROR(RedCard)
+}
+
+@Composable
+fun GlassTag(
+    text: String,
+    modifier: Modifier = Modifier,
+    tone: TagTone = TagTone.GLASS,
+    icon: ImageVector? = null
+) {
+    Row(
+        modifier = modifier
+            .background(tone.background, ConvocadosShapes.Tag)
+            .padding(horizontal = 9.dp, vertical = 5.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (icon != null) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(11.dp), tint = tone.foreground)
+        }
+        Text(text, color = tone.foreground, style = MaterialTheme.typography.labelSmall)
+    }
+}
+
+@Composable
+fun StatusBadge(text: String, tone: TagTone, modifier: Modifier = Modifier) {
+    GlassTag(text = text, tone = tone, modifier = modifier)
+}
+
+data class AvatarData(
+    val initials: String,
+    val color: Color,
+    val contentDescription: String? = null
+)
+
+@Composable
+fun Avatar(
+    data: AvatarData,
+    modifier: Modifier = Modifier,
+    size: Dp = 34.dp
+) {
+    val shape = ConvocadosShapes.Capsule
+    val label = data.contentDescription
+    val accessibility = if (label != null) {
+        Modifier.clearAndSetSemantics { contentDescription = label }
+    } else {
+        Modifier
+    }
+    Box(
+        modifier = modifier
+            .then(accessibility)
+            .size(size)
+            .clip(shape)
+            .background(data.color)
+            .border(2.dp, Dusk, shape),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = data.initials,
+            color = Midnight,
+            style = MaterialTheme.typography.labelMedium.copy(fontSize = (size.value * 0.36f).sp),
+            maxLines = 1
+        )
+    }
+}
+
+/** Pass visible avatars in display order, including an overflow label when needed. */
+@Composable
+fun AvatarStack(
+    avatars: List<AvatarData>,
+    modifier: Modifier = Modifier,
+    size: Dp = 34.dp
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(-ConvocadosSpacing.XSmall),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        avatars.forEach { Avatar(data = it, size = size) }
+    }
+}
+
+internal fun spotsProgress(occupied: Int, capacity: Int): Float =
+    if (capacity > 0) occupied.coerceIn(0, capacity).toFloat() / capacity else 0f
+
+@Composable
+fun SpotsProgressBar(occupied: Int, capacity: Int, modifier: Modifier = Modifier) {
+    val progress = spotsProgress(occupied, capacity)
+    val shape = ConvocadosShapes.Capsule
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(9.dp)
+            .clip(shape)
+            .background(Color.White.copy(alpha = 0.15f))
+            .semantics { progressBarRangeInfo = ProgressBarRangeInfo(progress, 0f..1f) }
+    ) {
+        Box(Modifier.fillMaxWidth(progress).fillMaxHeight().background(Coral))
+    }
+}
+
+@Composable
+fun SectionHeader(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        modifier = modifier.semantics { heading() },
+        color = Cloud.copy(alpha = 0.60f),
+        style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, letterSpacing = 1.2.sp)
+    )
+}
+
+@Preview(locale = "es-rPE", widthDp = 200, heightDp = 80)
+@Composable
+private fun GlassTagPreview() = ComponentPreview {
+    GlassTag(text = "4.7", icon = Icons.Outlined.StarOutline)
+}
+
+@Preview(locale = "es-rPE", widthDp = 200, heightDp = 80)
+@Composable
+private fun StatusBadgePreview() = ComponentPreview {
+    StatusBadge(text = stringResource(R.string.match_status_created), tone = TagTone.AQUA)
+}
+
+@Preview(widthDp = 200, heightDp = 110)
+@Composable
+private fun AvatarPreview() = ComponentPreview {
+    Avatar(AvatarData("DI", Coral), size = 42.dp)
+}
+
+@Preview(widthDp = 200, heightDp = 80)
+@Composable
+private fun AvatarStackPreview() = ComponentPreview {
+    AvatarStack(
+        listOf(
+            AvatarData("DI", Coral),
+            AvatarData("MA", Aqua),
+            AvatarData("JP", Floodlight),
+            AvatarData("LU", Cloud),
+            AvatarData("+8", Color.White.copy(alpha = 0.28f))
+        )
+    )
+}
+
+@Preview(widthDp = 390, heightDp = 70)
+@Composable
+private fun SpotsProgressBarPreview() = ComponentPreview { SpotsProgressBar(12, 14) }
+
+@Preview(locale = "es-rPE", widthDp = 260, heightDp = 70)
+@Composable
+private fun SectionHeaderPreview() = ComponentPreview {
+    SectionHeader(stringResource(R.string.auth_title).uppercase())
+}

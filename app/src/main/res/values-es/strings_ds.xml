@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ds_tab_matches">Partidos</string>
+    <string name="ds_show_password">Mostrar contraseña</string>
+    <string name="ds_hide_password">Ocultar contraseña</string>
+</resources>
