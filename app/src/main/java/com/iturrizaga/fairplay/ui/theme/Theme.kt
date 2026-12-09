@@ -12,7 +12,7 @@ private val ConvocadosColorScheme = darkColorScheme(
     tertiary = Floodlight,
     onTertiary = Midnight,
     error = RedCard,
-    onError = Cloud,
+    onError = Midnight,
     background = Midnight,
     onBackground = Cloud,
     surface = Dusk,
@@ -27,6 +27,7 @@ fun FairplayTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = ConvocadosColorScheme,
         typography = Typography,
+        shapes = MaterialShapes,
         content = content
     )
 }
