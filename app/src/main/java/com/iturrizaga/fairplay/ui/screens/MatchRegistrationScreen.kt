@@ -29,6 +29,16 @@ import com.iturrizaga.fairplay.ui.components.ErrorText
 import com.iturrizaga.fairplay.ui.components.StatusChip
 import com.iturrizaga.fairplay.ui.components.formatMatchDate
 import com.iturrizaga.fairplay.ui.components.formatPerformance
+import com.iturrizaga.fairplay.ui.components.GlassCard
+import com.iturrizaga.fairplay.ui.components.InlineErrorBanner
+import com.iturrizaga.fairplay.ui.components.PrimaryButton
+import com.iturrizaga.fairplay.ui.components.SecondaryGlassButton
+import com.iturrizaga.fairplay.ui.components.SectionHeader
+import com.iturrizaga.fairplay.ui.components.SpotsProgressBar
+import com.iturrizaga.fairplay.ui.components.StatRow
+import com.iturrizaga.fairplay.ui.theme.Aqua
+import com.iturrizaga.fairplay.ui.theme.Cloud
+import com.iturrizaga.fairplay.ui.theme.RedCard
 
 @Composable
 fun MatchRegistrationScreen(
@@ -47,44 +57,57 @@ fun MatchRegistrationScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             StatusChip(match.status)
-            Text(formatMatchDate(match.date), style = MaterialTheme.typography.titleMedium)
-            Text(match.location, style = MaterialTheme.typography.bodyLarge)
-            Text(stringResource(match.matchType.nameRes), style = MaterialTheme.typography.bodyMedium)
-
-            HorizontalDivider()
-            Text(
-                stringResource(R.string.match_registration_roster, match.registeredCount, match.maxPlayers),
-                style = MaterialTheme.typography.titleSmall
-            )
-            match.registeredPlayers.forEach { player ->
-                Row(Modifier.fillMaxWidth()) {
-                    Text(player.name, modifier = Modifier.weight(1f))
-                    Text(
-                        "${player.position.displayName()} · ${formatPerformance(player.performance)}",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+            Text(formatMatchDate(match.date), style = MaterialTheme.typography.headlineSmall, color = Cloud)
+            GlassCard(Modifier.fillMaxWidth()) {
+                Column {
+                    StatRow(stringResource(R.string.match_creation_location_section), match.location)
+                    StatRow(stringResource(R.string.match_creation_type_section), stringResource(match.matchType.nameRes))
+                    StatRow(
+                        stringResource(R.string.match_creation_players_section),
+                        "${match.registeredCount}/${match.maxPlayers}",
+                        showDivider = false
                     )
                 }
             }
-            HorizontalDivider()
+            SpotsProgressBar(occupied = match.registeredCount, capacity = match.maxPlayers)
+
+            SectionHeader(stringResource(R.string.match_registration_roster, match.registeredCount, match.maxPlayers))
+            if (match.registeredPlayers.isNotEmpty()) {
+                GlassCard(Modifier.fillMaxWidth()) {
+                    Column {
+                        match.registeredPlayers.forEachIndexed { index, player ->
+                            StatRow(
+                                label = player.name,
+                                value = "${player.position.displayName()} · ${formatPerformance(player.performance)}",
+                                showDivider = index < match.registeredPlayers.lastIndex
+                            )
+                        }
+                    }
+                }
+            }
 
             when {
-                isRegistered -> Text(stringResource(R.string.match_registration_already), color = MaterialTheme.colorScheme.primary)
-                match.status != MatchStatus.CREATED -> Text(stringResource(R.string.match_registration_closed))
-                match.isFull -> Text(stringResource(R.string.match_full), color = MaterialTheme.colorScheme.error)
+                isRegistered -> Text(stringResource(R.string.match_registration_already), color = Aqua)
+                match.status != MatchStatus.CREATED -> Text(stringResource(R.string.match_registration_closed), color = Cloud.copy(alpha = 0.62f))
+                match.isFull -> Text(stringResource(R.string.match_full), color = RedCard)
                 else -> {
-                    Text(stringResource(R.string.match_registration_subtitle), style = MaterialTheme.typography.bodyMedium)
-                    ErrorText(state.error)
-                    Button(
+                    Text(
+                        stringResource(R.string.match_registration_subtitle),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Cloud.copy(alpha = 0.62f)
+                    )
+                    state.error?.let { InlineErrorBanner(title = it) }
+                    PrimaryButton(
+                        text = stringResource(R.string.match_registration_confirm),
                         onClick = { onAction(MatchRegistrationAction.Confirm) },
-                        enabled = !state.isConfirming,
+                        loading = state.isConfirming,
                         modifier = Modifier.fillMaxWidth()
-                    ) {
-                        if (state.isConfirming) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                        else Text(stringResource(R.string.match_registration_confirm))
-                    }
-                    OutlinedButton(onClick = { onAction(MatchRegistrationAction.Cancel) }, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.match_registration_cancel))
-                    }
+                    )
+                    SecondaryGlassButton(
+                        text = stringResource(R.string.match_registration_cancel),
+                        onClick = { onAction(MatchRegistrationAction.Cancel) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             }
         }
