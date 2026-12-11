@@ -55,6 +55,12 @@ import com.iturrizaga.fairplay.ui.theme.Cloud
 import com.iturrizaga.fairplay.ui.theme.Coral
 import com.iturrizaga.fairplay.ui.theme.Floodlight
 import com.iturrizaga.fairplay.ui.theme.Midnight
+import com.iturrizaga.fairplay.ui.components.SpotsProgressBar
+import com.iturrizaga.fairplay.ui.components.StatusBadge
+import com.iturrizaga.fairplay.ui.components.TagTone
+import com.iturrizaga.fairplay.ui.components.PrimaryButton
+import com.iturrizaga.fairplay.ui.components.SecondaryGlassButton
+import com.iturrizaga.fairplay.ui.components.DestructiveButton
 
 @Composable
 fun MatchListScreen(
@@ -176,16 +182,7 @@ private fun MatchCard(
             Text(match.location, style = MaterialTheme.typography.bodyMedium, color = Cloud.copy(alpha = 0.7f))
             Text(stringResource(match.matchType.nameRes), style = MaterialTheme.typography.bodySmall)
             if (match.status == MatchStatus.CREATED) {
-                Box(
-                    Modifier.fillMaxWidth().height(9.dp).clip(CircleShape)
-                        .background(Cloud.copy(alpha = 0.15f))
-                ) {
-                    Box(
-                        Modifier.fillMaxWidth(
-                            if (match.maxPlayers > 0) (match.registeredCount.toFloat() / match.maxPlayers).coerceIn(0f, 1f) else 0f
-                        ).height(9.dp).clip(CircleShape).background(Coral)
-                    )
-                }
+                SpotsProgressBar(occupied = match.registeredCount, capacity = match.maxPlayers)
             }
             match.teams.takeIf { match.status == MatchStatus.FINISHED }?.let { teams ->
                 Text(
@@ -203,52 +200,40 @@ private fun MatchCard(
 
 @Composable
 private fun StatusPill(match: Match) {
-    val (background, foreground) = when {
-        match.status == MatchStatus.CREATED && match.isFull -> Cloud to Midnight
-        match.status == MatchStatus.CREATED -> if (match.registeredCount > 0) Aqua to Midnight else Coral to Midnight
-        match.status == MatchStatus.READY -> Floodlight to Midnight
-        else -> Cloud.copy(alpha = 0.18f) to Cloud
+    val tone = when {
+        match.status == MatchStatus.CREATED && match.isFull -> TagTone.CLOUD
+        match.status == MatchStatus.CREATED -> if (match.registeredCount > 0) TagTone.AQUA else TagTone.CORAL
+        match.status == MatchStatus.READY -> TagTone.FLOODLIGHT
+        else -> TagTone.GLASS
     }
     val label = if (match.status == MatchStatus.CREATED && match.isFull) {
         stringResource(R.string.match_full)
     } else {
         stringResource(match.status.nameRes)
     }
-    Text(
-        label.uppercase(),
-        modifier = Modifier.clip(CircleShape).background(background).padding(horizontal = 10.dp, vertical = 5.dp),
-        color = foreground,
-        fontSize = 11.sp,
-        fontWeight = FontWeight.ExtraBold
-    )
+    StatusBadge(text = label.uppercase(), tone = tone)
 }
 
 @Composable
 private fun PlayerActions(match: Match, isRegistered: Boolean, onAction: (MatchListAction) -> Unit) {
     if (match.status != MatchStatus.CREATED) return
     when {
-        isRegistered -> OutlinedButton(
+        isRegistered -> SecondaryGlassButton(
+            text = stringResource(R.string.match_unregister),
             onClick = { onAction(MatchListAction.Unregister(match.id)) },
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp)
-        ) {
-            Icon(Icons.Filled.Check, contentDescription = null)
-            Spacer(Modifier.size(8.dp))
-            Text(stringResource(R.string.match_unregister), fontWeight = FontWeight.Bold)
-        }
+            icon = Icons.Filled.Check,
+            modifier = Modifier.fillMaxWidth()
+        )
         match.isFull -> Text(
             stringResource(R.string.match_full),
             color = Cloud,
             modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)
         )
-        else -> Button(
+        else -> PrimaryButton(
+            text = stringResource(R.string.match_register),
             onClick = { onAction(MatchListAction.ShowRegistration(match)) },
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Coral, contentColor = Midnight)
-        ) {
-            Text(stringResource(R.string.match_register), fontWeight = FontWeight.Bold)
-        }
+            modifier = Modifier.fillMaxWidth()
+        )
     }
 }
 
@@ -257,26 +242,31 @@ private fun AdminActions(match: Match, onAction: (MatchListAction) -> Unit) {
     when (match.status) {
         MatchStatus.CREATED -> {
             if (match.isFull) {
-                TextButton(onClick = { onAction(MatchListAction.ShowArrangement(match)) }) {
-                    Icon(Icons.Filled.Groups, contentDescription = null)
-                    Spacer(Modifier.size(4.dp))
-                    Text(stringResource(R.string.match_arrange_teams))
-                }
+                SecondaryGlassButton(
+                    text = stringResource(R.string.match_arrange_teams),
+                    onClick = { onAction(MatchListAction.ShowArrangement(match)) },
+                    icon = Icons.Filled.Groups,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
-            TextButton(
+            DestructiveButton(
+                text = stringResource(R.string.match_cancel),
                 onClick = { onAction(MatchListAction.CancelMatch(match.id)) },
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-            ) { Text(stringResource(R.string.match_cancel)) }
+                modifier = Modifier.fillMaxWidth()
+            )
         }
         MatchStatus.READY -> {
-            TextButton(onClick = { onAction(MatchListAction.ShowArrangement(match)) }) {
-                Icon(Icons.Filled.Groups, contentDescription = null)
-                Spacer(Modifier.size(4.dp))
-                Text(stringResource(R.string.match_view_teams))
-            }
-            TextButton(onClick = { onAction(MatchListAction.ShowFinish(match)) }) {
-                Text(stringResource(R.string.match_enter_result))
-            }
+            SecondaryGlassButton(
+                text = stringResource(R.string.match_view_teams),
+                onClick = { onAction(MatchListAction.ShowArrangement(match)) },
+                icon = Icons.Filled.Groups,
+                modifier = Modifier.fillMaxWidth()
+            )
+            SecondaryGlassButton(
+                text = stringResource(R.string.match_enter_result),
+                onClick = { onAction(MatchListAction.ShowFinish(match)) },
+                modifier = Modifier.fillMaxWidth()
+            )
         }
         MatchStatus.FINISHED -> Unit
     }
