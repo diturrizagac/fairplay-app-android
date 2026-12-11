@@ -27,6 +27,17 @@ import com.iturrizaga.fairplay.features.teamarrangement.TeamArrangementState
 import com.iturrizaga.fairplay.ui.components.GlassCard
 import com.iturrizaga.fairplay.ui.components.DetailScaffold
 import com.iturrizaga.fairplay.ui.components.ErrorText
+import com.iturrizaga.fairplay.ui.components.EmptyState
+import com.iturrizaga.fairplay.ui.components.InlineErrorBanner
+import com.iturrizaga.fairplay.ui.components.PrimaryButton
+import com.iturrizaga.fairplay.ui.components.SecondaryGlassButton
+import com.iturrizaga.fairplay.ui.components.StatRow
+import com.iturrizaga.fairplay.ui.theme.Cloud
+import com.iturrizaga.fairplay.ui.theme.ConvocadosSpacing
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Shuffle
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.graphics.Color
 
 @Composable
 fun TeamArrangementScreen(state: TeamArrangementState, onAction: (TeamArrangementAction) -> Unit) {
@@ -40,31 +51,35 @@ fun TeamArrangementScreen(state: TeamArrangementState, onAction: (TeamArrangemen
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(stringResource(R.string.team_arrangement_title), style = MaterialTheme.typography.titleLarge)
+            Text(match.name, style = MaterialTheme.typography.headlineMedium, color = Cloud)
             if (match.teams.isEmpty()) {
-                Text(stringResource(R.string.team_arrangement_empty))
-                if (!match.isFull) {
-                    Text(
-                        stringResource(R.string.team_arrangement_needs_players, match.registeredCount, match.maxPlayers),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                EmptyState(
+                    title = stringResource(R.string.team_arrangement_empty),
+                    icon = Icons.Outlined.Shuffle,
+                    subtitle = if (!match.isFull) {
+                        stringResource(R.string.team_arrangement_needs_players, match.registeredCount, match.maxPlayers)
+                    } else {
+                        null
+                    }
+                )
             }
             match.teams.forEach { TeamCard(it) }
-            ErrorText(state.error)
+            state.error?.let { InlineErrorBanner(title = it) }
             if (match.status != MatchStatus.FINISHED) {
-                Button(
+                PrimaryButton(
+                    text = stringResource(if (match.teams.isEmpty()) R.string.team_arrangement_balance else R.string.team_arrangement_rebalance),
                     onClick = { onAction(TeamArrangementAction.Balance) },
-                    enabled = match.isFull && !state.isBalancing,
+                    enabled = match.isFull,
+                    loading = state.isBalancing,
+                    icon = Icons.Outlined.Shuffle,
                     modifier = Modifier.fillMaxWidth()
-                ) {
-                    if (state.isBalancing) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                    else Text(stringResource(if (match.teams.isEmpty()) R.string.team_arrangement_balance else R.string.team_arrangement_rebalance))
-                }
+                )
             }
-            OutlinedButton(onClick = { onAction(TeamArrangementAction.Close) }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.team_arrangement_done))
-            }
+            SecondaryGlassButton(
+                text = stringResource(R.string.team_arrangement_done),
+                onClick = { onAction(TeamArrangementAction.Close) },
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }
@@ -72,13 +87,20 @@ fun TeamArrangementScreen(state: TeamArrangementState, onAction: (TeamArrangemen
 @Composable
 private fun TeamCard(team: Team) {
     GlassCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(team.name, style = MaterialTheme.typography.titleMedium)
+        Column {
+            Text(
+                team.name,
+                modifier = Modifier.padding(ConvocadosSpacing.Medium),
+                style = MaterialTheme.typography.titleMedium,
+                color = Cloud
+            )
             team.members.forEach { member ->
-                Row(Modifier.fillMaxWidth()) {
-                    Text(member.playerName, modifier = Modifier.weight(1f))
-                    Text(member.assignedPosition.displayName(), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
+                StatRow(
+                    label = member.playerName,
+                    value = member.assignedPosition.displayName(),
+                    showDivider = false
+                )
             }
         }
     }

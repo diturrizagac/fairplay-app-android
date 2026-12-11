@@ -32,6 +32,26 @@ import com.iturrizaga.fairplay.ui.components.DetailScaffold
 import com.iturrizaga.fairplay.ui.components.ErrorText
 import com.iturrizaga.fairplay.ui.components.formatMatchDate
 import java.util.Calendar
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.Place
+import androidx.compose.material3.Icon
+import androidx.compose.ui.Alignment
+import com.iturrizaga.fairplay.ui.components.GlassCard
+import com.iturrizaga.fairplay.ui.components.GlassSegmentedControl
+import com.iturrizaga.fairplay.ui.components.GlassSurface
+import com.iturrizaga.fairplay.ui.components.GlassTextField
+import com.iturrizaga.fairplay.ui.components.InlineErrorBanner
+import com.iturrizaga.fairplay.ui.components.PrimaryButton
+import com.iturrizaga.fairplay.ui.components.SectionHeader
+import com.iturrizaga.fairplay.ui.theme.Aqua
+import com.iturrizaga.fairplay.ui.theme.Cloud
+import com.iturrizaga.fairplay.ui.theme.ConvocadosShapes
+import com.iturrizaga.fairplay.ui.theme.ConvocadosSpacing
 
 @Composable
 fun MatchCreationScreen(state: MatchCreationState, onAction: (MatchCreationAction) -> Unit) {
@@ -57,58 +77,80 @@ fun MatchCreationScreen(state: MatchCreationState, onAction: (MatchCreationActio
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Medium)
         ) {
-            OutlinedTextField(
+            GlassTextField(
                 value = state.name,
                 onValueChange = { onAction(MatchCreationAction.SetName(it)) },
-                label = { Text(stringResource(R.string.match_creation_name_section)) },
-                placeholder = { Text(stringResource(R.string.match_creation_name_placeholder)) },
-                singleLine = true,
+                label = stringResource(R.string.match_creation_name_section),
+                leadingIcon = Icons.Outlined.Edit,
                 modifier = Modifier.fillMaxWidth()
             )
-            Text(stringResource(R.string.match_creation_datetime_section), style = MaterialTheme.typography.titleSmall)
-            OutlinedButton(onClick = { pickDateTime() }, modifier = Modifier.fillMaxWidth()) {
-                Text(formatMatchDate(state.date))
+            Column(verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XxSmall)) {
+                SectionHeader(stringResource(R.string.match_creation_datetime_section))
+                GlassSurface(
+                    shape = ConvocadosShapes.Input,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp)
+                        .clickable { pickDateTime() }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = ConvocadosSpacing.Medium).heightIn(min = 56.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Small)
+                    ) {
+                        Icon(Icons.Outlined.CalendarMonth, contentDescription = null, tint = Cloud.copy(alpha = 0.70f))
+                        Text(formatMatchDate(state.date), style = MaterialTheme.typography.bodyLarge, color = Cloud)
+                    }
+                }
             }
-            OutlinedTextField(
+            GlassTextField(
                 value = state.location,
                 onValueChange = { onAction(MatchCreationAction.SetLocation(it)) },
-                label = { Text(stringResource(R.string.match_creation_location_section)) },
-                placeholder = { Text(stringResource(R.string.match_creation_location_placeholder)) },
-                singleLine = true,
+                label = stringResource(R.string.match_creation_location_section),
+                leadingIcon = Icons.Outlined.Place,
                 modifier = Modifier.fillMaxWidth()
             )
-            Text(stringResource(R.string.match_creation_type_section), style = MaterialTheme.typography.titleSmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                MatchType.entries.forEach { type ->
-                    FilterChip(
-                        selected = state.matchType == type,
-                        onClick = { onAction(MatchCreationAction.SetMatchType(type)) },
-                        label = { Text(stringResource(type.nameRes)) }
+            Column(verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XSmall)) {
+                SectionHeader(stringResource(R.string.match_creation_type_section))
+                GlassSegmentedControl(
+                    labels = MatchType.entries.map { stringResource(it.nameRes) },
+                    selectedIndex = MatchType.entries.indexOf(state.matchType),
+                    onSegmentSelected = { onAction(MatchCreationAction.SetMatchType(MatchType.entries[it])) }
+                )
+                SectionHeader(
+                    stringResource(R.string.match_creation_teams_section),
+                    modifier = Modifier.padding(top = ConvocadosSpacing.XSmall)
+                )
+                GlassSegmentedControl(
+                    labels = MatchCreationState.allowedNumTeams.map { it.toString() },
+                    selectedIndex = MatchCreationState.allowedNumTeams.indexOf(state.numTeams),
+                    onSegmentSelected = { onAction(MatchCreationAction.SetNumTeams(MatchCreationState.allowedNumTeams[it])) }
+                )
+            }
+            GlassCard(Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.padding(ConvocadosSpacing.Medium),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Small)
+                ) {
+                    Icon(Icons.Outlined.Groups, contentDescription = null, tint = Aqua)
+                    Text(
+                        stringResource(R.string.match_creation_max_players, state.maxPlayers),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = Cloud
                     )
                 }
             }
-            Text(stringResource(R.string.match_creation_teams_section), style = MaterialTheme.typography.titleSmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                MatchCreationState.allowedNumTeams.forEach { count ->
-                    FilterChip(
-                        selected = state.numTeams == count,
-                        onClick = { onAction(MatchCreationAction.SetNumTeams(count)) },
-                        label = { Text(count.toString()) }
-                    )
-                }
-            }
-            Text(stringResource(R.string.match_creation_max_players, state.maxPlayers), style = MaterialTheme.typography.bodyMedium)
-            ErrorText(state.error)
-            Button(
+            state.error?.let { InlineErrorBanner(title = it) }
+            PrimaryButton(
+                text = stringResource(R.string.match_creation_create_button),
                 onClick = { onAction(MatchCreationAction.Submit) },
                 enabled = state.canSubmit,
+                loading = state.isSubmitting,
                 modifier = Modifier.fillMaxWidth()
-            ) {
-                if (state.isSubmitting) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                else Text(stringResource(R.string.match_creation_create_button))
-            }
+            )
         }
     }
 }

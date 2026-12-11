@@ -32,6 +32,14 @@ import com.iturrizaga.fairplay.features.matchfinish.MatchFinishState
 import com.iturrizaga.fairplay.ui.components.GlassCard
 import com.iturrizaga.fairplay.ui.components.DetailScaffold
 import com.iturrizaga.fairplay.ui.components.ErrorText
+import com.iturrizaga.fairplay.ui.components.GlassSurface
+import com.iturrizaga.fairplay.ui.components.InlineErrorBanner
+import com.iturrizaga.fairplay.ui.components.PrimaryButton
+import com.iturrizaga.fairplay.ui.theme.Cloud
+import com.iturrizaga.fairplay.ui.theme.ConvocadosShapes
+import com.iturrizaga.fairplay.ui.theme.ConvocadosSpacing
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.iturrizaga.fairplay.ui.components.SectionHeader
 
 @Composable
 fun MatchFinishScreen(state: MatchFinishState, onAction: (MatchFinishAction) -> Unit) {
@@ -43,20 +51,19 @@ fun MatchFinishScreen(state: MatchFinishState, onAction: (MatchFinishAction) -> 
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Medium)
         ) {
-            Text(match.name, style = MaterialTheme.typography.titleLarge)
+            Text(match.name, style = MaterialTheme.typography.headlineMedium, color = Cloud)
             match.teams.forEach { team -> TeamResultCard(team, state, onAction) }
-            if (!state.goalsWithinScores) ErrorText(stringResource(R.string.match_finish_goals_exceed))
-            ErrorText(state.error)
-            Button(
+            if (!state.goalsWithinScores) InlineErrorBanner(title = stringResource(R.string.match_finish_goals_exceed))
+            state.error?.let { InlineErrorBanner(title = it) }
+            PrimaryButton(
+                text = stringResource(R.string.match_finish_submit),
                 onClick = { onAction(MatchFinishAction.Submit) },
                 enabled = state.canSubmit,
+                loading = state.isSubmitting,
                 modifier = Modifier.fillMaxWidth()
-            ) {
-                if (state.isSubmitting) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                else Text(stringResource(R.string.match_finish_submit))
-            }
+            )
         }
     }
 }
@@ -65,14 +72,14 @@ fun MatchFinishScreen(state: MatchFinishState, onAction: (MatchFinishAction) -> 
 private fun TeamResultCard(team: Team, state: MatchFinishState, onAction: (MatchFinishAction) -> Unit) {
     GlassCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(team.name, style = MaterialTheme.typography.titleMedium)
+            Text(team.name, style = MaterialTheme.typography.titleMedium, color = Cloud)
             Stepper(
                 label = stringResource(R.string.match_finish_score),
                 value = state.score(team.id),
                 emphasized = true,
                 onChange = { onAction(MatchFinishAction.SetScore(team.id, it)) }
             )
-            Text(stringResource(R.string.match_finish_goals_hint), style = MaterialTheme.typography.labelMedium)
+            SectionHeader(stringResource(R.string.match_finish_goals_hint))
             team.members.forEach { member ->
                 Stepper(
                     label = member.playerName,
@@ -90,14 +97,31 @@ private fun Stepper(label: String, value: Int, onChange: (Int) -> Unit, emphasiz
         Text(
             label,
             modifier = Modifier.weight(1f),
-            style = if (emphasized) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium
+            style = if (emphasized) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium,
+            color = Cloud
         )
-        IconButton(onClick = { onChange(value - 1) }, enabled = value > 0) {
-            Icon(Icons.Filled.Remove, contentDescription = null)
-        }
-        Text(value.toString(), modifier = Modifier.width(32.dp), textAlign = TextAlign.Center)
-        IconButton(onClick = { onChange(value + 1) }) {
-            Icon(Icons.Filled.Add, contentDescription = null)
+        StepperButton(Icons.Filled.Remove, enabled = value > 0) { onChange(value - 1) }
+        Text(
+            value.toString(),
+            modifier = Modifier.width(36.dp),
+            textAlign = TextAlign.Center,
+            style = if (emphasized) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium,
+            color = Cloud
+        )
+        StepperButton(Icons.Filled.Add, enabled = true) { onChange(value + 1) }
+    }
+}
+
+@Composable
+private fun StepperButton(icon: ImageVector, enabled: Boolean, onClick: () -> Unit) {
+    IconButton(onClick = onClick, enabled = enabled) {
+        GlassSurface(shape = ConvocadosShapes.Capsule, modifier = Modifier.size(34.dp)) {
+            Icon(
+                icon,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp).align(Alignment.Center),
+                tint = Cloud.copy(alpha = if (enabled) 1f else 0.4f)
+            )
         }
     }
 }
