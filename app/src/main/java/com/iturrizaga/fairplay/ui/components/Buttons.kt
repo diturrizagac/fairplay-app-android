@@ -10,8 +10,10 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,7 +37,8 @@ fun PrimaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    icon: ImageVector? = null
+    icon: ImageVector? = null,
+    loading: Boolean = false
 ) {
     CapsuleButton(
         text = text,
@@ -43,6 +46,7 @@ fun PrimaryButton(
         modifier = modifier,
         enabled = enabled,
         icon = icon,
+        loading = loading,
         colors = ButtonDefaults.buttonColors(
             containerColor = Coral,
             contentColor = Midnight,
@@ -58,7 +62,8 @@ fun SecondaryGlassButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    icon: ImageVector? = null
+    icon: ImageVector? = null,
+    loading: Boolean = false
 ) {
     GlassSurface(
         shape = ConvocadosShapes.Capsule,
@@ -71,6 +76,7 @@ fun SecondaryGlassButton(
             modifier = Modifier,
             enabled = enabled,
             icon = icon,
+            loading = loading,
             colors = ButtonDefaults.buttonColors(
                 containerColor = Color.Transparent,
                 contentColor = Cloud,
@@ -87,7 +93,8 @@ fun DestructiveButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    icon: ImageVector? = null
+    icon: ImageVector? = null,
+    loading: Boolean = false
 ) {
     CapsuleButton(
         text = text,
@@ -95,6 +102,7 @@ fun DestructiveButton(
         modifier = modifier,
         enabled = enabled,
         icon = icon,
+        loading = loading,
         colors = ButtonDefaults.buttonColors(
             containerColor = RedCard.copy(alpha = 0.18f),
             contentColor = RedCard,
@@ -112,22 +120,31 @@ private fun CapsuleButton(
     modifier: Modifier,
     enabled: Boolean,
     icon: ImageVector?,
+    loading: Boolean,
     colors: ButtonColors,
     border: BorderStroke? = null
 ) {
     Button(
-        onClick = onClick,
+        onClick = { if (!loading) onClick() },
         modifier = modifier.heightIn(min = 50.dp),
         enabled = enabled,
         shape = ConvocadosShapes.Capsule,
         colors = colors,
         border = border
     ) {
-        icon?.let {
-            Icon(it, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(ConvocadosSpacing.XSmall))
+        if (loading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(22.dp),
+                color = LocalContentColor.current,
+                strokeWidth = 2.5.dp
+            )
+        } else {
+            icon?.let {
+                Icon(it, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(ConvocadosSpacing.XSmall))
+            }
+            Text(text, style = MaterialTheme.typography.labelLarge)
         }
-        Text(text, style = MaterialTheme.typography.labelLarge)
     }
 }
 
