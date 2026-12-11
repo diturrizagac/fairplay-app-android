@@ -1,26 +1,47 @@
 package com.iturrizaga.fairplay.ui.screens
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import com.iturrizaga.fairplay.ui.components.Wordmark
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.iturrizaga.fairplay.R
 import com.iturrizaga.fairplay.core.localization.Language
+import com.iturrizaga.fairplay.ui.components.GlassTextField
+import com.iturrizaga.fairplay.ui.components.PrimaryButton
+import com.iturrizaga.fairplay.ui.components.Wordmark
+import com.iturrizaga.fairplay.ui.theme.Aqua
+import com.iturrizaga.fairplay.ui.theme.Cloud
+import com.iturrizaga.fairplay.ui.theme.Coral
+import com.iturrizaga.fairplay.ui.theme.ConvocadosSpacing
 import com.iturrizaga.fairplay.features.auth.AuthAction
 import com.iturrizaga.fairplay.features.auth.AuthState
 import com.iturrizaga.fairplay.features.auth.AppSession
@@ -37,21 +58,21 @@ fun AuthScreen(
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var isPasswordVisible by remember { mutableStateOf(false) }
+    val message = state.error ?: if (state.isSessionExpired) stringResource(R.string.error_unauthorized) else null
 
     Column(
         modifier = modifier
             .fillMaxSize()
+            .statusBarsPadding()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp),
+            .padding(horizontal = ConvocadosSpacing.XLarge),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)
+        verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Medium, Alignment.CenterVertically)
     ) {
-        // Header
         Image(
             painter = painterResource(R.drawable.ic_launcher_foreground),
             contentDescription = null,
-            modifier = Modifier.size(120.dp)
+            modifier = Modifier.size(112.dp)
         )
 
         Wordmark(label = stringResource(R.string.auth_title))
@@ -59,110 +80,68 @@ fun AuthScreen(
         Text(
             text = stringResource(R.string.auth_subtitle),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = Cloud.copy(alpha = 0.62f)
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(Modifier.height(ConvocadosSpacing.Large))
 
-        // Email field
-        OutlinedTextField(
+        GlassTextField(
             value = email,
             onValueChange = { email = it },
-            label = { Text(stringResource(R.string.auth_email)) },
-            leadingIcon = { Icon(Icons.Filled.Email, null) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+            label = stringResource(R.string.auth_email),
+            leadingIcon = Icons.Outlined.Email,
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
         )
 
-        // Password field
-        OutlinedTextField(
+        GlassTextField(
             value = password,
             onValueChange = { password = it },
-            label = { Text(stringResource(R.string.auth_password)) },
-            leadingIcon = { Icon(Icons.Filled.Lock, null) },
-            trailingIcon = {
-                IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
-                    Icon(
-                        imageVector = if (isPasswordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                        contentDescription = null
-                    )
-                }
-            },
-            visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            label = stringResource(R.string.auth_password),
+            leadingIcon = Icons.Outlined.Lock,
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true
+            password = true,
+            error = message
         )
 
-        // Error message
-        val message = state.error ?: if (state.isSessionExpired) stringResource(R.string.error_unauthorized) else null
-        if (message != null) {
-            Text(
-                text = message,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.labelSmall
-            )
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Login button
-        Button(
+        PrimaryButton(
+            text = stringResource(R.string.auth_login_button),
             onClick = { onLogin(email, password) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp),
-            enabled = email.isNotEmpty() && password.isNotEmpty() && !state.isLoading
-        ) {
-            if (state.isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(24.dp),
-                    color = MaterialTheme.colorScheme.onPrimary
-                )
-            } else {
-                Text(stringResource(R.string.auth_login_button))
-            }
-        }
+            modifier = Modifier.fillMaxWidth().padding(top = ConvocadosSpacing.Small),
+            enabled = email.isNotEmpty() && password.isNotEmpty(),
+            loading = state.isLoading
+        )
 
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Sign up footer
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 16.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = ConvocadosSpacing.Small),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = stringResource(R.string.auth_no_account),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = MaterialTheme.typography.labelMedium,
+                color = Cloud.copy(alpha = 0.62f)
             )
             TextButton(onClick = onSignupClick) {
-                Text(stringResource(R.string.auth_signup_link))
+                Text(
+                    stringResource(R.string.auth_signup_link),
+                    color = Aqua,
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
 
-        // Language picker
         Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Small),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Language.entries.forEach { language ->
                 TextButton(onClick = { onLanguageChange(language) }) {
                     Text(
                         text = language.displayName,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (language == currentLanguage)
-                            MaterialTheme.colorScheme.primary
-                        else
-                            MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontWeight = if (language == currentLanguage)
-                            androidx.compose.ui.text.font.FontWeight.Bold
-                        else
-                            androidx.compose.ui.text.font.FontWeight.Normal
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (language == currentLanguage) Coral else Cloud.copy(alpha = 0.62f),
+                        fontWeight = if (language == currentLanguage) FontWeight.Bold else FontWeight.Normal
                     )
                 }
             }
