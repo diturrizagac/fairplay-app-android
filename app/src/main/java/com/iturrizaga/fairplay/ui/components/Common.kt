@@ -1,6 +1,7 @@
 package com.iturrizaga.fairplay.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,22 +11,20 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import com.iturrizaga.fairplay.ui.theme.Aqua
+import com.iturrizaga.fairplay.ui.theme.ConvocadosSpacing
 import com.iturrizaga.fairplay.ui.theme.Cloud
-import com.iturrizaga.fairplay.ui.theme.Floodlight
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -76,39 +75,48 @@ fun MessageState(
     actionLabel: String? = null,
     onAction: () -> Unit = {}
 ) {
-    Column(
-        modifier = modifier.fillMaxSize().padding(32.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-        if (subtitle != null) {
-            Text(
-                subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
-            )
-        }
-        if (actionLabel != null) {
-            OutlinedButton(onClick = onAction) { Text(actionLabel) }
-        }
+    Box(modifier.fillMaxSize().padding(ConvocadosSpacing.XLarge), contentAlignment = Alignment.Center) {
+        EmptyState(
+            title = title,
+            subtitle = subtitle,
+            icon = Icons.Outlined.Info,
+            action = if (actionLabel != null) {
+                { SecondaryGlassButton(text = actionLabel, onClick = onAction) }
+            } else {
+                null
+            }
+        )
     }
 }
 
 @Composable
 fun StatusChip(status: MatchStatus) {
-    val color = when (status) {
-        MatchStatus.CREATED -> Aqua
-        MatchStatus.READY -> Floodlight
-        MatchStatus.FINISHED -> Cloud.copy(alpha = 0.5f)
+    val tone = when (status) {
+        MatchStatus.CREATED -> TagTone.AQUA
+        MatchStatus.READY -> TagTone.FLOODLIGHT
+        MatchStatus.FINISHED -> TagTone.CLOUD
     }
-    AssistChip(
-        onClick = {},
-        enabled = false,
-        label = { Text(stringResource(status.nameRes)) },
-        colors = AssistChipDefaults.assistChipColors(disabledLabelColor = color)
-    )
+    StatusBadge(text = stringResource(status.nameRes), tone = tone)
+}
+
+/** Label and value row for stat lists inside a GlassCard. */
+@Composable
+fun StatRow(label: String, value: String, modifier: Modifier = Modifier, showDivider: Boolean = true) {
+    Column(modifier) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = ConvocadosSpacing.Medium, vertical = ConvocadosSpacing.Small),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(label, style = MaterialTheme.typography.bodyMedium, color = Cloud.copy(alpha = 0.62f))
+            Text(value, style = MaterialTheme.typography.titleSmall, color = Cloud)
+        }
+        if (showDivider) {
+            HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
+        }
+    }
 }
 
 @Composable
