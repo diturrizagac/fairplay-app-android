@@ -1,25 +1,46 @@
 package com.iturrizaga.fairplay.ui.screens
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.iturrizaga.fairplay.R
 import com.iturrizaga.fairplay.features.auth.AuthState
 import com.iturrizaga.fairplay.features.auth.SIGNUP_MIN_PASSWORD_LENGTH
 import com.iturrizaga.fairplay.features.auth.canSignup
+import com.iturrizaga.fairplay.ui.components.GlassTextField
+import com.iturrizaga.fairplay.ui.components.InlineErrorBanner
+import com.iturrizaga.fairplay.ui.components.PrimaryButton
+import com.iturrizaga.fairplay.ui.components.Wordmark
+import com.iturrizaga.fairplay.ui.theme.Aqua
+import com.iturrizaga.fairplay.ui.theme.Cloud
+import com.iturrizaga.fairplay.ui.theme.ConvocadosSpacing
 import com.iturrizaga.fairplay.ui.theme.FairplayTheme
 
 @Composable
@@ -34,23 +55,17 @@ fun SignupScreen(
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
-    var isPasswordVisible by remember { mutableStateOf(false) }
 
     Column(
         modifier = modifier
             .fillMaxSize()
+            .statusBarsPadding()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp),
+            .padding(horizontal = ConvocadosSpacing.XLarge),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)
+        verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Medium, Alignment.CenterVertically)
     ) {
-        // Header
-        Icon(
-            imageVector = Icons.Filled.SportsSoccer,
-            contentDescription = null,
-            modifier = Modifier.size(48.dp),
-            tint = MaterialTheme.colorScheme.primary
-        )
+        Wordmark(label = stringResource(R.string.auth_title))
 
         Text(
             text = stringResource(R.string.signup_title),
@@ -60,114 +75,77 @@ fun SignupScreen(
         Text(
             text = stringResource(R.string.signup_subtitle),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = Cloud.copy(alpha = 0.62f)
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(Modifier.height(ConvocadosSpacing.Medium))
 
-        // Name field
-        OutlinedTextField(
+        GlassTextField(
             value = name,
             onValueChange = { name = it },
-            label = { Text(stringResource(R.string.signup_name)) },
-            leadingIcon = { Icon(Icons.Filled.Person, null) },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true
+            label = stringResource(R.string.signup_name),
+            leadingIcon = Icons.Outlined.Person,
+            modifier = Modifier.fillMaxWidth()
         )
 
-        // Email field
-        OutlinedTextField(
+        GlassTextField(
             value = email,
             onValueChange = { email = it },
-            label = { Text(stringResource(R.string.signup_email)) },
-            leadingIcon = { Icon(Icons.Filled.Email, null) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+            label = stringResource(R.string.signup_email),
+            leadingIcon = Icons.Outlined.Email,
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
         )
 
-        // Password field
-        OutlinedTextField(
+        GlassTextField(
             value = password,
             onValueChange = { password = it },
-            label = { Text(stringResource(R.string.signup_password)) },
-            leadingIcon = { Icon(Icons.Filled.Lock, null) },
-            trailingIcon = {
-                IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
-                    Icon(
-                        imageVector = if (isPasswordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                        contentDescription = null
-                    )
-                }
-            },
-            visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            label = stringResource(R.string.signup_password),
+            leadingIcon = Icons.Outlined.Lock,
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true
+            password = true
         )
 
         Text(
             text = stringResource(R.string.signup_password_min, SIGNUP_MIN_PASSWORD_LENGTH),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            style = MaterialTheme.typography.labelMedium,
+            color = Cloud.copy(alpha = 0.62f),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = ConvocadosSpacing.XxSmall)
         )
 
-        // Confirm password field
-        OutlinedTextField(
+        GlassTextField(
             value = confirmPassword,
             onValueChange = { confirmPassword = it },
-            label = { Text(stringResource(R.string.signup_confirm_password)) },
-            leadingIcon = { Icon(Icons.Filled.Lock, null) },
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            label = stringResource(R.string.signup_confirm_password),
+            leadingIcon = Icons.Outlined.Lock,
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true
+            password = true
         )
 
-        // Error message
         if (state.error != null) {
-            Text(
-                text = state.error,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.labelSmall
-            )
+            InlineErrorBanner(title = state.error)
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Signup button
-        Button(
+        PrimaryButton(
+            text = stringResource(R.string.signup_create_button),
             onClick = { onSignup(email, password, name) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp),
-            enabled = canSignup(name, email, password, confirmPassword) && !state.isLoading
-        ) {
-            if (state.isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(24.dp),
-                    color = MaterialTheme.colorScheme.onPrimary
-                )
-            } else {
-                Text(stringResource(R.string.signup_create_button))
-            }
-        }
+            modifier = Modifier.fillMaxWidth().padding(top = ConvocadosSpacing.Small),
+            enabled = canSignup(name, email, password, confirmPassword),
+            loading = state.isLoading
+        )
 
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Login footer
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(bottom = ConvocadosSpacing.Medium),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = stringResource(R.string.signup_has_account),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = MaterialTheme.typography.labelMedium,
+                color = Cloud.copy(alpha = 0.62f)
             )
             TextButton(onClick = onLoginClick) {
-                Text(stringResource(R.string.signup_login_link))
+                Text(stringResource(R.string.signup_login_link), color = Aqua, fontWeight = FontWeight.Bold)
             }
         }
     }

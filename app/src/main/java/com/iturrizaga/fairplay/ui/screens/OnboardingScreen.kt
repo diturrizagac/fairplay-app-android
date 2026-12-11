@@ -4,7 +4,21 @@ import android.app.DatePickerDialog
 import android.widget.DatePicker
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import com.iturrizaga.fairplay.ui.components.GlassSurface
+import com.iturrizaga.fairplay.ui.components.InlineErrorBanner
+import com.iturrizaga.fairplay.ui.components.PrimaryButton
+import com.iturrizaga.fairplay.ui.components.SecondaryGlassButton
+import com.iturrizaga.fairplay.ui.theme.Aqua
+import com.iturrizaga.fairplay.ui.theme.Cloud
+import com.iturrizaga.fairplay.ui.theme.ConvocadosShapes
+import com.iturrizaga.fairplay.ui.theme.ConvocadosSpacing
+import com.iturrizaga.fairplay.ui.theme.Coral
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -108,12 +122,7 @@ private fun PositionPage(
     ) {
         Spacer(modifier = Modifier.height(56.dp))
 
-        Icon(
-            imageVector = Icons.Filled.SportsSoccer,
-            contentDescription = null,
-            modifier = Modifier.size(52.dp),
-            tint = MaterialTheme.colorScheme.primary
-        )
+        OnboardingBadge(Icons.Filled.SportsSoccer)
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -128,7 +137,7 @@ private fun PositionPage(
         Text(
             text = subtitle,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = Cloud.copy(alpha = 0.62f),
             textAlign = TextAlign.Center
         )
 
@@ -157,13 +166,24 @@ private fun PositionPage(
                 Text(
                     text = stringResource(R.string.onboarding_none),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (selected == null) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.onSurfaceVariant
+                    color = if (selected == null) Coral else Cloud.copy(alpha = 0.62f)
                 )
             }
         }
 
         Spacer(modifier = Modifier.height(32.dp))
+    }
+}
+
+@Composable
+private fun OnboardingBadge(icon: ImageVector) {
+    GlassSurface(shape = ConvocadosShapes.Capsule, modifier = Modifier.size(88.dp)) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(40.dp).align(Alignment.Center),
+            tint = Coral
+        )
     }
 }
 
@@ -174,36 +194,42 @@ private fun PositionCard(
     onTap: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val containerColor = if (isSelected) MaterialTheme.colorScheme.primary
-                         else MaterialTheme.colorScheme.surfaceVariant
-    val contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimary
-                       else MaterialTheme.colorScheme.onSurfaceVariant
-
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = containerColor,
+    GlassSurface(
+        shape = ConvocadosShapes.Card,
+        rimColor = if (isSelected) Coral else Color.White.copy(alpha = 0.22f),
         modifier = modifier
-            .height(104.dp)
-            .clickable { onTap() }
+            .heightIn(min = 118.dp)
+            .selectable(selected = isSelected, role = Role.RadioButton, onClick = onTap)
     ) {
+        if (isSelected) {
+            Box(Modifier.matchParentSize().background(Coral.copy(alpha = 0.22f)))
+        }
         Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            modifier = Modifier.fillMaxWidth().padding(ConvocadosSpacing.Medium),
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
             Icon(
                 imageVector = position.icon(),
                 contentDescription = null,
-                tint = contentColor,
+                tint = if (isSelected) Coral else Aqua,
                 modifier = Modifier.size(28.dp)
             )
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(ConvocadosSpacing.Large))
             Text(
                 text = position.displayName(),
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
-                ),
-                color = contentColor,
-                textAlign = TextAlign.Center
+                style = MaterialTheme.typography.titleMedium,
+                color = Cloud
+            )
+        }
+        if (isSelected) {
+            Icon(
+                imageVector = Icons.Filled.Check,
+                contentDescription = null,
+                tint = Coral,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(ConvocadosSpacing.Small)
+                    .size(22.dp)
             )
         }
     }
@@ -236,12 +262,7 @@ private fun BirthDatePage(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(
-            imageVector = Icons.Filled.Cake,
-            contentDescription = null,
-            modifier = Modifier.size(52.dp),
-            tint = MaterialTheme.colorScheme.primary
-        )
+        OnboardingBadge(Icons.Filled.Cake)
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -256,13 +277,14 @@ private fun BirthDatePage(
         Text(
             text = stringResource(R.string.onboarding_birth_date_subtitle),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = Cloud.copy(alpha = 0.62f),
             textAlign = TextAlign.Center
         )
 
         Spacer(modifier = Modifier.height(40.dp))
 
-        OutlinedButton(
+        SecondaryGlassButton(
+            text = formatted,
             onClick = {
                 DatePickerDialog(
                     dialogContext,
@@ -281,9 +303,7 @@ private fun BirthDatePage(
                     datePicker.maxDate = maxCal.timeInMillis
                 }.show()
             }
-        ) {
-            Text(text = formatted, style = MaterialTheme.typography.bodyLarge)
-        }
+        )
     }
 }
 
@@ -298,74 +318,56 @@ private fun BottomBar(
     onNext: () -> Unit,
     onSubmit: () -> Unit
 ) {
-    Surface(tonalElevation = 4.dp) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            // Page indicators
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                repeat(pageCount) { index ->
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = if (index == currentPage) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
-                        modifier = Modifier
-                            .height(8.dp)
-                            .width(if (index == currentPage) 24.dp else 8.dp)
-                    ) {}
-                }
-            }
-
-            if (error != null) {
-                Text(
-                    text = error,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.labelSmall
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = ConvocadosSpacing.XLarge, vertical = ConvocadosSpacing.Medium),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Small)
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XSmall)) {
+            repeat(pageCount) { index ->
+                Box(
+                    modifier = Modifier
+                        .height(5.dp)
+                        .width(if (index == currentPage) 24.dp else 8.dp)
+                        .clip(ConvocadosShapes.Capsule)
+                        .background(if (index <= currentPage) Coral else Color.White.copy(alpha = 0.20f))
                 )
             }
+        }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                if (currentPage > 0) {
-                    OutlinedButton(
-                        onClick = onBack,
-                        modifier = Modifier.weight(1f).height(48.dp)
-                    ) {
-                        Text(stringResource(R.string.onboarding_back))
-                    }
-                }
+        if (error != null) {
+            InlineErrorBanner(title = error)
+        }
 
-                if (currentPage < pageCount - 1) {
-                    Button(
-                        onClick = onNext,
-                        enabled = canAdvance,
-                        modifier = Modifier.weight(1f).height(48.dp)
-                    ) {
-                        Text(stringResource(R.string.onboarding_next))
-                    }
-                } else {
-                    Button(
-                        onClick = onSubmit,
-                        enabled = !isLoading,
-                        modifier = Modifier.weight(1f).height(48.dp)
-                    ) {
-                        if (isLoading) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(24.dp),
-                                color = MaterialTheme.colorScheme.onPrimary
-                            )
-                        } else {
-                            Text(stringResource(R.string.onboarding_finish))
-                        }
-                    }
-                }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Small)
+        ) {
+            if (currentPage > 0) {
+                SecondaryGlassButton(
+                    text = stringResource(R.string.onboarding_back),
+                    onClick = onBack,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            if (currentPage < pageCount - 1) {
+                PrimaryButton(
+                    text = stringResource(R.string.onboarding_next),
+                    onClick = onNext,
+                    enabled = canAdvance,
+                    modifier = Modifier.weight(1f)
+                )
+            } else {
+                PrimaryButton(
+                    text = stringResource(R.string.onboarding_finish),
+                    onClick = onSubmit,
+                    enabled = !isLoading,
+                    loading = isLoading,
+                    modifier = Modifier.weight(1f)
+                )
             }
         }
     }
