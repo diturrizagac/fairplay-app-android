@@ -29,6 +29,7 @@ fun matchCallMediator(state: AppState, action: AppAction): List<AppAction> =
                 listOf(AppAction.MatchList(MatchListAction.UpdateMatch(match)), AppAction.MatchList(MatchListAction.Refresh), pop)
             }
             is MatchRegistrationAction.ConfirmFailure -> if (a.error in setOf("MATCH_FULL", "INVALID_MATCH_STATE", "MATCH_DATE_IN_PAST")) listOf(AppAction.MatchRegistration(MatchRegistrationAction.Reload())) else emptyList()
+            is MatchRegistrationAction.WaitlistFailure -> if (a.error in com.iturrizaga.fairplay.features.matchregistration.waitlistOutdatedErrors && state.matchRegistration.waitlistErrorEventId == a.eventId) listOf(AppAction.MatchRegistration(MatchRegistrationAction.Reload())) else emptyList()
             is MatchRegistrationAction.OpenProfile -> {
                 val user = state.auth.currentUser
                 val token = state.auth.token

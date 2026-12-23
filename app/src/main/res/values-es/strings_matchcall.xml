@@ -23,4 +23,12 @@
     <string name="matchcall_payment_methods">Se paga con Yape o Plin</string>
     <string name="matchcall_amount">S/ %1$s</string>
     <string name="matchcall_collected">S/ %1$s de S/ %2$s</string>
+    <string name="matchcall_waitlist_title">Lista de espera</string>
+    <string name="matchcall_waitlist_description">Si alguien se baja, entras automáticamente</string>
+    <string name="matchcall_waitlist_position">Estás %1$d.º en la cola.</string>
+    <string name="matchcall_waitlist_count">%1$d en cola</string>
+    <string name="matchcall_waitlist_join">Unirme a la lista de espera</string>
+    <string name="matchcall_waitlist_joining">Uniéndote…</string>
+    <string name="matchcall_waitlist_leave">Salir de la lista de espera</string>
+    <string name="matchcall_waitlist_leaving">Saliendo…</string>
 </resources>

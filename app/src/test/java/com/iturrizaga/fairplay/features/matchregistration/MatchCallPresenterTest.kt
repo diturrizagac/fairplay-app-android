@@ -41,10 +41,23 @@ class MatchCallPresenterTest {
         assertTrue(ui.showUnregister)
     }
 
-    @Test fun `15-1 full match has disabled full button`() {
+    @Test fun `15-1 full match offers waitlist`() {
         val ui = presentMatchCall(makeMatch().copy(spotsLeft = 0), false, false)
         assertEquals(MatchCallStatus.FULL, ui.status)
-        assertEquals(MatchCallButton.FULL, ui.button)
+        assertEquals(MatchCallButton.WAITLIST_JOIN, ui.button)
+        assertTrue(ui.showWaitlist)
+    }
+
+    @Test fun `15-3 waitlisted player can leave and promoted player is registered`() {
+        val full = makeMatch().copy(spotsLeft = 0, viewer = com.iturrizaga.fairplay.core.models.MatchViewer(waitlistPosition = 2))
+        assertEquals(MatchCallButton.WAITLIST_LEAVE, presentMatchCall(full, false, false).button)
+        assertEquals(MatchCallButton.WAITLIST_LEAVE, presentMatchCall(full, false, true).button)
+        assertEquals(MatchCallButton.REGISTERED, presentMatchCall(full.copy(viewer = com.iturrizaga.fairplay.core.models.MatchViewer(isRegistered = true)), true, false).button)
+        for (status in listOf(MatchStatus.READY, MatchStatus.FINISHED, MatchStatus.CANCELLED)) {
+            val ui = presentMatchCall(full.copy(status = status), false, false)
+            assertEquals(MatchCallButton.NONE, ui.button)
+            assertFalse(ui.showWaitlist)
+        }
     }
 
     @Test fun `13-1 ready match finish is only shown to organizer`() {
