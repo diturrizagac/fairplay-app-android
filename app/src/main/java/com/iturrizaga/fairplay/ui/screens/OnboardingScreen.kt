@@ -2,6 +2,7 @@ package com.iturrizaga.fairplay.ui.screens
 
 import android.app.DatePickerDialog
 import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -52,7 +53,9 @@ import androidx.compose.ui.unit.dp
 import com.iturrizaga.fairplay.R
 import com.iturrizaga.fairplay.core.models.PlayerPosition
 import com.iturrizaga.fairplay.features.onboarding.OnboardingAction
+import com.iturrizaga.fairplay.features.onboarding.canContinue
 import com.iturrizaga.fairplay.features.onboarding.OnboardingState
+import com.iturrizaga.fairplay.features.onboarding.PROFILE_OFFLINE
 import com.iturrizaga.fairplay.ui.components.ConvocadosBackdrop
 import com.iturrizaga.fairplay.ui.components.GlassSurface
 import com.iturrizaga.fairplay.ui.components.InlineErrorBanner
@@ -65,7 +68,7 @@ import com.iturrizaga.fairplay.ui.theme.ConvocadosSpacing
 import com.iturrizaga.fairplay.ui.theme.Coral
 import com.iturrizaga.fairplay.ui.theme.FairplayTheme
 import com.iturrizaga.fairplay.ui.theme.Midnight
-import java.text.DateFormat
+import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 
@@ -75,9 +78,11 @@ private const val STEP_COUNT = 2
 fun OnboardingScreen(
     state: OnboardingState,
     onAction: (OnboardingAction) -> Unit,
+    onExit: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var step by rememberSaveable { mutableIntStateOf(0) }
+    BackHandler(enabled = step == 1 && !state.isLoading) { step = 0 }
 
     Column(
         modifier = modifier
@@ -92,13 +97,26 @@ fun OnboardingScreen(
                 modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Medium)
             ) {
-                if (page > 0) {
-                    IconButton(onClick = { step = 0 }, enabled = !state.isLoading) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = { if (page > 0) step = 0 else onExit() }, enabled = !state.isLoading) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.common_back)
                         )
                     }
+                    Text(
+                        text = stringResource(R.string.onboarding_step_number, page + 1, STEP_COUNT),
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.padding(start = ConvocadosSpacing.XSmall)
+                    )
+                }
+                if (page > 0) state.error?.let { error ->
+                    val offline = error == PROFILE_OFFLINE
+                    InlineErrorBanner(
+                        title = stringResource(if (offline) R.string.access_offline else R.string.access_profile_failed),
+                        message = stringResource(if (offline) R.string.access_offline_profile else R.string.access_retry_detail),
+                        onRetry = { onAction(OnboardingAction.Submit) }
+                    )
                 }
                 StepProgress(page)
                 Text(
@@ -125,14 +143,15 @@ fun OnboardingScreen(
                     }
                     BirthDateField(state.birthDate) { onAction(OnboardingAction.SetBirthDate(it)) }
                 }
-                state.error?.let { InlineErrorBanner(title = it) }
             }
         }
         PrimaryButton(
             text = stringResource(if (step == 0) R.string.onboarding_next else R.string.onboarding_start_playing),
             onClick = { if (step == 0) step = 1 else onAction(OnboardingAction.Submit) },
-            enabled = state.position != null && !state.isLoading,
+            enabled = state.canContinue(step),
             loading = state.isLoading,
+            loadingLabel = stringResource(R.string.access_saving),
+            icon = if (step == 0) null else Icons.Filled.Check,
             modifier = Modifier.fillMaxWidth()
         )
     }
@@ -154,11 +173,6 @@ private fun StepProgress(page: Int) {
                 )
             }
         }
-        Text(
-            text = stringResource(R.string.onboarding_step_number, page + 1, STEP_COUNT),
-            style = MaterialTheme.typography.labelMedium,
-            color = Cloud.copy(alpha = 0.78f)
-        )
     }
 }
 
@@ -221,7 +235,7 @@ private fun SecondaryPositions(
     onSelect: (PlayerPosition?) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XSmall)) {
-        SectionHeader(stringResource(R.string.onboarding_secondary_position_title))
+        SectionHeader(stringResource(R.string.onboarding_secondary_position_title).uppercase())
         FlowRow(
             modifier = Modifier.selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XSmall),
@@ -241,7 +255,7 @@ private fun SecondaryPositions(
                     Box(
                         modifier = Modifier
                             .heightIn(min = 48.dp)
-                            .then(if (isSelected) Modifier.background(Coral) else Modifier)
+                            .then(if (isSelected) Modifier.background(Aqua) else Modifier)
                             .padding(horizontal = ConvocadosSpacing.Small),
                         contentAlignment = Alignment.Center
                     ) {
@@ -258,9 +272,11 @@ private fun SecondaryPositions(
 }
 
 @Composable
-private fun BirthDateField(birthDate: Long, onDateSelected: (Long) -> Unit) {
+private fun BirthDateField(birthDate: Long?, onDateSelected: (Long) -> Unit) {
     val activity = LocalActivity.current
-    val birth = Calendar.getInstance().apply { timeInMillis = birthDate }
+    val birth = Calendar.getInstance().apply {
+        if (birthDate != null) timeInMillis = birthDate else add(Calendar.YEAR, -25)
+    }
     val today = Calendar.getInstance()
     val hasHadBirthday = today.get(Calendar.MONTH) > birth.get(Calendar.MONTH) ||
         (today.get(Calendar.MONTH) == birth.get(Calendar.MONTH) &&
@@ -268,10 +284,11 @@ private fun BirthDateField(birthDate: Long, onDateSelected: (Long) -> Unit) {
     val age = today.get(Calendar.YEAR) - birth.get(Calendar.YEAR) - if (hasHadBirthday) 0 else 1
     val locale = LocalConfiguration.current.locales[0]
     val dateLabel = stringResource(R.string.onboarding_birth_date_title)
-    val formattedDate = DateFormat.getDateInstance(DateFormat.SHORT, locale).format(Date(birthDate))
+    val formattedDate = birthDate?.let { SimpleDateFormat("dd/MM/yyyy", locale).format(Date(it)) }
+        ?: stringResource(R.string.access_choose_date)
 
     Column(verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XSmall)) {
-        SectionHeader(stringResource(R.string.onboarding_age_label))
+        SectionHeader(stringResource(R.string.onboarding_age_label).uppercase())
         GlassSurface(
             shape = ConvocadosShapes.Input,
             modifier = Modifier.fillMaxWidth().clip(ConvocadosShapes.Input).clickable(role = Role.Button) {
@@ -310,7 +327,7 @@ private fun BirthDateField(birthDate: Long, onDateSelected: (Long) -> Unit) {
                 }
             }
         }
-        Text(
+        if (birthDate != null) Text(
             stringResource(R.string.onboarding_age, age),
             style = MaterialTheme.typography.bodyMedium,
             color = Aqua
@@ -334,7 +351,7 @@ private fun PlayerPosition.icon(): ImageVector = when (this) {
 private fun OnboardingScreenPreview() {
     FairplayTheme {
         ConvocadosBackdrop {
-            OnboardingScreen(state = OnboardingState(position = PlayerPosition.FORWARD), onAction = {})
+            OnboardingScreen(state = OnboardingState(position = PlayerPosition.FORWARD), onAction = {}, onExit = {})
         }
     }
 }

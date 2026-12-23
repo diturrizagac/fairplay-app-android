@@ -8,13 +8,14 @@ data class OnboardingState(
     val pendingToken: String? = null,
     val position: PlayerPosition? = null,
     val secondaryPosition: PlayerPosition? = null,
-    val birthDate: Long = defaultBirthDate(),
+    val birthDate: Long? = null,
     val isLoading: Boolean = false,
     val error: String? = null
 )
 
-private fun defaultBirthDate(): Long {
-    val cal = java.util.Calendar.getInstance()
-    cal.add(java.util.Calendar.YEAR, -25)
-    return cal.timeInMillis
-}
+
+fun OnboardingState.canContinue(step: Int): Boolean =
+    !isLoading && position != null && (step == 0 || birthDate != null)
+
+const val PROFILE_OFFLINE = "offline"
+const val PROFILE_SERVER_ERROR = "server"

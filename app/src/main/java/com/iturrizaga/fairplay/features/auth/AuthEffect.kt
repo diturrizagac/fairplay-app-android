@@ -3,6 +3,10 @@ package com.iturrizaga.fairplay.features.auth
 import com.iturrizaga.fairplay.core.network.APIClient
 import com.iturrizaga.fairplay.core.network.APIError
 import com.iturrizaga.fairplay.core.session.SessionStore
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.CancellationException
+
+private val authRequestMutex = Mutex()
 
 suspend fun authEffect(
     state: AuthState,
@@ -22,7 +26,7 @@ suspend fun authEffect(
                 } catch (e: APIError.Unauthorized) {
                     sessionStore.clear()
                     client.token = null
-                    listOf(AuthAction.RestoreFailure)
+                    listOf(AuthAction.RestoreExpired)
                 } catch (e: Exception) {
                     // Offline or server down: keep the token so the next launch can retry.
                     listOf(AuthAction.RestoreFailure)
@@ -31,21 +35,29 @@ suspend fun authEffect(
         }
     }
     is AuthAction.Signup -> {
-        try {
+        if (!authRequestMutex.tryLock()) emptyList() else try {
             val (user, token) = client.signup(action.email, action.password, action.name)
             client.token = token
             listOf(AuthAction.LoginSuccess(user, token))
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            listOf(AuthAction.LoginFailure(e.message ?: "Error al registrarse."))
+            listOf(AuthAction.LoginFailure(e.toAuthError()))
+        } finally {
+            authRequestMutex.unlock()
         }
     }
     is AuthAction.Login -> {
-        try {
+        if (!authRequestMutex.tryLock()) emptyList() else try {
             val (user, token) = client.login(action.email, action.password)
             client.token = token
             listOf(AuthAction.LoginSuccess(user, token))
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            listOf(AuthAction.LoginFailure(e.message ?: "Error al iniciar sesión."))
+            listOf(AuthAction.LoginFailure(e.toAuthError()))
+        } finally {
+            authRequestMutex.unlock()
         }
     }
     is AuthAction.LoginSuccess -> {
@@ -68,5 +80,17 @@ suspend fun authEffect(
         sessionStore.clear()
         emptyList()
     }
-    is AuthAction.RestoreFailure, is AuthAction.LoginFailure, is AuthAction.ClearError, is AuthAction.SetPasswordRecovery -> emptyList()
+    is AuthAction.RestoreFailure, is AuthAction.RestoreExpired, is AuthAction.LoginFailure, is AuthAction.ClearError, is AuthAction.SetPasswordRecovery -> emptyList()
+}
+internal fun Exception.toAuthError(): AuthError = when (this) {
+    is java.io.IOException, is APIError.NetworkFailure -> AuthError.OFFLINE
+    is APIError.Unauthorized -> AuthError.INVALID_CREDENTIALS
+    is APIError.Conflict -> when (code) {
+        "EMAIL_ALREADY_REGISTERED" -> AuthError.DUPLICATE_EMAIL
+        "INVALID_EMAIL" -> AuthError.INVALID_EMAIL
+        "INVALID_PASSWORD" -> AuthError.INVALID_PASSWORD
+        "RATE_LIMITED" -> AuthError.RATE_LIMITED
+        else -> AuthError.SERVER
+    }
+    else -> AuthError.SERVER
 }

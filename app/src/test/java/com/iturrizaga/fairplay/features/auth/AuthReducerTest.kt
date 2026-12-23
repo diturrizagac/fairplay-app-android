@@ -55,10 +55,16 @@ class AuthReducerTest {
         assertEquals(restoring, authReducer(restoring, AuthAction.SessionExpired))
     }
 
-    @Test fun login_clearsPreviousErrors() {
-        val state = authReducer(AuthState(error = "old", isSessionExpired = true), AuthAction.Login("a", "b"))
+    @Test fun `03-3 login clears field error while preserving expiry`() {
+        val state = authReducer(AuthState(error = AuthError.INVALID_CREDENTIALS, isSessionExpired = true), AuthAction.Login("a", "b"))
         assertTrue(state.isLoading)
         assertNull(state.error)
-        assertFalse(state.isSessionExpired)
+        assertTrue(state.isSessionExpired)
+    }
+
+    @Test fun `03-1 expired restore shows login expiry`() {
+        val state = authReducer(AuthState(session = AppSession.RESTORING), AuthAction.RestoreExpired)
+        assertEquals(AppSession.UNAUTHENTICATED, state.session)
+        assertTrue(state.isSessionExpired)
     }
 }

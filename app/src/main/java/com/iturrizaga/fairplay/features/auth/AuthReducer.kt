@@ -4,8 +4,9 @@ fun authReducer(state: AuthState, action: AuthAction): AuthState = when (action)
     is AuthAction.SetPasswordRecovery -> state.copy(passwordRecovery = action.enabled)
     is AuthAction.OnTask         -> state
     is AuthAction.RestoreFailure -> state.copy(session = AppSession.UNAUTHENTICATED)
+    is AuthAction.RestoreExpired -> state.copy(session = AppSession.UNAUTHENTICATED, isSessionExpired = true)
     is AuthAction.Signup         -> state.copy(isLoading = true, error = null, isSessionExpired = false)
-    is AuthAction.Login          -> state.copy(isLoading = true, error = null, isSessionExpired = false)
+    is AuthAction.Login          -> state.copy(isLoading = true, error = null)
     is AuthAction.LoginSuccess   -> state.copy(
         isLoading = false,
         isSessionExpired = false,

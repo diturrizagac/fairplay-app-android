@@ -1,2 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <string name="access_choose_date">Choose your date</string>
+    <string name="access_password_too_long">The password is too long</string>
+    <string name="access_signing_in">Signing in…</string>
+    <string name="access_creating">Creating account…</string>
+    <string name="access_saving">Saving…</string>
+    <string name="access_tagline">CALL. BUILD. PLAY.</string>
+    <string name="access_offline">No connection</string>
+    <string name="access_profile_failed">Could not save your profile</string>
+    <string name="access_retry_detail">Check your connection and try again.</string>
+    <string name="access_login_failed">Could not sign in</string>
+    <string name="access_signup_failed">Could not create your account</string>
+    <string name="access_email_required">Enter your email</string>
+    <string name="access_password_required">Enter your password</string>
+    <string name="access_offline_login">Check your connection to sign in.</string>
+    <string name="access_offline_signup">Check your connection to create your account.</string>
+    <string name="access_rate_limited">Too many attempts. Wait a moment.</string>
+    <string name="access_offline_profile">Your details are still here. Retry when your connection returns.</string>
+</resources>

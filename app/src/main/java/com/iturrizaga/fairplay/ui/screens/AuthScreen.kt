@@ -1,6 +1,7 @@
 package com.iturrizaga.fairplay.ui.screens
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -48,8 +50,10 @@ import com.iturrizaga.fairplay.ui.theme.Aqua
 import com.iturrizaga.fairplay.ui.theme.Cloud
 import com.iturrizaga.fairplay.ui.theme.Coral
 import com.iturrizaga.fairplay.ui.theme.ConvocadosSpacing
-import com.iturrizaga.fairplay.core.network.APIError
+import com.iturrizaga.fairplay.features.auth.AuthError
 import com.iturrizaga.fairplay.features.auth.AuthState
+import com.iturrizaga.fairplay.features.auth.validAccessEmail
+import com.iturrizaga.fairplay.features.auth.canLogin
 import com.iturrizaga.fairplay.ui.theme.FairplayTheme
 
 @Composable
@@ -58,13 +62,18 @@ fun AuthScreen(
     currentLanguage: Language,
     onLogin: (email: String, password: String) -> Unit,
     onSignupClick: () -> Unit,
+    onClearError: () -> Unit,
     onLanguageChange: (Language) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    // AuthState exposes error text, and the API maps HTTP 401 to this exception message.
-    val invalidCredentials = state.error != null && state.error == APIError.Unauthorized().message
+    var checked by remember { mutableStateOf(false) }
+    fun edited() { if (state.error != null) onClearError() }
+    fun submit() {
+        checked = true
+        if (validAccessEmail(email)) onLogin(email, password)
+    }
 
     Column(
         modifier = modifier
@@ -77,6 +86,9 @@ fun AuthScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Small)
     ) {
+        if (state.error != null && state.error != AuthError.INVALID_CREDENTIALS) {
+            AccessErrorBanner(state.error, R.string.access_login_failed, R.string.access_offline_login, ::submit)
+        }
         Image(
             painter = painterResource(R.drawable.ic_launcher_foreground),
             contentDescription = null,
@@ -105,29 +117,33 @@ fun AuthScreen(
 
         GlassTextField(
             value = email,
-            onValueChange = { email = it },
+            onValueChange = { email = it; edited() },
             label = stringResource(R.string.login_email),
             leadingIcon = Icons.Outlined.Email,
             modifier = Modifier.fillMaxWidth(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+            error = when {
+                !checked || validAccessEmail(email) -> null
+                email.isBlank() -> stringResource(R.string.access_email_required)
+                else -> stringResource(R.string.signup_invalid_email)
+            }
         )
 
         GlassTextField(
             value = password,
-            onValueChange = { password = it },
+            onValueChange = { password = it; edited() },
             label = stringResource(R.string.auth_password),
             leadingIcon = Icons.Outlined.Lock,
             modifier = Modifier.fillMaxWidth(),
             password = true,
-            error = if (invalidCredentials) stringResource(R.string.login_invalid_credentials) else null
+            error = when {
+                state.error == AuthError.INVALID_CREDENTIALS -> stringResource(R.string.login_invalid_credentials)
+                checked && password.isEmpty() -> stringResource(R.string.access_password_required)
+                else -> null
+            }
         )
 
-        if (state.error != null && !invalidCredentials) {
-            InlineErrorBanner(title = stringResource(R.string.login_connection_error))
-        }
-
-        // Password recovery has no route or API in this build.
-        Text(
+        if (state.passwordRecovery) Text(
             text = stringResource(R.string.login_forgot_password),
             color = Aqua,
             style = MaterialTheme.typography.titleSmall,
@@ -136,10 +152,11 @@ fun AuthScreen(
 
         PrimaryButton(
             text = stringResource(R.string.login_submit),
-            onClick = { onLogin(email, password) },
+            onClick = ::submit,
             modifier = Modifier.fillMaxWidth().padding(top = ConvocadosSpacing.Small),
-            enabled = email.isNotEmpty() && password.isNotEmpty() && !state.isLoading,
-            loading = state.isLoading
+            enabled = canLogin(email, password, state.isLoading),
+            loading = state.isLoading,
+            loadingLabel = stringResource(R.string.access_signing_in)
         )
 
         SecondaryGlassButton(
@@ -176,8 +193,49 @@ fun AuthScreenPreview() {
                 currentLanguage = Language.SPANISH,
                 onLogin = { _, _ -> },
                 onSignupClick = {},
+                onClearError = {},
                 onLanguageChange = {}
             )
         }
+    }
+}
+
+/** Banner of 02 and 04 for a request that could not complete. */
+@Composable
+fun AccessErrorBanner(error: AuthError, failedTitle: Int, offlineDetail: Int, onRetry: () -> Unit) {
+    InlineErrorBanner(
+        title = stringResource(if (error == AuthError.OFFLINE) R.string.access_offline else failedTitle),
+        message = stringResource(
+            when (error) {
+                AuthError.OFFLINE -> offlineDetail
+                AuthError.RATE_LIMITED -> R.string.access_rate_limited
+                else -> R.string.access_retry_detail
+            }
+        ),
+        onRetry = onRetry
+    )
+}
+
+@Composable
+fun AccessSplash() {
+    Box(Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier.align(Alignment.Center),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Medium)
+        ) {
+            Image(
+                painter = painterResource(R.drawable.ic_launcher_foreground),
+                contentDescription = null,
+                modifier = Modifier.size(108.dp).graphicsLayer { scaleX = 1.9f; scaleY = 1.9f }
+            )
+            Wordmark(label = stringResource(R.string.auth_title))
+            Text(stringResource(R.string.access_tagline), style = MaterialTheme.typography.labelSmall, color = Cloud.copy(alpha = 0.7f))
+        }
+        CircularProgressIndicator(
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp).size(28.dp),
+            color = Coral,
+            strokeWidth = 3.dp
+        )
     }
 }

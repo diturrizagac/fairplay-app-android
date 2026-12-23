@@ -12,13 +12,29 @@ class ContractFakeAPIClient(val backend: ContractFakeBackend = ContractFakeBacke
     override suspend fun fetchConfig() = AppConfig(FeatureFlags(payments = true, passwordRecovery = true))
     override suspend fun fetchCurrentUser(): AuthUser = backend.user
     override suspend fun signup(email: String, password: String, name: String): Pair<AuthUser, String> {
+        failFor(email)
         backend.user = AuthUser("new-user", email, name)
         return backend.user to "fake-token"
     }
-    override suspend fun login(email: String, password: String): Pair<AuthUser, String> = backend.user to "fake-token"
+    override suspend fun login(email: String, password: String): Pair<AuthUser, String> {
+        failFor(email)
+        return backend.user to "fake-token"
+    }
+
+    /** Emails that open the error states of 02 and 04 by hand. `profile...@` signs up and then fails to save the profile. */
+    private fun failFor(email: String) = when (email.substringBefore('@')) {
+        "offline" -> throw java.io.IOException("offline")
+        "error" -> throw APIError.ServerError(500)
+        "limit" -> throw APIError.Conflict("Too many attempts", "RATE_LIMITED")
+        "wrong" -> throw APIError.Unauthorized()
+        "taken" -> throw APIError.Conflict("Email already registered", "EMAIL_ALREADY_REGISTERED")
+        else -> Unit
+    }
+
     override suspend fun logout() { token = null }
     override suspend fun deleteAccount(password: String) { token = null }
     override suspend fun createPlayerProfile(position: PlayerPosition, secondaryPosition: PlayerPosition?, birthDate: Long): String {
+        if (backend.user.email.startsWith("profile")) throw java.io.IOException("offline")
         backend.user = backend.user.copy(playerId = "player-new")
         backend.players.add(Player("player-new", backend.user.id, backend.user.name, position, secondaryPosition, 0, 0, 0, 0, 50.0, 25))
         return "player-new"

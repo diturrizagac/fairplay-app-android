@@ -3,7 +3,7 @@ package com.iturrizaga.fairplay.features.auth
 data class AuthState(
     val passwordRecovery: Boolean = false,
     val isLoading: Boolean = false,
-    val error: String? = null,
+    val error: AuthError? = null,
     val isSessionExpired: Boolean = false,
     val currentUser: AuthUser? = null,
     val token: String? = null,
@@ -17,5 +17,8 @@ data class AuthUser(
     val isAdmin: Boolean = false,
     val playerId: String? = null
 )
+
+/** Why a sign-in or sign-up was not completed. The screens choose the text. */
+enum class AuthError { OFFLINE, INVALID_CREDENTIALS, DUPLICATE_EMAIL, INVALID_EMAIL, INVALID_PASSWORD, RATE_LIMITED, SERVER }
 
 enum class AppSession { RESTORING, AUTHENTICATED, UNAUTHENTICATED }
