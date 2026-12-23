@@ -1,0 +1,15 @@
+<resources>
+    <string name="create_name">Nombre del partido</string>
+    <string name="create_date_time">Fecha y hora</string>
+    <string name="create_type">Tipo de partido</string>
+    <string name="create_teams_count">%1$d equipos</string>
+    <string name="create_total_players">Jugadores en total</string>
+    <string name="create_team_capacity">%1$d por equipo × %2$d equipos</string>
+    <string name="create_select_date">Selecciona fecha</string>
+    <string name="create_success_heading">¡Convocatoria lista!</string>
+    <string name="create_success_summary">%1$s · %2$s. Comparte el enlace y la gente se anota sola.</string>
+    <string name="create_success_link">Enlace de convocatoria</string>
+    <string name="create_success_whatsapp">Compartir por WhatsApp</string>
+    <string name="create_success_open">Ver convocatoria</string>
+    <string name="date_accept">Aceptar</string>
+</resources>
