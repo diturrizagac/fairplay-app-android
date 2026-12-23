@@ -22,7 +22,7 @@ import com.iturrizaga.fairplay.features.matchcreation.MatchCreationAction
 import com.iturrizaga.fairplay.features.matches.MatchListAction
 import com.iturrizaga.fairplay.features.matchfinish.MatchFinishAction
 import com.iturrizaga.fairplay.features.matchregistration.MatchRegistrationAction
-import com.iturrizaga.fairplay.features.passwordrecovery.PasswordRecoveryScreen
+import com.iturrizaga.fairplay.ui.screens.PasswordRecoveryScreen
 import com.iturrizaga.fairplay.features.matchshare.MatchShareScreen
 import com.iturrizaga.fairplay.features.paymentsetup.PaymentSetupScreen
 import com.iturrizaga.fairplay.features.paymentstatus.PaymentStatusScreen
@@ -90,6 +90,8 @@ fun AppContent(viewModel: AppViewModel) {
             onLogin = { email, password -> send(AppAction.Auth(AuthAction.Login(email, password))) },
             onClearError = { send(AppAction.Auth(AuthAction.ClearError)) },
             onSignupClick = { send(AppAction.Navigation(NavigationAction.Push(AppRoute.Signup))) },
+            onRecoveryClick = { send(AppAction.Auth(AuthAction.OpenRecovery)) },
+            onDismissRecoveryMessage = { send(AppAction.Auth(AuthAction.DismissRecoveryMessage)) },
             onLanguageChange = { send(AppAction.SetLanguage(it)) }
         )
         else -> Home(state, send)
@@ -103,6 +105,7 @@ fun AppContent(viewModel: AppViewModel) {
 
 /** Leaving a screen through its feature's own action lets the feature reset its state. */
 private fun backAction(route: AppRoute?): AppAction = when (route) {
+    AppRoute.PasswordRecovery -> AppAction.PasswordRecovery(com.iturrizaga.fairplay.features.passwordrecovery.PasswordRecoveryAction.Back)
     AppRoute.MatchRegistration -> AppAction.MatchRegistration(MatchRegistrationAction.Cancel)
     AppRoute.MatchCreation -> AppAction.MatchCreation(MatchCreationAction.Cancel)
     AppRoute.MatchShare -> AppAction.MatchShare(com.iturrizaga.fairplay.features.matchshare.MatchShareAction.Close)

@@ -1,6 +1,8 @@
 package com.iturrizaga.fairplay.features.auth
 
 data class AuthState(
+    val recoveryMessage: Long = 0,
+    val showRecoveryMessage: Boolean = false,
     val passwordRecovery: Boolean = false,
     val isLoading: Boolean = false,
     val error: AuthError? = null,

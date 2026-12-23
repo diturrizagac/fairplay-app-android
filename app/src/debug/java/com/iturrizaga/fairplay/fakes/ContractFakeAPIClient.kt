@@ -6,7 +6,8 @@ import com.iturrizaga.fairplay.features.auth.AuthUser
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
-class ContractFakeAPIClient(val backend: ContractFakeBackend = ContractFakeBackend()) : APIClient {
+class ContractFakeAPIClient(val backend: ContractFakeBackend = ContractFakeBackend()) :
+    APIClient, com.iturrizaga.fairplay.core.network.passwordrecovery.PasswordRecoveryAPI by FakePasswordRecoveryAPI() {
     override var token: String? = null
     override val unauthorizedEvents: Flow<Unit> = emptyFlow()
     override suspend fun fetchConfig() = AppConfig(FeatureFlags(payments = true, passwordRecovery = true))
