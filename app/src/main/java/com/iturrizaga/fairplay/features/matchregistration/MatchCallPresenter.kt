@@ -37,3 +37,13 @@ fun presentMatchCall(match: Match, isRegistered: Boolean, isOrganizer: Boolean):
         showFinish = isOrganizer && match.status == MatchStatus.READY
     )
 }
+
+enum class RegistrationErrorPresentation { NONE, RETRY, PROFILE, FULL, CLOSED }
+
+fun presentRegistrationError(error: String?): RegistrationErrorPresentation = when (error) {
+    null -> RegistrationErrorPresentation.NONE
+    "PLAYER_PROFILE_REQUIRED" -> RegistrationErrorPresentation.PROFILE
+    "MATCH_FULL" -> RegistrationErrorPresentation.FULL
+    "INVALID_MATCH_STATE", "MATCH_DATE_IN_PAST" -> RegistrationErrorPresentation.CLOSED
+    else -> RegistrationErrorPresentation.RETRY
+}

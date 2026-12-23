@@ -12,5 +12,10 @@ data class MatchRegistrationState(
     val loadRequestId: String? = null,
     val isConfirming: Boolean = false,
     val error: String? = null,
-    val requestId: String? = null
+    val requestId: String? = null,
+    val isUnregistering: Boolean = false,
+    val unregisterRequestId: String? = null,
+    val unregisterError: Boolean = false,
+    val errorEventId: String? = null,
+    val unregisterErrorEventId: String? = null
 )

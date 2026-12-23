@@ -187,8 +187,7 @@ private fun RenderRoute(route: AppRoute, state: AppState, send: (AppAction) -> U
                 currentUserId = user?.id,
                 onArrangeTeams = if (user?.isAdmin == true && match != null) {
                     { send(AppAction.MatchList(MatchListAction.ShowArrangement(match))) }
-                } else null,
-                onUnregister = match?.let { { send(AppAction.MatchList(MatchListAction.Unregister(it.id))) } }
+                } else null
             )
         }
         AppRoute.MatchCreation -> MatchCreationScreen(

@@ -15,4 +15,11 @@
     <string name="matchcall_share">Compartir convocatoria</string>
     <string name="matchcall_share_text">%1$s\n%2$s · %3$s\n%4$s</string>
     <string name="matchcall_scorer">%1$s · %2$d goles</string>
+    <string name="matchcall_leave_failed">No pudimos darte de baja</string>
+    <string name="matchcall_closed">Esta convocatoria ya cerró.</string>
+    <string name="matchcall_profile_required">Completa tu perfil para anotarte</string>
+    <string name="matchcall_complete_profile">Completar perfil</string>
+    <string name="matchcall_court_contribution">Aporte de cancha</string>
+    <string name="matchcall_payment_methods">Se paga con Yape o Plin</string>
+    <string name="matchcall_amount">S/ %1$.2f</string>
 </resources>
