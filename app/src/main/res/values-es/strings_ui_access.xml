@@ -7,7 +7,6 @@
     <string name="login_session_expired">Tu sesión expiró.</string>
     <string name="login_session_expired_detail">Vuelve a iniciar sesión para ver tus partidos.</string>
     <string name="login_invalid_credentials">Correo o contraseña incorrectos</string>
-    <string name="login_connection_error">No pudimos conectarnos. Intenta de nuevo.</string>
     <string name="signup_heading">Crea tu cuenta</string>
     <string name="signup_intro">Te toma un minuto. Luego eliges tu posición.</string>
     <string name="signup_display_name">Nombre</string>
@@ -25,7 +24,6 @@
     <string name="onboarding_start_playing">Empezar a jugar</string>
     <string name="signup_name_required">Ingresa tu nombre</string>
     <string name="signup_invalid_email">Ingresa un correo válido</string>
-    <string name="signup_repeat_error">Las contraseñas deben coincidir</string>
-    <string name="signup_duplicate_email">Ya existe una cuenta con ese correo</string>
-    <string name="signup_duplicate_server_message">El correo ya está registrado</string>
+    <string name="signup_repeat_error">Las contraseñas no coinciden</string>
+    <string name="signup_duplicate_email">Este correo ya tiene una cuenta. Inicia sesión.</string>
 </resources>

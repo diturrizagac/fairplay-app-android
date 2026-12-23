@@ -1,2 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <string name="access_choose_date">Elige tu fecha</string>
+    <string name="access_password_too_long">La contraseña es demasiado larga</string>
+    <string name="access_signing_in">Entrando…</string>
+    <string name="access_creating">Creando cuenta…</string>
+    <string name="access_saving">Guardando…</string>
+    <string name="access_tagline">CONVOCA. ARMA. JUEGA.</string>
+    <string name="access_offline">Sin conexión</string>
+    <string name="access_profile_failed">No pudimos guardar tu perfil</string>
+    <string name="access_retry_detail">Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="access_login_failed">No pudimos iniciar sesión</string>
+    <string name="access_signup_failed">No pudimos crear tu cuenta</string>
+    <string name="access_email_required">Ingresa tu correo</string>
+    <string name="access_password_required">Ingresa tu contraseña</string>
+    <string name="access_offline_login">Revisa tu conexión para entrar.</string>
+    <string name="access_offline_signup">Revisa tu conexión para crear tu cuenta.</string>
+    <string name="access_rate_limited">Demasiados intentos. Espera un momento.</string>
+    <string name="access_offline_profile">Tus datos siguen aquí. Reintenta al volver la conexión.</string>
+</resources>

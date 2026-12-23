@@ -4,10 +4,11 @@ sealed class AuthAction {
     data class SetPasswordRecovery(val enabled: Boolean) : AuthAction()
     data object OnTask : AuthAction()
     data object RestoreFailure : AuthAction()
+    data object RestoreExpired : AuthAction()
     data class Signup(val email: String, val password: String, val name: String) : AuthAction()
     data class Login(val email: String, val password: String) : AuthAction()
     data class LoginSuccess(val user: AuthUser, val token: String) : AuthAction()
-    data class LoginFailure(val error: String) : AuthAction()
+    data class LoginFailure(val error: AuthError) : AuthAction()
     data object Logout : AuthAction()
     data object SessionExpired : AuthAction()
     /** The server deleted the account; its token is no longer valid, so no logout call is made. */

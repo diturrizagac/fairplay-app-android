@@ -11,6 +11,11 @@ import com.iturrizaga.fairplay.core.app.AppState
 fun accessMediator(state: AppState, action: AppAction): List<AppAction> =
     when (action) {
         is AppAction.Onboarding -> onboardingRoutes(state, action.action)
+        // 02 and 04 share the auth state: an error must not follow the player to the other screen.
+        is AppAction.Navigation ->
+            if (state.auth.error != null && (action.action is NavigationAction.Push || action.action is NavigationAction.Pop)) {
+                listOf(AppAction.Auth(AuthAction.ClearError))
+            } else emptyList()
         else -> emptyList()
     }
 

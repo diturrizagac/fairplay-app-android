@@ -7,7 +7,6 @@
     <string name="login_session_expired">Your session expired.</string>
     <string name="login_session_expired_detail">Sign in again to see your matches.</string>
     <string name="login_invalid_credentials">Incorrect email or password</string>
-    <string name="login_connection_error">We couldn’t connect. Try again.</string>
     <string name="signup_heading">Create your account</string>
     <string name="signup_intro">It takes a minute. Then pick your position.</string>
     <string name="signup_display_name">Name</string>
@@ -25,7 +24,6 @@
     <string name="onboarding_start_playing">Start playing</string>
     <string name="signup_name_required">Enter your name</string>
     <string name="signup_invalid_email">Enter a valid email address</string>
-    <string name="signup_repeat_error">Passwords must match</string>
-    <string name="signup_duplicate_email">An account already uses this email</string>
-    <string name="signup_duplicate_server_message">Email already registered</string>
+    <string name="signup_repeat_error">The passwords do not match</string>
+    <string name="signup_duplicate_email">This email already has an account. Sign in.</string>
 </resources>

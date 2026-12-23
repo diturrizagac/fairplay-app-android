@@ -41,6 +41,12 @@ private suspend fun dispatch(action: AppAction, state: AppState): AppState {
 }
 
 class AppMediatorTest {
+    @Test fun openingSignup_clearsTheLoginError() = runBlocking<Unit> {
+        val state = AppState(auth = com.iturrizaga.fairplay.features.auth.AuthState(error = com.iturrizaga.fairplay.features.auth.AuthError.SERVER))
+        val next = dispatch(AppAction.Navigation(NavigationAction.Push(AppRoute.Signup)), state)
+        assertEquals(null, next.auth.error)
+    }
+
     @Test fun loginWithProfile_clearsNavigation() = runBlocking<Unit> {
         val start = AppState(navigation = appReducer(AppState(), AppAction.Navigation(NavigationAction.Push(AppRoute.Signup))).navigation)
         val state = dispatch(AppAction.Auth(AuthAction.LoginSuccess(makeUser(), "t")), start)

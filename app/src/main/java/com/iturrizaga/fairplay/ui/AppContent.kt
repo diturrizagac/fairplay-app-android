@@ -82,12 +82,13 @@ fun AppContent(viewModel: AppViewModel) {
     }
 
     when {
-        state.auth.session == AppSession.RESTORING -> LaunchScreen()
+        state.auth.session == AppSession.RESTORING -> com.iturrizaga.fairplay.ui.screens.AccessSplash()
         currentRoute != null -> RenderRoute(currentRoute, state, send)
         state.auth.session == AppSession.UNAUTHENTICATED -> AuthScreen(
             state = state.auth,
             currentLanguage = state.language,
             onLogin = { email, password -> send(AppAction.Auth(AuthAction.Login(email, password))) },
+            onClearError = { send(AppAction.Auth(AuthAction.ClearError)) },
             onSignupClick = { send(AppAction.Navigation(NavigationAction.Push(AppRoute.Signup))) },
             onLanguageChange = { send(AppAction.SetLanguage(it)) }
         )
@@ -158,12 +159,15 @@ private fun RenderRoute(route: AppRoute, state: AppState, send: (AppAction) -> U
         AppRoute.Signup -> SignupScreen(
             state = state.auth,
             onSignup = { email, password, name -> send(AppAction.Auth(AuthAction.Signup(email, password, name))) },
+            onClearError = { send(AppAction.Auth(AuthAction.ClearError)) },
             onBackClick = { send(AppAction.Navigation(NavigationAction.Pop)) },
             onLoginClick = { send(AppAction.Navigation(NavigationAction.Pop)) }
         )
         AppRoute.Onboarding -> OnboardingScreen(
             state = state.onboarding,
-            onAction = { send(AppAction.Onboarding(it)) }
+            onAction = { send(AppAction.Onboarding(it)) },
+            // The account has no player profile yet, so leaving signs out. The next login opens onboarding again.
+            onExit = { send(AppAction.Auth(AuthAction.Logout)) }
         )
         AppRoute.PlayerDetail -> PlayerDetailScreen(
             player = state.playerDetail.player,
