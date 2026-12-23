@@ -1,7 +1,7 @@
 package com.iturrizaga.fairplay.features.paymentsetup
 
 import androidx.compose.runtime.Composable
-import com.iturrizaga.fairplay.core.store.Effect
+import com.iturrizaga.fairplay.core.network.APIClient
 
 sealed class PaymentSetupAction {
     data object ShowPaymentMethods : PaymentSetupAction()
@@ -16,5 +16,5 @@ fun paymentSetupReducer(state: PaymentSetupState, action: PaymentSetupAction): P
     PaymentSetupAction.Reset -> PaymentSetupState()
     is PaymentSetupAction.Load -> state
 }
-val paymentSetupEffect: Effect<PaymentSetupState, PaymentSetupAction> = { _, _ -> emptyList() }
-@Composable fun PaymentSetupScreen() { }
+suspend fun paymentSetupEffect(state: PaymentSetupState, action: PaymentSetupAction, client: APIClient): List<PaymentSetupAction> = emptyList()
+@Composable fun PaymentSetupScreen(state: PaymentSetupState, onAction: (PaymentSetupAction) -> Unit) { }

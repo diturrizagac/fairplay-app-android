@@ -17,4 +17,4 @@ fun matchShareReducer(state: MatchShareState, action: MatchShareAction): MatchSh
     is MatchShareAction.Load -> state
 }
 val matchShareEffect: Effect<MatchShareState, MatchShareAction> = { _, _ -> emptyList() }
-@Composable fun MatchShareScreen() { }
+@Composable fun MatchShareScreen(state: MatchShareState, onAction: (MatchShareAction) -> Unit) { }

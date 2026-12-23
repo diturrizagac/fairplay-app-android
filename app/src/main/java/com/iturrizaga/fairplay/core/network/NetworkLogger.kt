@@ -2,10 +2,17 @@ package com.iturrizaga.fairplay.core.network
 
 import android.util.Log
 import com.iturrizaga.fairplay.BuildConfig
+import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
+import org.json.JSONTokener
 
 private const val TAG = "NetworkLogger"
-private val SENSITIVE_KEYS = setOf("password", "confirm_password")
+
+// Credentials, tokens and contact data never reach the log, at any depth.
+private val SENSITIVE_KEYS = setOf(
+    "password", "confirm_password", "code", "email", "phone", "display_name", "token", "access_token"
+)
 
 object NetworkLogger {
 
@@ -19,7 +26,7 @@ object NetworkLogger {
             .forEach { (k, v) -> sb.append("  $k: $v\n") }
 
         if (body != null) {
-            sb.append(prettyJson(sanitize(body)))
+            sb.append(describe(body))
         }
 
         Log.d(TAG, sb.toString().trimEnd())
@@ -29,26 +36,28 @@ object NetworkLogger {
         if (!BuildConfig.DEBUG) return
 
         val sb = StringBuilder("← $statusCode $url\n")
-        if (body.isNotEmpty()) sb.append(prettyJson(body))
+        if (body.isNotEmpty()) sb.append(describe(body))
 
         Log.d(TAG, sb.toString().trimEnd())
     }
 
-    private fun sanitize(body: String): String {
-        return try {
-            val json = JSONObject(body)
-            SENSITIVE_KEYS.forEach { key -> if (json.has(key)) json.put(key, "***") }
-            json.toString()
-        } catch (_: Exception) {
-            body
+    internal fun describe(body: String): String = try {
+        when (val json = redact(JSONTokener(body).nextValue())) {
+            is JSONObject -> json.toString(2)
+            is JSONArray -> json.toString(2)
+            else -> "<${body.length} characters, not JSON>"
         }
+    } catch (_: JSONException) {
+        "<${body.length} characters, not JSON>"
     }
 
-    private fun prettyJson(raw: String): String {
-        return try {
-            JSONObject(raw).toString(2)
-        } catch (_: Exception) {
-            raw
+    private fun redact(value: Any?): Any? {
+        when (value) {
+            is JSONObject -> value.keys().asSequence().toList().forEach { key ->
+                value.put(key, if (key in SENSITIVE_KEYS) "***" else redact(value.get(key)))
+            }
+            is JSONArray -> for (i in 0 until value.length()) value.put(i, redact(value.get(i)))
         }
+        return value
     }
 }

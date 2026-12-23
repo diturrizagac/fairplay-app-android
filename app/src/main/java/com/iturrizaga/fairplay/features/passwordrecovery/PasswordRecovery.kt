@@ -1,7 +1,7 @@
 package com.iturrizaga.fairplay.features.passwordrecovery
 
 import androidx.compose.runtime.Composable
-import com.iturrizaga.fairplay.core.store.Effect
+import com.iturrizaga.fairplay.core.network.APIClient
 
 sealed class PasswordRecoveryAction {
     data object Back : PasswordRecoveryAction()
@@ -15,5 +15,5 @@ fun passwordRecoveryReducer(state: PasswordRecoveryState, action: PasswordRecove
     PasswordRecoveryAction.Reset -> PasswordRecoveryState()
     PasswordRecoveryAction.OnTask -> state
 }
-val passwordRecoveryEffect: Effect<PasswordRecoveryState, PasswordRecoveryAction> = { _, _ -> emptyList() }
-@Composable fun PasswordRecoveryScreen() { }
+suspend fun passwordRecoveryEffect(state: PasswordRecoveryState, action: PasswordRecoveryAction, client: APIClient): List<PasswordRecoveryAction> = emptyList()
+@Composable fun PasswordRecoveryScreen(state: PasswordRecoveryState, onAction: (PasswordRecoveryAction) -> Unit) { }
