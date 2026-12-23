@@ -32,6 +32,14 @@ private fun push(route: AppRoute) = AppAction.Navigation(NavigationAction.Push(r
 fun sessionMediator(state: AppState, action: AppAction): List<AppAction> =
     when (action) {
         is AppAction.Auth -> authRoutes(state, action.action)
+        is AppAction.AppConfig -> when (val loaded = action.action) {
+            is AppConfigAction.Loaded -> if (loaded.generation == state.appConfig.generation) listOf(
+                AppAction.Auth(AuthAction.SetPasswordRecovery(loaded.config.features.passwordRecovery)),
+                AppAction.MatchRegistration(MatchRegistrationAction.SetPayments(loaded.config.features.payments)),
+                AppAction.Profile(ProfileAction.SetPayments(loaded.config.features.payments))
+            ) else emptyList()
+            else -> emptyList()
+        }
         is AppAction.DeepLink -> when (val a = action.action) {
             is DeepLinkAction.Open -> if (com.iturrizaga.fairplay.features.deeplink.slugFromUrl(a.url) != null && state.auth.session == AppSession.AUTHENTICATED && state.auth.currentUser?.playerId != null && state.deepLink.pendingSlug != null) listOf(AppAction.DeepLink(DeepLinkAction.Fetch(state.deepLink.pendingSlug))) else emptyList()
             is DeepLinkAction.Found -> if (state.auth.session == AppSession.AUTHENTICATED && state.deepLink.pendingSlug == a.slug && !state.deepLink.error) listOf(

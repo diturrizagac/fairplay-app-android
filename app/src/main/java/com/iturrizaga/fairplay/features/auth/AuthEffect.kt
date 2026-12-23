@@ -68,5 +68,5 @@ suspend fun authEffect(
         sessionStore.clear()
         emptyList()
     }
-    is AuthAction.RestoreFailure, is AuthAction.LoginFailure, is AuthAction.ClearError -> emptyList()
+    is AuthAction.RestoreFailure, is AuthAction.LoginFailure, is AuthAction.ClearError, is AuthAction.SetPasswordRecovery -> emptyList()
 }

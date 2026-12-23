@@ -1,6 +1,7 @@
 package com.iturrizaga.fairplay.features.auth
 
 fun authReducer(state: AuthState, action: AuthAction): AuthState = when (action) {
+    is AuthAction.SetPasswordRecovery -> state.copy(passwordRecovery = action.enabled)
     is AuthAction.OnTask         -> state
     is AuthAction.RestoreFailure -> state.copy(session = AppSession.UNAUTHENTICATED)
     is AuthAction.Signup         -> state.copy(isLoading = true, error = null, isSessionExpired = false)
@@ -13,9 +14,9 @@ fun authReducer(state: AuthState, action: AuthAction): AuthState = when (action)
         token = action.token
     )
     is AuthAction.LoginFailure   -> state.copy(isLoading = false, error = action.error)
-    is AuthAction.Logout         -> AuthState()
-    is AuthAction.AccountDeleted -> AuthState()
+    is AuthAction.Logout         -> AuthState(passwordRecovery = state.passwordRecovery)
+    is AuthAction.AccountDeleted -> AuthState(passwordRecovery = state.passwordRecovery)
     is AuthAction.SessionExpired ->
-        if (state.session == AppSession.AUTHENTICATED) AuthState(isSessionExpired = true) else state
+        if (state.session == AppSession.AUTHENTICATED) AuthState(passwordRecovery = state.passwordRecovery, isSessionExpired = true) else state
     is AuthAction.ClearError     -> state.copy(error = null, isSessionExpired = false)
 }
