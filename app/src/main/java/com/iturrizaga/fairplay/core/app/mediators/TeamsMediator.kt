@@ -4,6 +4,7 @@ import com.iturrizaga.fairplay.features.matches.MatchListAction
 import com.iturrizaga.fairplay.features.matchregistration.MatchRegistrationAction
 import com.iturrizaga.fairplay.features.matchfinish.MatchFinishAction
 import com.iturrizaga.fairplay.features.navigation.NavigationAction
+import com.iturrizaga.fairplay.features.navigation.AppRoute
 import com.iturrizaga.fairplay.features.players.PlayerListAction
 import com.iturrizaga.fairplay.features.teamarrangement.TeamArrangementAction
 
@@ -26,10 +27,10 @@ fun teamsMediator(state: AppState, action: AppAction): List<AppAction> =
             // Finishing changes every player's stats, so the player list must be reloaded.
             is MatchFinishAction.SubmitSuccess -> listOf(
                 AppAction.MatchList(MatchListAction.UpdateMatch(a.match)),
-                AppAction.PlayerList(PlayerListAction.Refresh),
-                pop
-            )
-            is MatchFinishAction.Cancel -> listOf(pop)
+                AppAction.PlayerList(PlayerListAction.Refresh)
+            ) + (if (state.navigation.stack.dropLast(1).lastOrNull() == AppRoute.MatchRegistration) listOf(AppAction.MatchRegistration(MatchRegistrationAction.Show(a.match))) else emptyList()) + pop
+            is MatchFinishAction.SubmitFailure -> if (a.error == "CONFLICT") listOf(AppAction.MatchRegistration(MatchRegistrationAction.FinishClosed()), AppAction.MatchRegistration(MatchRegistrationAction.Reload()), AppAction.MatchFinish(MatchFinishAction.Reset), pop) else emptyList()
+            is MatchFinishAction.Cancel -> if (state.matchFinish.isSubmitting) emptyList() else listOf(pop)
             else -> emptyList()
         }
         else -> emptyList()

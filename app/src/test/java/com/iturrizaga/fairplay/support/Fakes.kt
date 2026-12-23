@@ -58,6 +58,9 @@ class FakeAPIClient private constructor(private val core: FakeCoreAPI, val teams
         get() = core.arrangeTeamsResult
         set(value) { core.arrangeTeamsResult = value }
     val arrangedMatchIds: List<String> get() = core.arrangedMatchIds
+    var finishError: Exception?
+        get() = core.finishError
+        set(value) { core.finishError = value }
     var finishedWith: List<FinishTeamInput>?
         get() = core.finishedWith
         set(value) { core.finishedWith = value }
@@ -104,8 +107,11 @@ private class FakeCoreAPI : com.iturrizaga.fairplay.core.network.CoreAPI {
     }
     override suspend fun finishMatch(matchId: String, teams: List<FinishTeamInput>): Match {
         finishedWith = teams
+        finishError?.let { throw it }
         return makeMatch(id = matchId, status = MatchStatus.FINISHED)
     }
+
+    var finishError: Exception? = null
 
     private fun unexpected(): Nothing = throw IllegalStateException("unexpected call")
 }

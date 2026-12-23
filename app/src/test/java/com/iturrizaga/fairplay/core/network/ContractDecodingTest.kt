@@ -8,7 +8,7 @@ import org.junit.Test
 class ContractDecodingTest {
     private val client = HttpCoreAPI(HttpTransport(AppEnvironment.LOCAL))
 
-    @Test fun matchContractExampleAndOlderResponse() {
+    @Test fun `24-2 finish endpoint decodes MatchRead contract example and older response`() {
         val json = JSONObject("""{
           "id":"6b0c...", "name":"Jueves de pichanga", "date":"2026-12-11T01:30:00Z",
           "location":"Cancha Los Pinos, Surco", "match_type":"futbol_7", "num_teams":2,

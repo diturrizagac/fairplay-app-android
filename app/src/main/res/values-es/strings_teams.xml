@@ -41,4 +41,26 @@
     <string name="teams_player_details">%1$s · nivel %2$s · Equipo %3$s</string>
     <string name="teams_no_connection">Sin conexión</string>
     <string name="teams_saving">Guardando…</string>
+    <string name="finish_title">Terminar partido</string>
+    <string name="finish_score_title">¿Cómo quedó?</string>
+    <string name="finish_metadata">%1$s · %2$s</string>
+    <string name="finish_next">Siguiente: goleadores</string>
+    <string name="finish_scorers">Goleadores</string>
+    <string name="finish_scorers_hint">Los goles de jugadores no pueden superar el marcador.</string>
+    <plurals name="finish_team_goals">
+        <item quantity="one">%1$s · %2$d GOL</item>
+        <item quantity="other">%1$s · %2$d GOLES</item>
+    </plurals>
+    <string name="finish_assigned">%1$d de %2$d asignados ✓</string>
+    <string name="finish_own_goals">%1$d de %2$d · el resto cuenta como autogol</string>
+    <string name="finish_save">Guardar resultado</string>
+    <string name="finish_saving">Guardando…</string>
+    <string name="finish_offline">Sin conexión</string>
+    <string name="finish_offline_detail">El resultado sigue aquí. Reintenta al volver la conexión.</string>
+    <string name="finish_failed">No pudimos guardar el resultado</string>
+    <string name="finish_failed_detail">Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="finish_conflict">Este partido ya fue finalizado</string>
+    <string name="finish_increase">Aumentar para %1$s</string>
+    <string name="finish_decrease">Disminuir para %1$s</string>
+    <string name="finish_close">Cerrar</string>
 </resources>

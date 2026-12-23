@@ -41,4 +41,26 @@
     <string name="teams_player_details">%1$s · level %2$s · Team %3$s</string>
     <string name="teams_no_connection">No connection</string>
     <string name="teams_saving">Saving…</string>
+    <string name="finish_title">Finish match</string>
+    <string name="finish_score_title">What was the score?</string>
+    <string name="finish_metadata">%1$s · %2$s</string>
+    <string name="finish_next">Next: scorers</string>
+    <string name="finish_scorers">Scorers</string>
+    <string name="finish_scorers_hint">Player goals cannot exceed the score.</string>
+    <plurals name="finish_team_goals">
+        <item quantity="one">%1$s · %2$d GOAL</item>
+        <item quantity="other">%1$s · %2$d GOALS</item>
+    </plurals>
+    <string name="finish_assigned">%1$d of %2$d assigned ✓</string>
+    <string name="finish_own_goals">%1$d of %2$d · the rest counts as own goals</string>
+    <string name="finish_save">Save result</string>
+    <string name="finish_saving">Saving…</string>
+    <string name="finish_offline">No connection</string>
+    <string name="finish_offline_detail">Your result is still here. Retry when you are connected.</string>
+    <string name="finish_failed">Could not save the result</string>
+    <string name="finish_failed_detail">Check your connection and try again.</string>
+    <string name="finish_conflict">This match has already been finished</string>
+    <string name="finish_increase">Increase for %1$s</string>
+    <string name="finish_decrease">Decrease for %1$s</string>
+    <string name="finish_close">Close</string>
 </resources>

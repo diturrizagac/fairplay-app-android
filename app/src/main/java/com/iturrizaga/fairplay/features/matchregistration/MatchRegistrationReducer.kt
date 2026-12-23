@@ -14,6 +14,7 @@ fun matchRegistrationReducer(state: MatchRegistrationState, action: MatchRegistr
     is MatchRegistrationAction.Unregister -> if (state.isUnregistering || state.match == null) state else state.copy(isUnregistering = true, unregisterRequestId = action.requestId, unregisterError = false)
     is MatchRegistrationAction.UnregisterSuccess -> state.copy(match = action.match, isUnregistering = false, unregisterRequestId = null, unregisterError = false)
     is MatchRegistrationAction.UnregisterFailure -> state.copy(isUnregistering = false, unregisterRequestId = null, unregisterError = true, unregisterErrorEventId = action.eventId)
+    is MatchRegistrationAction.FinishClosed -> state.copy(finishClosedEventId = action.eventId)
     is MatchRegistrationAction.OpenProfile -> state
     is MatchRegistrationAction.ShowPaymentSetup, is MatchRegistrationAction.ShowFinish -> state
     is MatchRegistrationAction.Cancel         -> MatchRegistrationState(payments = state.payments)

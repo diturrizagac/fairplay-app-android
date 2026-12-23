@@ -125,11 +125,33 @@ class ContractFakeAPIClient(val backend: ContractFakeBackend = ContractFakeBacke
 
     override suspend fun finishMatch(matchId: String, teams: List<FinishTeamInput>): Match {
         val match = getMatch(matchId)
-        val updated = match.teams.map { team ->
-            val input = teams.firstOrNull { it.teamId == team.id }
-            team.copy(score = input?.score, members = team.members.map { it.copy(goalsScored = input?.playerGoals?.get(it.playerId) ?: 0) })
+        if (match.status != MatchStatus.READY) throw APIError.Conflict("Invalid match state", "INVALID_MATCH_STATE")
+        if (matchId == "match-teams-retry" && backend.failNextFinish) {
+            backend.failNextFinish = false
+            throw java.io.IOException("offline")
         }
-        return match.copy(status = MatchStatus.FINISHED, finishedAt = System.currentTimeMillis(), teams = updated).also { backend.matches[matchId] = it }
+        if (teams.size != match.teams.size || teams.map { it.teamId }.toSet() != match.teams.map { it.id }.toSet() || teams.any { input ->
+            val team = match.teams.first { it.id == input.teamId }
+            input.score < 0 || input.playerGoals.values.any { it < 0 } || input.playerGoals.values.sum() > input.score || input.playerGoals.keys.any { id -> team.members.none { it.playerId == id } }
+        }) throw APIError.Conflict("Invalid finish payload", "INVALID_FINISH_PAYLOAD")
+        val maxScore = teams.maxOf { it.score }
+        val winners = teams.count { it.score == maxScore }
+        val updated = match.teams.map { team ->
+            val input = teams.first { it.teamId == team.id }
+            val result = if (input.score < maxScore) TeamResult.LOSS else if (winners > 1) TeamResult.DRAW else TeamResult.WIN
+            team.copy(score = input.score, result = result, members = team.members.map { it.copy(goalsScored = input.playerGoals[it.playerId] ?: 0) })
+        }
+        updated.forEach { team -> team.members.forEach { member ->
+            val playerIndex = backend.players.indexOfFirst { it.id == member.playerId }
+            if (playerIndex >= 0) {
+                val player = backend.players[playerIndex]
+                val games = player.totalGames + 1
+                val wins = player.wins + if (team.result == TeamResult.WIN) 1 else 0
+                backend.players[playerIndex] = player.copy(wins = wins, losses = player.losses + if (team.result == TeamResult.LOSS) 1 else 0, totalGames = games, goalsScored = player.goalsScored + member.goalsScored, winRatePercent = 100 * wins / games)
+            }
+        } }
+        val viewerResult = updated.firstOrNull { team -> team.members.any { it.playerId == backend.user.playerId } }?.result
+        return match.copy(status = MatchStatus.FINISHED, finishedAt = System.currentTimeMillis(), teams = updated, viewer = match.viewer.copy(result = viewerResult)).also { backend.matches[matchId] = it }
     }
     override suspend fun cancelMatch(matchId: String): Match = getMatch(matchId).copy(status = MatchStatus.CANCELLED).also { backend.matches[matchId] = it }
 }
