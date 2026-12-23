@@ -94,4 +94,12 @@ class MatchCallPresenterTest {
         val missing = matchRegistrationReducer(loading, MatchRegistrationAction.LoadFailure("first", true))
         assertTrue(missing.notFound)
     }
+    @Test fun `14-3 error presentation maps server outcomes`() {
+        assertEquals(RegistrationErrorPresentation.PROFILE, presentRegistrationError("PLAYER_PROFILE_REQUIRED"))
+        assertEquals(RegistrationErrorPresentation.FULL, presentRegistrationError("MATCH_FULL"))
+        assertEquals(RegistrationErrorPresentation.CLOSED, presentRegistrationError("INVALID_MATCH_STATE"))
+        assertEquals(RegistrationErrorPresentation.CLOSED, presentRegistrationError("MATCH_DATE_IN_PAST"))
+        assertEquals(RegistrationErrorPresentation.RETRY, presentRegistrationError("OTHER"))
+        assertEquals(RegistrationErrorPresentation.NONE, presentRegistrationError(null))
+    }
 }

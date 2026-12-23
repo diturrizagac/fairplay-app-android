@@ -9,7 +9,11 @@ fun matchRegistrationReducer(state: MatchRegistrationState, action: MatchRegistr
     is MatchRegistrationAction.LoadFailure -> if (state.loadRequestId != action.requestId) state else state.copy(isLoading = false, loadFailed = true, notFound = action.notFound, loadRequestId = null)
     is MatchRegistrationAction.Confirm        -> if (state.isConfirming || state.match == null) state else state.copy(isConfirming = true, error = null, requestId = action.requestId)
     is MatchRegistrationAction.ConfirmSuccess -> state.copy(match = action.match, isConfirming = false, error = null, requestId = null)
-    is MatchRegistrationAction.ConfirmFailure -> state.copy(isConfirming = false, error = action.error, requestId = null)
+    is MatchRegistrationAction.ConfirmFailure -> state.copy(isConfirming = false, error = action.error, errorEventId = action.eventId, requestId = null)
+    is MatchRegistrationAction.Unregister -> if (state.isUnregistering || state.match == null) state else state.copy(isUnregistering = true, unregisterRequestId = action.requestId, unregisterError = false)
+    is MatchRegistrationAction.UnregisterSuccess -> state.copy(match = action.match, isUnregistering = false, unregisterRequestId = null, unregisterError = false)
+    is MatchRegistrationAction.UnregisterFailure -> state.copy(isUnregistering = false, unregisterRequestId = null, unregisterError = true, unregisterErrorEventId = action.eventId)
+    is MatchRegistrationAction.OpenProfile -> state
     is MatchRegistrationAction.ShowPaymentSetup, is MatchRegistrationAction.ShowFinish -> state
     is MatchRegistrationAction.Cancel         -> MatchRegistrationState(payments = state.payments)
 }

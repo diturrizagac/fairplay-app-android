@@ -59,6 +59,8 @@ import com.iturrizaga.fairplay.core.models.MatchStatus
 import com.iturrizaga.fairplay.core.models.displayName
 import com.iturrizaga.fairplay.features.matchregistration.MatchRegistrationAction
 import com.iturrizaga.fairplay.features.matchregistration.MatchRegistrationState
+import com.iturrizaga.fairplay.features.matchregistration.RegistrationErrorPresentation
+import com.iturrizaga.fairplay.features.matchregistration.presentRegistrationError
 import com.iturrizaga.fairplay.features.matchregistration.MatchCallButton
 import com.iturrizaga.fairplay.features.matchregistration.presentMatchCall
 import com.iturrizaga.fairplay.ui.components.CardSkeleton
@@ -97,8 +99,7 @@ fun MatchRegistrationScreen(
     onAction: (MatchRegistrationAction) -> Unit,
     currentMatch: Match? = state.match,
     currentUserId: String? = null,
-    onArrangeTeams: (() -> Unit)? = null,
-    onUnregister: (() -> Unit)? = null
+    onArrangeTeams: (() -> Unit)? = null
 ) {
     val match = currentMatch ?: return
     val context = LocalContext.current
@@ -131,10 +132,18 @@ fun MatchRegistrationScreen(
         return
     }
     val presentation = presentMatchCall(match, isRegistered, onArrangeTeams != null)
-    val canUnregister = presentation.showUnregister && onUnregister != null
+    val registrationError = presentRegistrationError(state.error)
+    val canUnregister = presentation.showUnregister
     val canJoin = presentation.button == MatchCallButton.JOIN
     var showConfirmation by rememberSaveable(match.id) { mutableStateOf(false) }
     var showUnregister by rememberSaveable(match.id) { mutableStateOf(false) }
+
+    androidx.compose.runtime.LaunchedEffect(state.error, presentation.button) {
+        if (presentation.button != MatchCallButton.JOIN || registrationError == RegistrationErrorPresentation.FULL || registrationError == RegistrationErrorPresentation.CLOSED) showConfirmation = false
+    }
+    androidx.compose.runtime.LaunchedEffect(state.unregisterError) {
+        if (state.unregisterError) showUnregister = false
+    }
 
     MatchCallScaffold(
         onShare = share,
@@ -177,6 +186,8 @@ fun MatchRegistrationScreen(
             if (state.loadFailed) {
                 InlineErrorBanner(modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }, title = stringResource(R.string.matchcall_offline), message = stringResource(R.string.matchcall_cached), onRetry = { onAction(MatchRegistrationAction.Reload()) })
             }
+            if (state.unregisterError) androidx.compose.runtime.key(state.unregisterErrorEventId) { InlineErrorBanner(title = stringResource(R.string.matchcall_leave_failed), onRetry = { onAction(MatchRegistrationAction.Unregister()) }) }
+            if (registrationError == RegistrationErrorPresentation.CLOSED) androidx.compose.runtime.key(state.errorEventId) { InlineErrorBanner(title = stringResource(R.string.matchcall_closed)) }
             MatchCallCard(match, presentation.status)
             if (presentation.showOrganizer && onArrangeTeams != null) {
                 OrganizerSection(match, onArrangeTeams, presentation.canArrange, if (state.payments) { { onAction(MatchRegistrationAction.ShowPaymentSetup(match)) } } else null, if (presentation.showFinish) { { onAction(MatchRegistrationAction.ShowFinish(match)) } } else null)
@@ -202,9 +213,7 @@ fun MatchRegistrationScreen(
                     Text(stringResource(R.string.call_unregister_link), color = RedCard)
                 }
             }
-            if (!showConfirmation) {
-                state.error?.let { InlineErrorBanner(title = stringResource(R.string.matchcall_join_failed), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
-            }
+
         }
     }
 
@@ -213,6 +222,7 @@ fun MatchRegistrationScreen(
             match = match,
             state = state,
             onConfirm = { onAction(MatchRegistrationAction.Confirm()) },
+            onActionProfile = { onAction(MatchRegistrationAction.OpenProfile) },
             onDismiss = { showConfirmation = false }
         )
     }
@@ -220,10 +230,8 @@ fun MatchRegistrationScreen(
         UnregisterDialog(
             match = match,
             onDismiss = { showUnregister = false },
-            onConfirm = {
-                showUnregister = false
-                onUnregister?.invoke()
-            }
+            busy = state.isUnregistering,
+            onConfirm = { onAction(MatchRegistrationAction.Unregister()) }
         )
     }
 }
@@ -380,6 +388,7 @@ private fun ConfirmRegistrationSheet(
     match: Match,
     state: MatchRegistrationState,
     onConfirm: () -> Unit,
+    onActionProfile: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val isConfirming by rememberUpdatedState(state.isConfirming)
@@ -401,6 +410,15 @@ private fun ConfirmRegistrationSheet(
             ),
             verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Small)
         ) {
+            if (state.error != null) {
+                val profile = presentRegistrationError(state.error) == RegistrationErrorPresentation.PROFILE
+                androidx.compose.runtime.key(state.errorEventId) { InlineErrorBanner(
+                    title = stringResource(if (profile) R.string.matchcall_profile_required else R.string.matchcall_join_failed),
+                    message = if (profile) null else stringResource(R.string.matchcall_retry_message),
+                    onRetry = if (profile) { { onActionProfile() } } else onConfirm,
+                    actionLabel = if (profile) stringResource(R.string.matchcall_complete_profile) else null
+                ) }
+            }
             Row(
                 horizontalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Small),
                 verticalAlignment = Alignment.CenterVertically
@@ -420,12 +438,16 @@ private fun ConfirmRegistrationSheet(
                     )
                 }
             }
-            if (state.error != null) {
-                InlineErrorBanner(
-                    title = stringResource(R.string.matchcall_join_failed),
-                    message = stringResource(R.string.matchcall_retry_message),
-                    onRetry = onConfirm
-                )
+            match.payment?.let { payment ->
+                GlassCard(Modifier.fillMaxWidth()) {
+                    Row(Modifier.fillMaxWidth().padding(ConvocadosSpacing.Medium), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Column {
+                            Text(stringResource(R.string.matchcall_court_contribution))
+                            Text(stringResource(R.string.matchcall_payment_methods), style = MaterialTheme.typography.bodySmall)
+                        }
+                        Text(stringResource(R.string.matchcall_amount, payment.feePerPlayerCents / 100.0))
+                    }
+                }
             }
             Spacer(Modifier.padding(top = ConvocadosSpacing.XxSmall))
             PrimaryButton(
@@ -452,7 +474,19 @@ private fun ConfirmRegistrationSheet(
 }
 
 @Composable
-private fun UnregisterDialog(match: Match, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+private fun UnregisterDialog(match: Match, busy: Boolean, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    if (busy) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = {},
+            title = { Text(stringResource(R.string.call_unregister_title)) },
+            text = { Text(stringResource(R.string.call_unregister_body, formatCallDate(match.date, capitalize = false))) },
+            confirmButton = { androidx.compose.material3.CircularProgressIndicator(modifier = Modifier.size(24.dp), color = RedCard, strokeWidth = 2.dp) },
+            dismissButton = { TextButton(onClick = {}, enabled = false) { Text(stringResource(R.string.common_cancel)) } },
+            shape = ConvocadosShapes.Sheet,
+            containerColor = com.iturrizaga.fairplay.ui.theme.Night700
+        )
+        return
+    }
     DesignSystemAlert(
         title = stringResource(R.string.call_unregister_title),
         message = stringResource(R.string.call_unregister_body, formatCallDate(match.date, capitalize = false)),

@@ -15,4 +15,11 @@
     <string name="matchcall_share">Share match call</string>
     <string name="matchcall_share_text">%1$s\n%2$s · %3$s\n%4$s</string>
     <string name="matchcall_scorer">%1$s · %2$d goals</string>
+    <string name="matchcall_leave_failed">Could not remove your registration</string>
+    <string name="matchcall_closed">This match call has closed.</string>
+    <string name="matchcall_profile_required">Complete your profile to sign up</string>
+    <string name="matchcall_complete_profile">Complete profile</string>
+    <string name="matchcall_court_contribution">Court contribution</string>
+    <string name="matchcall_payment_methods">Pay with Yape or Plin</string>
+    <string name="matchcall_amount">S/ %1$.2f</string>
 </resources>
