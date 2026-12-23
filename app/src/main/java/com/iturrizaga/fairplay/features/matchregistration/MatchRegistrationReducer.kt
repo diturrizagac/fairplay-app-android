@@ -6,5 +6,6 @@ fun matchRegistrationReducer(state: MatchRegistrationState, action: MatchRegistr
     is MatchRegistrationAction.Confirm        -> state.copy(isConfirming = true, error = null)
     is MatchRegistrationAction.ConfirmSuccess -> MatchRegistrationState()
     is MatchRegistrationAction.ConfirmFailure -> state.copy(isConfirming = false, error = action.error)
+    is MatchRegistrationAction.ShowFinish -> state
     is MatchRegistrationAction.Cancel         -> MatchRegistrationState()
 }

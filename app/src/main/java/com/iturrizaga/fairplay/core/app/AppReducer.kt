@@ -1,5 +1,14 @@
 package com.iturrizaga.fairplay.core.app
 
+import com.iturrizaga.fairplay.features.passwordrecovery.*
+import com.iturrizaga.fairplay.features.matchshare.*
+import com.iturrizaga.fairplay.features.paymentsetup.*
+import com.iturrizaga.fairplay.features.pay.*
+import com.iturrizaga.fairplay.features.paymentstatus.*
+import com.iturrizaga.fairplay.features.paymentmethods.*
+import com.iturrizaga.fairplay.features.editprofile.*
+import com.iturrizaga.fairplay.features.appconfig.*
+import com.iturrizaga.fairplay.features.deeplink.*
 import com.iturrizaga.fairplay.features.auth.authReducer
 import com.iturrizaga.fairplay.features.matchcreation.matchCreationReducer
 import com.iturrizaga.fairplay.features.matchfinish.matchFinishReducer
@@ -24,5 +33,14 @@ fun appReducer(state: AppState, action: AppAction): AppState = when (action) {
     is AppAction.MatchCreation   -> state.copy(matchCreation   = matchCreationReducer(state.matchCreation, action.action))
     is AppAction.TeamArrangement -> state.copy(teamArrangement = teamArrangementReducer(state.teamArrangement, action.action))
     is AppAction.MatchFinish     -> state.copy(matchFinish     = matchFinishReducer(state.matchFinish, action.action))
+    is AppAction.PasswordRecovery -> state.copy(passwordRecovery = passwordRecoveryReducer(state.passwordRecovery, action.action))
+    is AppAction.MatchShare -> state.copy(matchShare = matchShareReducer(state.matchShare, action.action))
+    is AppAction.PaymentSetup -> state.copy(paymentSetup = paymentSetupReducer(state.paymentSetup, action.action))
+    is AppAction.Pay -> state.copy(pay = payReducer(state.pay, action.action))
+    is AppAction.PaymentStatus -> state.copy(paymentStatus = paymentStatusReducer(state.paymentStatus, action.action))
+    is AppAction.PaymentMethods -> state.copy(paymentMethods = paymentMethodsReducer(state.paymentMethods, action.action))
+    is AppAction.EditProfile -> state.copy(editProfile = editProfileReducer(state.editProfile, action.action))
+    is AppAction.AppConfig -> state.copy(appConfig = appConfigReducer(state.appConfig, action.action))
+    is AppAction.DeepLink -> state.copy(deepLink = deepLinkReducer(state.deepLink, action.action))
     is AppAction.SetLanguage     -> state.copy(language        = action.language)
 }

@@ -65,7 +65,7 @@ fun TeamArrangementScreen(state: TeamArrangementState, onAction: (TeamArrangemen
             }
             match.teams.forEach { TeamCard(it) }
             state.error?.let { InlineErrorBanner(title = it) }
-            if (match.status != MatchStatus.FINISHED) {
+            if (canArrangeTeams(match.status)) {
                 PrimaryButton(
                     text = stringResource(if (match.teams.isEmpty()) R.string.team_arrangement_balance else R.string.team_arrangement_rebalance),
                     onClick = { onAction(TeamArrangementAction.Balance) },
@@ -105,3 +105,6 @@ private fun TeamCard(team: Team) {
         }
     }
 }
+
+internal fun canArrangeTeams(status: MatchStatus): Boolean =
+    status == MatchStatus.CREATED || status == MatchStatus.READY

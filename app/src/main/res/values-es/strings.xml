@@ -159,4 +159,7 @@
     <string name="profile_no_stats">Tus estadísticas aparecerán aquí cuando tengas perfil de jugador.</string>
     <string name="match_status_cancelled">Cancelado</string>
     <string name="match_status_unknown">Desconocido</string>
+    <string name="deep_link_not_found">Esta convocatoria no existe o ya terminó.</string>
+    <string name="deep_link_go_matches">Ir a partidos</string>
+    <string name="deep_link_error">No se pudo abrir la convocatoria. Inténtalo más tarde.</string>
 </resources>

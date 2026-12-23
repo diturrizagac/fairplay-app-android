@@ -8,5 +8,6 @@ sealed class MatchRegistrationAction {
     data object Confirm : MatchRegistrationAction()
     data class ConfirmSuccess(val match: Match) : MatchRegistrationAction()
     data class ConfirmFailure(val error: String) : MatchRegistrationAction()
+    data class ShowFinish(val match: Match) : MatchRegistrationAction()
     data object Cancel : MatchRegistrationAction()
 }

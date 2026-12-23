@@ -1,6 +1,12 @@
 package com.iturrizaga.fairplay.features.navigation
 
 sealed class AppRoute {
+    data object PasswordRecovery : AppRoute()
+    data object MatchShare : AppRoute()
+    data object PaymentSetup : AppRoute()
+    data object PaymentStatus : AppRoute()
+    data object PaymentMethods : AppRoute()
+    data object EditProfile : AppRoute()
     data object Signup : AppRoute()
     data object Onboarding : AppRoute()
     data object PlayerDetail : AppRoute()
