@@ -11,7 +11,7 @@
     <string name="matchcall_retry">Try again</string>
     <string name="matchcall_offline">No connection</string>
     <string name="matchcall_cached">Showing the last information you loaded.</string>
-    <string name="matchcall_fee">S/ %1$.2f per player</string>
+    <string name="matchcall_fee">S/ %1$s per player</string>
     <string name="matchcall_share">Share match call</string>
     <string name="matchcall_share_text">%1$s\n%2$s · %3$s\n%4$s</string>
     <string name="matchcall_scorer">%1$s · %2$d goals</string>
@@ -21,5 +21,6 @@
     <string name="matchcall_complete_profile">Complete profile</string>
     <string name="matchcall_court_contribution">Court contribution</string>
     <string name="matchcall_payment_methods">Pay with Yape or Plin</string>
-    <string name="matchcall_amount">S/ %1$.2f</string>
+    <string name="matchcall_amount">S/ %1$s</string>
+    <string name="matchcall_collected">S/ %1$s de S/ %2$s</string>
 </resources>

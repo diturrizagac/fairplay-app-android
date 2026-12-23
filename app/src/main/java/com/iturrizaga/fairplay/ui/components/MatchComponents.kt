@@ -46,8 +46,9 @@ import com.iturrizaga.fairplay.ui.theme.Floodlight
 import com.iturrizaga.fairplay.ui.theme.Midnight
 import com.iturrizaga.fairplay.ui.theme.RedCard
 import java.text.SimpleDateFormat
-import java.util.Date
-import android.text.format.DateFormat
+import java.util.TimeZone
+import java.util.Locale
+import java.util.Calendar
 
 enum class TagTone(internal val background: Color, internal val foreground: Color = Midnight) {
     GLASS(Cloud.copy(alpha = 0.09f), Cloud),
@@ -131,12 +132,27 @@ internal fun rosterAvatar(name: String, index: Int): AvatarData = AvatarData(
 
 @Composable
 internal fun formatCallDate(epochMillis: Long, includeTime: Boolean = true, capitalize: Boolean = true): String {
-    val locale = LocalConfiguration.current.locales[0]
-    val skeleton = if (includeTime) "EEEEhm" else "EEEEddMMM"
-    val pattern = DateFormat.getBestDateTimePattern(locale, skeleton)
-    val date = SimpleDateFormat(pattern, locale).format(Date(epochMillis))
-    return if (capitalize) date.replaceFirstChar { it.titlecase(locale) } else date
+    return formatMatchDate(epochMillis, LocalConfiguration.current.locales[0], includeTime, capitalize)
 }
+
+/** "Jueves 8:30 pm", or "Jueves 26 nov" without the time. The locale's own patterns add commas and periods. */
+internal fun formatMatchDate(
+    epochMillis: Long,
+    locale: Locale,
+    includeTime: Boolean,
+    capitalize: Boolean,
+    timeZone: TimeZone = TimeZone.getDefault()
+): String {
+    val calendar = Calendar.getInstance(timeZone).apply { timeInMillis = epochMillis }
+    val format = SimpleDateFormat(if (includeTime) "EEEE h:mm" else "EEEE d MMM", locale).apply { this.timeZone = timeZone }
+    val period = if (calendar.get(Calendar.AM_PM) == Calendar.AM) " am" else " pm"
+    val text = format.format(calendar.time).replace(".", "") + if (includeTime) period else ""
+    return if (capitalize) text.replaceFirstChar { it.titlecase(locale) } else text
+}
+
+/** Whole amounts have no decimals: "10", "10.50". */
+internal fun formatSoles(cents: Int): String =
+    if (cents % 100 == 0) (cents / 100).toString() else String.format(Locale.US, "%.2f", cents / 100.0)
 
 @Composable
 internal fun MatchScore(teams: List<Team>) {
@@ -201,7 +217,7 @@ fun SpotsProgressBar(occupied: Int, capacity: Int, modifier: Modifier = Modifier
 @Composable
 fun SectionHeader(text: String, modifier: Modifier = Modifier) {
     Text(
-        text = text,
+        text = text.uppercase(LocalConfiguration.current.locales[0]),
         modifier = modifier.semantics { heading() },
         color = Cloud.copy(alpha = 0.60f),
         style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, letterSpacing = 1.2.sp)
