@@ -1,6 +1,7 @@
 package com.iturrizaga.fairplay.core.app.mediators
 
 import com.iturrizaga.fairplay.features.matches.MatchListAction
+import com.iturrizaga.fairplay.features.matchregistration.MatchRegistrationAction
 import com.iturrizaga.fairplay.features.matchfinish.MatchFinishAction
 import com.iturrizaga.fairplay.features.navigation.NavigationAction
 import com.iturrizaga.fairplay.features.players.PlayerListAction
@@ -15,7 +16,9 @@ fun teamsMediator(state: AppState, action: AppAction): List<AppAction> =
     when (action) {
         is AppAction.TeamArrangement -> when (val a = action.action) {
             // Keep the list in sync so going back shows the READY status without a refresh.
-            is TeamArrangementAction.BalanceSuccess -> listOf(AppAction.MatchList(MatchListAction.UpdateMatch(a.match)))
+            is TeamArrangementAction.BalanceSuccess -> listOf(AppAction.MatchList(MatchListAction.UpdateMatch(a.match)), AppAction.MatchRegistration(MatchRegistrationAction.UpdateMatch(a.match)))
+            is TeamArrangementAction.BalanceConflict -> listOf(AppAction.MatchList(MatchListAction.UpdateMatch(a.match)), AppAction.MatchRegistration(MatchRegistrationAction.UpdateMatch(a.match)))
+            is TeamArrangementAction.ChangeSuccess -> listOf(AppAction.MatchList(MatchListAction.UpdateMatch(a.match)), AppAction.MatchRegistration(MatchRegistrationAction.UpdateMatch(a.match)))
             is TeamArrangementAction.Close -> listOf(pop)
             else -> emptyList()
         }

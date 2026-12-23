@@ -1,2 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <string name="teams_build_failed">No pudimos armar los equipos</string>
+    <string name="teams_try_again">Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="teams_building">Armando…</string>
+    <string name="teams_title">Equipos</string>
+    <string name="teams_build_title">Armar equipos</string>
+    <string name="teams_build">Armar equipos parejos</string>
+    <string name="teams_redo">Rehacer</string>
+    <string name="teams_confirm">Confirmar equipos</string>
+    <string name="teams_not_enough">Faltan convocados para armar equipos.</string>
+    <string name="teams_even_title">Equipos parejos</string>
+    <string name="teams_even_description">Balanceamos por posición y nivel.</string>
+    <string name="teams_roster">%1$d CONVOCADOS · SIN EQUIPO</string>
+    <string name="teams_player_level">%1$s · nivel %2$s</string>
+    <string name="teams_balance">Equilibrio %1$d%%</string>
+    <string name="teams_average">Nivel medio %1$s</string>
+    <string name="teams_even">✓ Parejo</string>
+    <string name="teams_fair">Aceptable</string>
+    <string name="teams_uneven">Desbalanceado</string>
+    <string name="teams_team">EQUIPO %1$s</string>
+    <string name="teams_view">Ver equipos</string>
+    <string name="teams_position_goalkeeper">POR</string>
+    <string name="teams_position_defender">DEF</string>
+    <string name="teams_position_midfielder">MED</string>
+    <string name="teams_position_forward">DEL</string>
+    <string name="teams_you">Tú</string>
+    <string name="teams_move_to">Mover al Equipo %1$s</string>
+    <string name="teams_preview">Equilibrio quedaría en %1$d%%</string>
+    <string name="teams_swap">Intercambiar con…</string>
+    <string name="teams_swap_team">Intercambiar con el Equipo %1$s</string>
+    <string name="teams_swap_hint">Elige a alguien del Equipo %1$s</string>
+    <string name="teams_swap_header">Intercambiar con alguien del Equipo %1$s</string>
+    <string name="teams_remove">Quitar de la convocatoria</string>
+    <string name="teams_remove_title">¿Quitar a %1$s?</string>
+    <string name="teams_remove_body">Saldrá de la convocatoria y su cupo quedará libre.</string>
+    <string name="teams_remove_confirm">Quitar</string>
+    <string name="teams_empty">Cada equipo necesita al menos un jugador</string>
+    <string name="teams_change_failed">No pudimos actualizar los equipos</string>
+    <string name="teams_changed">El partido cambió. Actualizamos los equipos.</string>
+    <string name="teams_player_details">%1$s · nivel %2$s · Equipo %3$s</string>
+    <string name="teams_no_connection">Sin conexión</string>
+    <string name="teams_saving">Guardando…</string>
+</resources>

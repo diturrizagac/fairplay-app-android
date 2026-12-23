@@ -24,6 +24,11 @@ class HttpTransport(environment: AppEnvironment, private val languageProvider: (
     internal fun postObject(path: String, body: JSONObject?, authorized: Boolean = true): JSONObject =
         JSONObject(send("POST", path, body, authorized))
 
+    // Android's HttpURLConnection accepts PATCH; the desktop JVM's does not, so HttpPatchTest runs on a device.
+    internal fun patchObject(path: String, body: JSONObject): JSONObject = JSONObject(send("PATCH", path, body))
+
+    internal fun deleteObject(path: String): JSONObject = JSONObject(send("DELETE", path))
+
     internal fun postVoid(path: String) {
         send("POST", path)
     }

@@ -6,6 +6,7 @@ sealed class MatchRegistrationAction {
     data class SetPayments(val enabled: Boolean) : MatchRegistrationAction()
     data object Reset : MatchRegistrationAction()
     data class Show(val match: Match, val requestId: String = java.util.UUID.randomUUID().toString()) : MatchRegistrationAction()
+    data class UpdateMatch(val match: Match) : MatchRegistrationAction()
     data class Reload(val requestId: String = java.util.UUID.randomUUID().toString()) : MatchRegistrationAction()
     data class LoadSuccess(val requestId: String, val match: Match) : MatchRegistrationAction()
     data class LoadFailure(val requestId: String, val notFound: Boolean) : MatchRegistrationAction()

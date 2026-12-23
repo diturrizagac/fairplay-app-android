@@ -1,2 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <string name="teams_build_failed">Couldn’t build the teams</string>
+    <string name="teams_try_again">Check your connection and try again.</string>
+    <string name="teams_building">Building…</string>
+    <string name="teams_title">Teams</string>
+    <string name="teams_build_title">Build teams</string>
+    <string name="teams_build">Build balanced teams</string>
+    <string name="teams_redo">Redo</string>
+    <string name="teams_confirm">Confirm teams</string>
+    <string name="teams_not_enough">Not enough players to build teams.</string>
+    <string name="teams_even_title">Balanced teams</string>
+    <string name="teams_even_description">We balance by position and level.</string>
+    <string name="teams_roster">%1$d PLAYERS · UNASSIGNED</string>
+    <string name="teams_player_level">%1$s · level %2$s</string>
+    <string name="teams_balance">Balance %1$d%%</string>
+    <string name="teams_average">Average level %1$s</string>
+    <string name="teams_even">✓ Even</string>
+    <string name="teams_fair">Fair</string>
+    <string name="teams_uneven">Uneven</string>
+    <string name="teams_team">TEAM %1$s</string>
+    <string name="teams_view">View teams</string>
+    <string name="teams_position_goalkeeper">GK</string>
+    <string name="teams_position_defender">DEF</string>
+    <string name="teams_position_midfielder">MID</string>
+    <string name="teams_position_forward">FWD</string>
+    <string name="teams_you">You</string>
+    <string name="teams_move_to">Move to Team %1$s</string>
+    <string name="teams_preview">Balance would be %1$d%%</string>
+    <string name="teams_swap">Swap with…</string>
+    <string name="teams_swap_team">Swap with Team %1$s</string>
+    <string name="teams_swap_hint">Choose someone from Team %1$s</string>
+    <string name="teams_swap_header">Swap with someone from Team %1$s</string>
+    <string name="teams_remove">Remove from roster</string>
+    <string name="teams_remove_title">Remove %1$s?</string>
+    <string name="teams_remove_body">They will leave the roster and their spot will be free.</string>
+    <string name="teams_remove_confirm">Remove</string>
+    <string name="teams_empty">Each team needs at least one player</string>
+    <string name="teams_change_failed">Could not update the teams</string>
+    <string name="teams_changed">The match changed. We updated the teams.</string>
+    <string name="teams_player_details">%1$s · level %2$s · Team %3$s</string>
+    <string name="teams_no_connection">No connection</string>
+    <string name="teams_saving">Saving…</string>
+</resources>
