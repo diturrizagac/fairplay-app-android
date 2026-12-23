@@ -5,6 +5,12 @@ import com.iturrizaga.fairplay.core.models.Match
 data class MatchRegistrationState(
     val payments: Boolean = false,
     val match: Match? = null,
+    val isLoading: Boolean = false,
+    val hasLoaded: Boolean = false,
+    val loadFailed: Boolean = false,
+    val notFound: Boolean = false,
+    val loadRequestId: String? = null,
     val isConfirming: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+    val requestId: String? = null
 )

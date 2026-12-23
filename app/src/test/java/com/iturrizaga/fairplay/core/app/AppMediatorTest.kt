@@ -75,7 +75,7 @@ class AppMediatorTest {
         assertTrue(state.navigation.stack.isEmpty())
     }
 
-    @Test fun registrationConfirmed_updatesListAndPops() = runBlocking<Unit> {
+    @Test fun registrationConfirmed_13_3_updatesListAndStays() = runBlocking<Unit> {
         val match = makeMatch("m1")
         var state = dispatch(AppAction.MatchList(MatchListAction.ShowRegistration(match)), AppState(matchList = MatchListState(matches = listOf(match))))
         assertEquals(listOf<AppRoute>(AppRoute.MatchRegistration), state.navigation.stack)
@@ -83,7 +83,7 @@ class AppMediatorTest {
         state = dispatch(AppAction.MatchRegistration(MatchRegistrationAction.ConfirmSuccess(joined)), state)
         assertEquals(listOf(joined), state.matchList.matches)
         assertEquals(setOf("m1"), state.matchList.registeredMatchIds)
-        assertTrue(state.navigation.stack.isEmpty())
+        assertEquals(listOf<AppRoute>(AppRoute.MatchRegistration), state.navigation.stack)
     }
 
     @Test fun balanceSuccess_updatesListAndStaysOnScreen() = runBlocking<Unit> {

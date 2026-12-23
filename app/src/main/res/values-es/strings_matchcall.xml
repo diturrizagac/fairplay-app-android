@@ -1,2 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <string name="matchcall_finish">Terminar partido</string>
+    <string name="matchcall_join_failed">No pudimos anotarte</string>
+    <string name="matchcall_retry_message">Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="matchcall_joining">Anotándote…</string>
+    <string name="matchcall_payment_setup">Cobro de la cancha</string>
+    <string name="matchcall_not_found">Esta convocatoria no existe</string>
+    <string name="matchcall_load_failed">No pudimos cargar la convocatoria</string>
+    <string name="matchcall_go_matches">Ir a partidos</string>
+    <string name="matchcall_retry">Reintentar</string>
+    <string name="matchcall_offline">Sin conexión</string>
+    <string name="matchcall_cached">Mostramos lo último que cargaste.</string>
+    <string name="matchcall_fee">S/ %1$.2f por jugador</string>
+    <string name="matchcall_share">Compartir convocatoria</string>
+    <string name="matchcall_share_text">%1$s\n%2$s · %3$s\n%4$s</string>
+    <string name="matchcall_scorer">%1$s · %2$d goles</string>
+</resources>

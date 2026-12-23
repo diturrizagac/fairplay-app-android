@@ -177,12 +177,11 @@ private fun RenderRoute(route: AppRoute, state: AppState, send: (AppAction) -> U
             }
         )
         AppRoute.MatchRegistration -> {
-            val snapshot = state.matchRegistration.match
-            val match = state.matchList.matches.firstOrNull { it.id == snapshot?.id } ?: snapshot
+            val match = state.matchRegistration.match
             val user = state.auth.currentUser
             MatchRegistrationScreen(
                 state = state.matchRegistration,
-                isRegistered = match?.id in state.matchList.registeredMatchIds,
+                isRegistered = match?.viewer?.isRegistered == true || match?.id in state.matchList.registeredMatchIds,
                 onAction = { send(AppAction.MatchRegistration(it)) },
                 currentMatch = match,
                 currentUserId = user?.id,
