@@ -5,9 +5,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Person
@@ -32,6 +32,7 @@ import com.iturrizaga.fairplay.R
 import com.iturrizaga.fairplay.ui.components.FloatingGlassTabBar
 import com.iturrizaga.fairplay.ui.components.GlassTab
 import com.iturrizaga.fairplay.ui.components.GlassTopBar
+import com.iturrizaga.fairplay.ui.theme.ConvocadosSpacing
 
 enum class HomeTab(@param:StringRes val labelRes: Int, val icon: ImageVector) {
     MATCHES(R.string.ds_tab_matches, Icons.Outlined.SportsSoccer),
@@ -41,9 +42,6 @@ enum class HomeTab(@param:StringRes val labelRes: Int, val icon: ImageVector) {
 
 @Composable
 fun HomeScreen(
-    isAdmin: Boolean,
-    onCreateMatch: () -> Unit,
-    onRefreshMatches: () -> Unit,
     onRefreshPlayers: () -> Unit,
     matches: @Composable (Modifier) -> Unit,
     players: @Composable (Modifier) -> Unit,
@@ -54,7 +52,7 @@ fun HomeScreen(
     Scaffold(
         containerColor = Color.Transparent,
         topBar = {
-            GlassTopBar {
+            if (selected != HomeTab.MATCHES) GlassTopBar {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -68,16 +66,7 @@ fun HomeScreen(
                         modifier = Modifier.weight(1f)
                     )
                     when (selected) {
-                        HomeTab.MATCHES -> {
-                            IconButton(onClick = onRefreshMatches) {
-                                Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.common_refresh))
-                            }
-                            if (isAdmin) {
-                                IconButton(onClick = onCreateMatch) {
-                                    Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.match_new))
-                                }
-                            }
-                        }
+                        HomeTab.MATCHES -> Unit
                         HomeTab.PLAYERS -> IconButton(onClick = onRefreshPlayers) {
                             Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.common_refresh))
                         }
@@ -93,11 +82,15 @@ fun HomeScreen(
                 onTabSelected = { selected = HomeTab.entries[it] },
                 modifier = Modifier
                     .navigationBarsPadding()
-                    .padding(start = 22.dp, end = 22.dp, bottom = 8.dp)
+                    .padding(
+                        start = ConvocadosSpacing.XLarge,
+                        end = ConvocadosSpacing.XLarge,
+                        bottom = ConvocadosSpacing.XSmall
+                    )
             )
         }
     ) { padding ->
-        val modifier = Modifier.padding(padding)
+        val modifier = Modifier.padding(padding).consumeWindowInsets(padding)
         when (selected) {
             HomeTab.MATCHES -> matches(modifier)
             HomeTab.PLAYERS -> players(modifier)

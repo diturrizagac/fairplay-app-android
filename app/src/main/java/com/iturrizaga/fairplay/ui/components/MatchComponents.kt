@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -33,6 +35,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.iturrizaga.fairplay.R
+import com.iturrizaga.fairplay.core.models.Team
 import com.iturrizaga.fairplay.ui.theme.Aqua
 import com.iturrizaga.fairplay.ui.theme.Cloud
 import com.iturrizaga.fairplay.ui.theme.ConvocadosShapes
@@ -42,6 +45,9 @@ import com.iturrizaga.fairplay.ui.theme.Dusk
 import com.iturrizaga.fairplay.ui.theme.Floodlight
 import com.iturrizaga.fairplay.ui.theme.Midnight
 import com.iturrizaga.fairplay.ui.theme.RedCard
+import java.text.SimpleDateFormat
+import java.util.Date
+import android.text.format.DateFormat
 
 enum class TagTone(internal val background: Color, internal val foreground: Color = Midnight) {
     GLASS(Color.White.copy(alpha = 0.16f), Cloud),
@@ -112,6 +118,48 @@ fun Avatar(
             style = MaterialTheme.typography.labelMedium.copy(fontSize = (size.value * 0.36f).sp),
             maxLines = 1
         )
+    }
+}
+
+private val rosterAvatarColors = listOf(Coral, Aqua, Floodlight, Cloud)
+
+internal fun rosterAvatar(name: String, index: Int): AvatarData = AvatarData(
+    initials = name.trim().split(Regex("\\s+")).take(2).mapNotNull { it.firstOrNull()?.uppercase() }.joinToString(""),
+    color = rosterAvatarColors[index % rosterAvatarColors.size],
+    contentDescription = name
+)
+
+@Composable
+internal fun formatCallDate(epochMillis: Long, includeTime: Boolean = true, capitalize: Boolean = true): String {
+    val locale = LocalConfiguration.current.locales[0]
+    val skeleton = if (includeTime) "EEEEhm" else "EEEEddMMM"
+    val pattern = DateFormat.getBestDateTimePattern(locale, skeleton)
+    val date = SimpleDateFormat(pattern, locale).format(Date(epochMillis))
+    return if (capitalize) date.replaceFirstChar { it.titlecase(locale) } else date
+}
+
+@Composable
+internal fun MatchScore(teams: List<Team>) {
+    val scored = teams.mapNotNull { team -> team.score?.let { team.name to it } }
+    if (scored.size == 2) {
+        val (home, away) = scored
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .background(Cloud.copy(alpha = 0.08f), ConvocadosShapes.Tag)
+                .padding(ConvocadosSpacing.XSmall),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            GlassTag(home.first, tone = TagTone.CORAL, modifier = Modifier.weight(1f, fill = false))
+            Text(stringResource(R.string.matches_score_pair, home.second, away.second), style = MaterialTheme.typography.headlineMedium)
+            GlassTag(away.first, tone = TagTone.AQUA, modifier = Modifier.weight(1f, fill = false))
+        }
+    } else if (scored.isNotEmpty()) {
+        Column(verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XxSmall)) {
+            scored.forEach { (name, score) ->
+                Text(stringResource(R.string.matches_team_score, name, score), style = MaterialTheme.typography.titleMedium)
+            }
+        }
     }
 }
 

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -22,12 +23,19 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import com.iturrizaga.fairplay.ui.theme.ConvocadosSpacing
 import com.iturrizaga.fairplay.ui.theme.Cloud
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.foundation.layout.widthIn
+import com.iturrizaga.fairplay.ui.theme.ConvocadosShapes
+import com.iturrizaga.fairplay.ui.theme.Dusk
 import com.iturrizaga.fairplay.R
 import com.iturrizaga.fairplay.core.models.MatchStatus
 import java.text.DateFormat
@@ -43,6 +51,8 @@ fun formatPerformance(value: Double): String = String.format(java.util.Locale.US
 fun DetailScaffold(
     title: String,
     onBack: () -> Unit,
+    bottomBar: @Composable () -> Unit = {},
+    titleStyle: TextStyle = MaterialTheme.typography.headlineSmall,
     content: @Composable (PaddingValues) -> Unit
 ) {
     Scaffold(
@@ -59,12 +69,28 @@ fun DetailScaffold(
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
-                    Text(title, style = MaterialTheme.typography.headlineSmall)
+                    Text(title, style = titleStyle)
                 }
             }
         },
+        bottomBar = bottomBar,
         content = content
     )
+}
+
+@Composable
+internal fun GlassDialog(onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        // Dialogs use a separate window and cannot sample the activity's Haze source.
+        GlassSurface(
+            shape = ConvocadosShapes.Sheet,
+            modifier = Modifier.padding(ConvocadosSpacing.Medium)
+                .widthIn(max = 400.dp)
+                .fillMaxWidth()
+                .clip(ConvocadosShapes.Sheet)
+                .background(Dusk)
+        ) { content() }
+    }
 }
 
 @Composable

@@ -88,12 +88,15 @@ private fun backAction(route: AppRoute?): AppAction = when (route) {
 private fun Home(state: AppState, send: (AppAction) -> Unit) {
     val user = state.auth.currentUser
     HomeScreen(
-        isAdmin = user?.isAdmin == true,
-        onCreateMatch = { send(AppAction.MatchList(MatchListAction.ShowCreation)) },
-        onRefreshMatches = { send(AppAction.MatchList(MatchListAction.Refresh)) },
         onRefreshPlayers = { send(AppAction.PlayerList(PlayerListAction.Refresh)) },
         matches = { modifier ->
-            MatchListScreen(state.matchList, { send(AppAction.MatchList(it)) }, modifier)
+            MatchListScreen(
+                state = state.matchList,
+                onAction = { send(AppAction.MatchList(it)) },
+                modifier = modifier,
+                userName = user?.name,
+                playerId = user?.playerId
+            )
         },
         players = { modifier ->
             PlayerListScreen(state.playerList, { send(AppAction.PlayerList(it)) }, modifier)
@@ -135,11 +138,22 @@ private fun RenderRoute(route: AppRoute, state: AppState, send: (AppAction) -> U
                 send(AppAction.Navigation(NavigationAction.Pop))
             }
         )
-        AppRoute.MatchRegistration -> MatchRegistrationScreen(
-            state = state.matchRegistration,
-            isRegistered = state.matchRegistration.match?.let { it.id in state.matchList.registeredMatchIds } == true,
-            onAction = { send(AppAction.MatchRegistration(it)) }
-        )
+        AppRoute.MatchRegistration -> {
+            val snapshot = state.matchRegistration.match
+            val match = state.matchList.matches.firstOrNull { it.id == snapshot?.id } ?: snapshot
+            val user = state.auth.currentUser
+            MatchRegistrationScreen(
+                state = state.matchRegistration,
+                isRegistered = match?.id in state.matchList.registeredMatchIds,
+                onAction = { send(AppAction.MatchRegistration(it)) },
+                currentMatch = match,
+                currentUserId = user?.id,
+                onArrangeTeams = if (user?.isAdmin == true && match != null) {
+                    { send(AppAction.MatchList(MatchListAction.ShowArrangement(match))) }
+                } else null,
+                onUnregister = match?.let { { send(AppAction.MatchList(MatchListAction.Unregister(it.id))) } }
+            )
+        }
         AppRoute.MatchCreation -> MatchCreationScreen(
             state = state.matchCreation,
             onAction = { send(AppAction.MatchCreation(it)) }

@@ -1,0 +1,26 @@
+<resources>
+    <string name="matches_greeting">Hi, %1$s</string>
+    <string name="matches_open_call">OPEN MATCH CALL</string>
+    <string name="matches_open">Open</string>
+    <string name="matches_full">Full</string>
+    <string name="matches_spots_left">%1$d spots left</string>
+    <string name="matches_spots_ratio">%1$d/%2$d</string>
+    <string name="matches_avatar_overflow">+%1$d</string>
+    <string name="matches_avatar_overflow_description">%1$d more players</string>
+    <string name="matches_already_registered">I’m on the roster ✓</string>
+    <string name="matches_join">Join</string>
+    <string name="matches_empty_admin">No matches yet</string>
+    <string name="matches_empty_player">No match calls yet.</string>
+    <string name="matches_empty_history">No matches have been played yet.</string>
+    <string name="matches_empty_admin_detail">Create a match call and share it on WhatsApp. You’ll have a team in minutes.</string>
+    <string name="matches_create_call">Create match call</string>
+    <string name="matches_load_failure">We couldn’t load the matches</string>
+    <string name="matches_win">You won</string>
+    <string name="matches_draw">Draw</string>
+    <string name="matches_loss">You lost</string>
+    <string name="matches_score_pair">%1$d – %2$d</string>
+    <string name="matches_team_score">%1$s %2$d</string>
+    <string name="matches_actions">Match actions</string>
+    <string name="matches_match_metadata">%1$s · %2$s</string>
+    <string name="matches_registered_check">Registered</string>
+</resources>

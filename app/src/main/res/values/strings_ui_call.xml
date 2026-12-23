@@ -1,0 +1,19 @@
+<resources>
+    <string name="call_title">Match call</string>
+    <string name="call_open">OPEN</string>
+    <string name="call_full">FULL</string>
+    <string name="call_roster">Roster</string>
+    <string name="call_organizer">Organizer</string>
+    <string name="call_confirmed_count">%1$d of %2$d confirmed</string>
+    <string name="call_you">You</string>
+    <string name="call_player_level">%1$s · level %2$s</string>
+    <string name="call_join">Join the match</string>
+    <string name="call_confirm">Are you joining?</string>
+    <string name="call_confirm_join">Yes, count me in</string>
+    <string name="call_confirm_cancel">Not now</string>
+    <string name="call_unregister_link">Can’t make it? Drop out</string>
+    <string name="call_unregister_title">Drop out?</string>
+    <string name="call_unregister_body">You’ll free your spot for %1$s. You can join again if there’s still room.</string>
+    <string name="call_unregister_confirm">Drop out</string>
+    <string name="call_match_full">Match full</string>
+</resources>
