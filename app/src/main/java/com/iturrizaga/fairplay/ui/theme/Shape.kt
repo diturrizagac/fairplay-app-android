@@ -6,6 +6,8 @@ import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
 
 object ConvocadosShapes {
+    val IconBox = RoundedCornerShape(10.dp)
+    val List = RoundedCornerShape(20.dp)
     val Tag = RoundedCornerShape(8.dp)
     val Input = RoundedCornerShape(18.dp)
     val Card = RoundedCornerShape(24.dp)
@@ -22,6 +24,14 @@ internal val MaterialShapes = Shapes(
 )
 
 object ConvocadosSpacing {
+    val Space1 = 4.dp
+    val Space2 = 8.dp
+    val Space3 = 12.dp
+    val Space4 = 16.dp
+    val Space5 = 22.dp
+    val Space6 = 28.dp
+    val IconBoxPadding = 10.dp
+    val ChipVertical = 5.dp
     val XxxSmall = 2.dp
     val XxSmall = 4.dp
     val XSmall = 8.dp

@@ -3,4 +3,9 @@
     <string name="ds_tab_matches">Matches</string>
     <string name="ds_show_password">Show password</string>
     <string name="ds_hide_password">Hide password</string>
+    <string name="ds_loading">Loading</string>
+    <string name="ds_disabled">Disabled</string>
+    <string name="ds_retry">Retry</string>
+    <string name="ds_decrease">Decrease</string>
+    <string name="ds_increase">Increase</string>
 </resources>

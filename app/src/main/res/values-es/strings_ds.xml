@@ -3,4 +3,9 @@
     <string name="ds_tab_matches">Partidos</string>
     <string name="ds_show_password">Mostrar contraseña</string>
     <string name="ds_hide_password">Ocultar contraseña</string>
+    <string name="ds_loading">Cargando</string>
+    <string name="ds_disabled">Desactivado</string>
+    <string name="ds_retry">Reintentar</string>
+    <string name="ds_decrease">Disminuir</string>
+    <string name="ds_increase">Aumentar</string>
 </resources>

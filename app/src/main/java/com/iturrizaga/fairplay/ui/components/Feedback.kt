@@ -16,6 +16,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,7 +44,8 @@ fun EmptyState(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     subtitleColor: Color = Cloud.copy(alpha = 0.62f),
-    action: (@Composable () -> Unit)? = null
+    action: (@Composable () -> Unit)? = null,
+    isError: Boolean = false
 ) {
     Column(
         modifier = modifier
@@ -56,7 +58,7 @@ fun EmptyState(
                 imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(48.dp).align(Alignment.Center),
-                tint = Aqua
+                tint = if (isError) RedCard else Aqua
             )
         }
         Text(
@@ -91,14 +93,15 @@ fun LoadingState(modifier: Modifier = Modifier) {
 fun InlineErrorBanner(
     title: String,
     modifier: Modifier = Modifier,
-    message: String? = null
+    message: String? = null,
+    onRetry: (() -> Unit)? = null,
+    actionLabel: String? = null
 ) {
-    GlassSurface(
+    MaterialSurface(
         modifier = modifier
             .fillMaxWidth()
             .semantics { liveRegion = LiveRegionMode.Polite },
-        shape = ConvocadosShapes.Card,
-        rimColor = RedCard.copy(alpha = 0.50f)
+        shape = ConvocadosShapes.Card
     ) {
         Row(
             modifier = Modifier.padding(ConvocadosSpacing.Medium),
@@ -106,11 +109,14 @@ fun InlineErrorBanner(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(Icons.Outlined.ErrorOutline, contentDescription = null, tint = RedCard)
-            Column(verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XxxSmall)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XxxSmall)) {
                 Text(title, style = MaterialTheme.typography.titleSmall)
                 if (message != null) {
                     Text(message, color = Cloud.copy(alpha = 0.78f), style = MaterialTheme.typography.bodyMedium)
                 }
+            }
+            if (onRetry != null) {
+                TextButton(onClick = onRetry) { Text(actionLabel ?: stringResource(R.string.ds_retry), color = Aqua) }
             }
         }
     }
