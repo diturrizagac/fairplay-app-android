@@ -26,11 +26,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import android.content.Intent
 import com.iturrizaga.fairplay.ui.components.GlassTopBar
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.Payments
+import androidx.compose.material.icons.outlined.Shuffle
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.SportsSoccer
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -82,6 +85,7 @@ import com.iturrizaga.fairplay.ui.components.SpotsProgressBar
 import com.iturrizaga.fairplay.ui.components.StatusBadge
 import com.iturrizaga.fairplay.ui.components.TagTone
 import com.iturrizaga.fairplay.ui.components.formatCallDate
+import com.iturrizaga.fairplay.ui.components.formatSoles
 import com.iturrizaga.fairplay.ui.components.formatPerformance
 import com.iturrizaga.fairplay.ui.components.rosterAvatar
 import com.iturrizaga.fairplay.ui.theme.Aqua
@@ -162,6 +166,7 @@ fun MatchRegistrationScreen(
                         PrimaryButton(
                             text = stringResource(R.string.call_join),
                             onClick = { showConfirmation = true },
+                            icon = Icons.Filled.Check,
                             enabled = !state.isConfirming && !state.loadFailed && !state.isLoading,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -275,7 +280,13 @@ private fun MatchCallCard(match: Match, callStatus: com.iturrizaga.fairplay.feat
                 )
             }
             match.payment?.let { payment ->
-                Text(stringResource(R.string.matchcall_fee, payment.feePerPlayerCents / 100.0), style = MaterialTheme.typography.bodyMedium, color = Cloud.copy(alpha = 0.78f))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XSmall),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Outlined.Payments, contentDescription = null, tint = Cloud.copy(alpha = 0.78f), modifier = Modifier.size(18.dp))
+                    Text(stringResource(R.string.matchcall_fee, formatSoles(payment.feePerPlayerCents)), style = MaterialTheme.typography.bodyMedium, color = Cloud.copy(alpha = 0.78f))
+                }
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -295,41 +306,73 @@ private fun OrganizerSection(match: Match, onArrangeTeams: () -> Unit, canArrang
     Column(verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XSmall)) {
         SectionHeader(stringResource(R.string.call_organizer))
         GlassCard(Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier.fillMaxWidth()
-                    .heightIn(min = ConvocadosSpacing.XLarge * 2)
-                    .clip(ConvocadosShapes.Card)
-                    .clickable(enabled = canArrange, role = Role.Button, onClick = onArrangeTeams)
-                    .padding(ConvocadosSpacing.Medium),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Small)
-            ) {
-                Icon(Icons.Outlined.Groups, contentDescription = null, tint = Coral)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XxSmall)) {
-                    Text(stringResource(R.string.match_arrange_teams), style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        stringResource(R.string.call_confirmed_count, match.registeredCount, match.maxPlayers),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Cloud.copy(alpha = 0.78f)
+            Column {
+                OrganizerRow(
+                    icon = Icons.Outlined.Shuffle,
+                    tint = Aqua,
+                    title = stringResource(R.string.match_arrange_teams),
+                    subtitle = stringResource(R.string.call_confirmed_count, match.registeredCount, match.maxPlayers),
+                    enabled = canArrange,
+                    onClick = onArrangeTeams
+                )
+                if (onPaymentSetup != null) {
+                    HorizontalDivider(color = Cloud.copy(alpha = 0.16f))
+                    OrganizerRow(
+                        icon = Icons.Outlined.Payments,
+                        tint = Coral,
+                        title = stringResource(R.string.matchcall_payment_setup),
+                        subtitle = match.payment?.summary?.let {
+                            stringResource(R.string.matchcall_collected, formatSoles(it.collectedCents), formatSoles(it.courtTotalCents))
+                        },
+                        onClick = onPaymentSetup
                     )
                 }
-                Icon(
-                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = null,
-                    tint = Cloud.copy(alpha = if (canArrange) 1f else 0.45f)
-                )
+                if (onFinish != null) {
+                    HorizontalDivider(color = Cloud.copy(alpha = 0.16f))
+                    OrganizerRow(
+                        icon = Icons.Outlined.Flag,
+                        tint = Aqua,
+                        title = stringResource(R.string.matchcall_finish),
+                        onClick = onFinish
+                    )
+                }
             }
         }
-        if (onPaymentSetup != null) {
-            TextButton(onClick = onPaymentSetup, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.matchcall_payment_setup))
-            }
+    }
+}
+
+@Composable
+private fun OrganizerRow(
+    icon: ImageVector,
+    tint: Color,
+    title: String,
+    onClick: () -> Unit,
+    subtitle: String? = null,
+    enabled: Boolean = true
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth()
+            .heightIn(min = ConvocadosSpacing.XLarge * 2)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(ConvocadosSpacing.Medium),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Small)
+    ) {
+        Box(
+            modifier = Modifier.size(36.dp).background(Cloud.copy(alpha = 0.12f), ConvocadosShapes.Capsule),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
         }
-        if (onFinish != null) {
-            TextButton(onClick = onFinish, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.matchcall_finish))
-            }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XxSmall)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Cloud.copy(alpha = 0.78f)) }
         }
+        Icon(
+            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = Cloud.copy(alpha = if (enabled) 1f else 0.45f)
+        )
     }
 }
 
@@ -353,7 +396,13 @@ private fun RegisteredRoster(match: Match, currentUserId: String?) {
                             modifier = Modifier.weight(1f),
                             verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XxSmall)
                         ) {
-                            Text(player.name, style = MaterialTheme.typography.titleMedium)
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XSmall),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(player.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f, fill = false))
+                                if (player.userId == currentUserId) StatusBadge(stringResource(R.string.call_you), TagTone.CORAL)
+                            }
                             Text(
                                 stringResource(
                                     R.string.call_player_level,
@@ -363,9 +412,6 @@ private fun RegisteredRoster(match: Match, currentUserId: String?) {
                                 style = MaterialTheme.typography.bodySmall,
                                 color = Cloud.copy(alpha = 0.78f)
                             )
-                        }
-                        if (player.userId == currentUserId) {
-                            StatusBadge(stringResource(R.string.call_you), TagTone.AQUA)
                         }
                         Icon(
                             Icons.Filled.Check,
@@ -445,7 +491,7 @@ private fun ConfirmRegistrationSheet(
                             Text(stringResource(R.string.matchcall_court_contribution))
                             Text(stringResource(R.string.matchcall_payment_methods), style = MaterialTheme.typography.bodySmall)
                         }
-                        Text(stringResource(R.string.matchcall_amount, payment.feePerPlayerCents / 100.0))
+                        Text(stringResource(R.string.matchcall_amount, formatSoles(payment.feePerPlayerCents)))
                     }
                 }
             }

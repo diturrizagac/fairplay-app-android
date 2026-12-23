@@ -11,7 +11,7 @@
     <string name="matchcall_retry">Reintentar</string>
     <string name="matchcall_offline">Sin conexión</string>
     <string name="matchcall_cached">Mostramos lo último que cargaste.</string>
-    <string name="matchcall_fee">S/ %1$.2f por jugador</string>
+    <string name="matchcall_fee">S/ %1$s por jugador</string>
     <string name="matchcall_share">Compartir convocatoria</string>
     <string name="matchcall_share_text">%1$s\n%2$s · %3$s\n%4$s</string>
     <string name="matchcall_scorer">%1$s · %2$d goles</string>
@@ -21,5 +21,6 @@
     <string name="matchcall_complete_profile">Completar perfil</string>
     <string name="matchcall_court_contribution">Aporte de cancha</string>
     <string name="matchcall_payment_methods">Se paga con Yape o Plin</string>
-    <string name="matchcall_amount">S/ %1$.2f</string>
+    <string name="matchcall_amount">S/ %1$s</string>
+    <string name="matchcall_collected">S/ %1$s de S/ %2$s</string>
 </resources>
