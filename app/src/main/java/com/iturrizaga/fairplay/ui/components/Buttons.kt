@@ -38,7 +38,8 @@ fun PrimaryButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     icon: ImageVector? = null,
-    loading: Boolean = false
+    loading: Boolean = false,
+    containerColor: Color = Coral
 ) {
     CapsuleButton(
         text = text,
@@ -48,9 +49,9 @@ fun PrimaryButton(
         icon = icon,
         loading = loading,
         colors = ButtonDefaults.buttonColors(
-            containerColor = Coral,
+            containerColor = containerColor,
             contentColor = Midnight,
-            disabledContainerColor = Coral.copy(alpha = 0.32f),
+            disabledContainerColor = containerColor.copy(alpha = 0.32f),
             disabledContentColor = Midnight.copy(alpha = 0.60f)
         )
     )
