@@ -1,6 +1,7 @@
 package com.iturrizaga.fairplay.features.auth
 
 sealed class AuthAction {
+    data class SetPasswordRecovery(val enabled: Boolean) : AuthAction()
     data object OnTask : AuthAction()
     data object RestoreFailure : AuthAction()
     data class Signup(val email: String, val password: String, val name: String) : AuthAction()

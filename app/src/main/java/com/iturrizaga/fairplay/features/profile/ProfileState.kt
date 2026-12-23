@@ -2,6 +2,7 @@ package com.iturrizaga.fairplay.features.profile
 
 /** Null while the confirmation dialog is closed. */
 data class ProfileState(
+    val payments: Boolean = false,
     val deleteAccount: DeleteAccountState? = null
 )
 

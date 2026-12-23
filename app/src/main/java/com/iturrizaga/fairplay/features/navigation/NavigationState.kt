@@ -16,8 +16,18 @@ sealed class AppRoute {
     data object MatchFinish : AppRoute()
 }
 
+sealed class AppSheet {
+    data object MatchDate : AppSheet()
+    data object RegistrationConfirmation : AppSheet()
+    data object Waitlist : AppSheet()
+    data object UnregisterConfirmation : AppSheet()
+    data object Pay : AppSheet()
+    data object MovePlayer : AppSheet()
+}
+
 data class NavigationState(
     val stack: List<AppRoute> = emptyList(),
     val pendingPush: AppRoute? = null,
-    val pendingPop: Boolean = false
+    val pendingPop: Boolean = false,
+    val sheet: AppSheet? = null
 )

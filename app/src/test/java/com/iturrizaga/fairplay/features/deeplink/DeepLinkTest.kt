@@ -50,6 +50,17 @@ class DeepLinkTest {
         assertNull(after(AuthAction.Logout))
     }
 
+    @Test fun linkWaitsForOnboardingBeforeFetching() {
+        val user = makeUser(playerId = null)
+        val login = AppAction.Auth(AuthAction.LoginSuccess(user, "token"))
+        val state = AppState(deepLink = DeepLinkState(pendingSlug = "abcdefgh"))
+        val afterLogin = appReducer(state, login)
+        val actions = sessionMediator(afterLogin, login)
+        assertTrue(actions.none { it is AppAction.DeepLink })
+        val ready = AppAction.Auth(AuthAction.LoginSuccess(user.copy(playerId = "p1"), "token"))
+        assertTrue(sessionMediator(appReducer(afterLogin, ready), ready).contains(AppAction.DeepLink(DeepLinkAction.Fetch("abcdefgh"))))
+    }
+
     @Test fun unauthorizedFetchDoesNotDiscardTheLink() = runBlocking {
         val api = object : MatchLinkAPI {
             override suspend fun fetchMatchBySlug(slug: String): Match = throw APIError.Unauthorized()

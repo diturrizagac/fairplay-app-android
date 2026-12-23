@@ -27,6 +27,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
+        buildConfigField("String", "FAIRPLAY_API", "\"${if (providers.gradleProperty("fairplay.api").orNull == "fake") "fake" else "live"}\"")
         applicationId = "com.iturrizaga.fairplay"
         minSdk = 24
         targetSdk = 36

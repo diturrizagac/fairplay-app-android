@@ -1,6 +1,7 @@
 package com.iturrizaga.fairplay.features.auth
 
 data class AuthState(
+    val passwordRecovery: Boolean = false,
     val isLoading: Boolean = false,
     val error: String? = null,
     val isSessionExpired: Boolean = false,
