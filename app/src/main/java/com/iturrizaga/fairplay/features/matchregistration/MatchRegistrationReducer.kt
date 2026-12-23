@@ -4,6 +4,7 @@ fun matchRegistrationReducer(state: MatchRegistrationState, action: MatchRegistr
     is MatchRegistrationAction.SetPayments -> state.copy(payments = action.enabled)
     is MatchRegistrationAction.Reset          -> MatchRegistrationState(payments = state.payments)
     is MatchRegistrationAction.Show           -> MatchRegistrationState(payments = state.payments, match = action.match, isLoading = true, loadRequestId = action.requestId)
+    is MatchRegistrationAction.UpdateMatch -> if (state.match?.id == action.match.id) state.copy(match = action.match, isLoading = false, loadRequestId = null) else state
     is MatchRegistrationAction.Reload -> if (state.isLoading || state.match == null) state else state.copy(isLoading = true, loadFailed = false, notFound = false, loadRequestId = action.requestId)
     is MatchRegistrationAction.LoadSuccess -> if (state.loadRequestId != action.requestId) state else state.copy(match = action.match, isLoading = false, hasLoaded = true, loadFailed = false, loadRequestId = null)
     is MatchRegistrationAction.LoadFailure -> if (state.loadRequestId != action.requestId) state else state.copy(isLoading = false, loadFailed = true, notFound = action.notFound, loadRequestId = null)

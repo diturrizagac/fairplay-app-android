@@ -90,7 +90,9 @@ class AppMediatorTest {
         val match = makeMatch("m1")
         var state = dispatch(AppAction.MatchList(MatchListAction.ShowArrangement(match)), AppState(matchList = MatchListState(matches = listOf(match))))
         val ready = makeMatch("m1", status = MatchStatus.READY, teams = listOf(makeTeam("a", listOf("p1"))))
-        state = dispatch(AppAction.TeamArrangement(TeamArrangementAction.BalanceSuccess(ready)), state)
+        val request = TeamArrangementAction.Balance()
+        state = state.copy(teamArrangement = state.teamArrangement.copy(isBalancing = true, balanceRequest = request))
+        state = dispatch(AppAction.TeamArrangement(TeamArrangementAction.BalanceSuccess(request, ready)), state)
         assertEquals(listOf(ready), state.matchList.matches)
         assertEquals(ready, state.teamArrangement.match)
         assertEquals(listOf<AppRoute>(AppRoute.TeamArrangement), state.navigation.stack)
@@ -161,5 +163,25 @@ class AppMediatorTest {
         assertNull(state.onboarding.pendingUser)
         assertNull(state.onboarding.pendingToken)
         assertEquals("", state.matchCreation.name)
+    }
+
+    @Test fun `18-1 AC-9 teams route uses viewer role and confirmation returns to match`() = runBlocking<Unit> {
+        val match = makeMatch("m1", status = MatchStatus.READY, teams = listOf(makeTeam("a", listOf("p1"))))
+        val auth = com.iturrizaga.fairplay.features.auth.AuthState(currentUser = makeUser(isAdmin = false))
+        val initial = AppState(auth = auth, matchRegistration = com.iturrizaga.fairplay.features.matchregistration.MatchRegistrationState(match = match))
+        val opened = dispatch(AppAction.MatchList(MatchListAction.ShowArrangement(match)), initial)
+        assertFalse(opened.teamArrangement.isOrganizer)
+        assertEquals(AppRoute.TeamArrangement, opened.navigation.stack.last())
+        val closed = dispatch(AppAction.TeamArrangement(TeamArrangementAction.Close), opened)
+        assertEquals(match, closed.matchRegistration.match)
+        assertTrue(closed.navigation.stack.isEmpty())
+    }
+
+    @Test fun `18-1 build updates open match detail without another request`() = runBlocking<Unit> {
+        val original = makeMatch("m1")
+        val ready = original.copy(status = MatchStatus.READY, teams = listOf(makeTeam("a", listOf("p1"))))
+        val initial = AppState(matchRegistration = com.iturrizaga.fairplay.features.matchregistration.MatchRegistrationState(match = original))
+        val updated = dispatch(AppAction.TeamArrangement(TeamArrangementAction.BalanceSuccess(TeamArrangementAction.Balance(), ready)), initial)
+        assertEquals(ready, updated.matchRegistration.match)
     }
 }

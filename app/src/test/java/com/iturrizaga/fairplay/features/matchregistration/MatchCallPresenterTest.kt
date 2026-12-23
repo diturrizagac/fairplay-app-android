@@ -16,6 +16,18 @@ class MatchCallPresenterTest {
         assertFalse(ui.showFinish)
     }
 
+    @Test fun `17-2 organizer can open build screen below minimum`() {
+        val match = makeMatch().copy(registeredCount = 1, minPlayersToArrange = 14)
+        assertTrue(presentMatchCall(match, false, true).canArrange)
+    }
+
+    @Test fun `18-1 AC-9 ready teams can be opened by player`() {
+        val match = makeMatch(status = MatchStatus.READY)
+        assertTrue(presentMatchCall(match, true, false).showTeams)
+        assertFalse(presentMatchCall(match, true, true).showTeams)
+        assertFalse(presentMatchCall(makeMatch(), true, false).showTeams)
+    }
+
     @Test fun `13-2 player can join and has no organizer actions`() {
         val ui = presentMatchCall(makeMatch(), false, false)
         assertEquals(MatchCallButton.JOIN, ui.button)

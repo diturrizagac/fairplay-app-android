@@ -78,7 +78,7 @@ fun AppContent(viewModel: AppViewModel) {
     val currentRoute = state.navigation.stack.lastOrNull()
     // Onboarding can't be skipped: the account has no player profile yet.
     BackHandler(enabled = currentRoute != null && currentRoute != AppRoute.Onboarding) {
-        send(backAction(currentRoute))
+        if (currentRoute != AppRoute.TeamArrangement || !state.teamArrangement.isBalancing) send(backAction(currentRoute))
     }
 
     when {
@@ -191,6 +191,9 @@ private fun RenderRoute(route: AppRoute, state: AppState, send: (AppAction) -> U
                 currentUserId = user?.id,
                 onArrangeTeams = if (user?.isAdmin == true && match != null) {
                     { send(AppAction.MatchList(MatchListAction.ShowArrangement(match))) }
+                } else null,
+                onViewTeams = if (match != null) {
+                    { send(AppAction.MatchList(MatchListAction.ShowArrangement(match))) }
                 } else null
             )
         }
@@ -200,7 +203,8 @@ private fun RenderRoute(route: AppRoute, state: AppState, send: (AppAction) -> U
         )
         AppRoute.TeamArrangement -> TeamArrangementScreen(
             state = state.teamArrangement,
-            onAction = { send(AppAction.TeamArrangement(it)) }
+            onAction = { send(AppAction.TeamArrangement(it)) },
+            currentUserId = state.auth.currentUser?.id
         )
         AppRoute.MatchFinish -> MatchFinishScreen(
             state = state.matchFinish,

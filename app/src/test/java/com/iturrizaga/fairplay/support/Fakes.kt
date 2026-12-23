@@ -21,15 +21,15 @@ class FakeSessionStore(var token: String? = null) : SessionStore {
     override fun clear() { token = null }
 }
 
-class FakeAPIClient private constructor(private val core: FakeCoreAPI) : APIClient,
+class FakeAPIClient private constructor(private val core: FakeCoreAPI, val teamsAPI: FakeTeamsAPI) : APIClient,
     com.iturrizaga.fairplay.core.network.CoreAPI by core,
     com.iturrizaga.fairplay.core.network.passwordrecovery.PasswordRecoveryAPI by FakePasswordRecoveryAPI(),
     com.iturrizaga.fairplay.core.network.matchlink.MatchLinkAPI by FakeMatchLinkAPI(),
-    com.iturrizaga.fairplay.core.network.teams.TeamsAPI by FakeTeamsAPI(),
+    com.iturrizaga.fairplay.core.network.teams.TeamsAPI by teamsAPI,
     com.iturrizaga.fairplay.core.network.payments.PaymentsAPI by FakePaymentsAPI(),
     com.iturrizaga.fairplay.core.network.waitlist.WaitlistAPI by FakeWaitlistAPI(),
     com.iturrizaga.fairplay.core.network.config.ConfigAPI by FakeConfigAPI() {
-    constructor() : this(FakeCoreAPI())
+    constructor() : this(FakeCoreAPI(), FakeTeamsAPI())
     var currentUserResult: Result<AuthUser>
         get() = core.currentUserResult
         set(value) { core.currentUserResult = value }
@@ -54,6 +54,10 @@ class FakeAPIClient private constructor(private val core: FakeCoreAPI) : APIClie
     var cancelMatchResult: Result<Match>
         get() = core.cancelMatchResult
         set(value) { core.cancelMatchResult = value }
+    var arrangeTeamsResult: Result<Match>
+        get() = core.arrangeTeamsResult
+        set(value) { core.arrangeTeamsResult = value }
+    val arrangedMatchIds: List<String> get() = core.arrangedMatchIds
     var finishedWith: List<FinishTeamInput>?
         get() = core.finishedWith
         set(value) { core.finishedWith = value }
@@ -71,6 +75,8 @@ private class FakeCoreAPI : com.iturrizaga.fairplay.core.network.CoreAPI {
     var unregisteredMatchId: String? = null
     var cancelledMatchId: String? = null
     var cancelMatchResult: Result<Match> = Result.failure(IllegalStateException("not stubbed"))
+    var arrangeTeamsResult: Result<Match> = Result.failure(IllegalStateException("not stubbed"))
+    val arrangedMatchIds = mutableListOf<String>()
     var finishedWith: List<FinishTeamInput>? = null
 
     override suspend fun fetchCurrentUser(): AuthUser = currentUserResult.getOrThrow()
@@ -88,7 +94,10 @@ private class FakeCoreAPI : com.iturrizaga.fairplay.core.network.CoreAPI {
     override suspend fun createMatch(name: String, date: Long, location: String, matchType: MatchType, numTeams: Int): Match = unexpected()
     override suspend fun registerForMatch(matchId: String): Unit = unexpected()
     override suspend fun unregisterFromMatch(matchId: String) { unregisteredMatchId = matchId }
-    override suspend fun arrangeTeams(matchId: String): Match = unexpected()
+    override suspend fun arrangeTeams(matchId: String): Match {
+        arrangedMatchIds.add(matchId)
+        return arrangeTeamsResult.getOrThrow()
+    }
     override suspend fun cancelMatch(matchId: String): Match {
         cancelledMatchId = matchId
         return cancelMatchResult.getOrThrow()

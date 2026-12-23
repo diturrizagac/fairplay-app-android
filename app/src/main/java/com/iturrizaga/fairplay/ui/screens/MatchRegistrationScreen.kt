@@ -103,7 +103,8 @@ fun MatchRegistrationScreen(
     onAction: (MatchRegistrationAction) -> Unit,
     currentMatch: Match? = state.match,
     currentUserId: String? = null,
-    onArrangeTeams: (() -> Unit)? = null
+    onArrangeTeams: (() -> Unit)? = null,
+    onViewTeams: (() -> Unit)? = null
 ) {
     val match = currentMatch ?: return
     val context = LocalContext.current
@@ -196,6 +197,9 @@ fun MatchRegistrationScreen(
             MatchCallCard(match, presentation.status)
             if (presentation.showOrganizer && onArrangeTeams != null) {
                 OrganizerSection(match, onArrangeTeams, presentation.canArrange, if (state.payments) { { onAction(MatchRegistrationAction.ShowPaymentSetup(match)) } } else null, if (presentation.showFinish) { { onAction(MatchRegistrationAction.ShowFinish(match)) } } else null)
+            }
+            if (presentation.showTeams && onViewTeams != null) {
+                SecondaryGlassButton(text = stringResource(R.string.teams_view), onClick = onViewTeams, modifier = Modifier.fillMaxWidth())
             }
             if (match.registeredPlayers.isNotEmpty()) {
                 RegisteredRoster(match, currentUserId)

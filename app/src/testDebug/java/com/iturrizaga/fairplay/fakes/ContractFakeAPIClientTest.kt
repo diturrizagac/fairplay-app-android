@@ -11,7 +11,7 @@ class ContractFakeAPIClientTest {
         val client = ContractFakeAPIClient()
         val matches = client.fetchMatches()
         assertEquals(14, client.fetchPlayers().size)
-        assertEquals(6, matches.size)
+        assertEquals(8, matches.size)
         assertTrue(matches.any { it.isFull && it.status == MatchStatus.CREATED })
         assertTrue(matches.any { it.status == MatchStatus.READY && it.teams.isNotEmpty() })
         assertTrue(matches.any { it.status == MatchStatus.FINISHED })

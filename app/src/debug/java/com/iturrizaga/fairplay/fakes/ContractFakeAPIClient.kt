@@ -19,6 +19,7 @@ class ContractFakeAPIClient(val backend: ContractFakeBackend = ContractFakeBacke
     }
     override suspend fun login(email: String, password: String): Pair<AuthUser, String> {
         failFor(email)
+        backend.user = backend.user.copy(isAdmin = email.substringBefore('@') != "player-only")
         return backend.user to "fake-token"
     }
 
@@ -71,12 +72,57 @@ class ContractFakeAPIClient(val backend: ContractFakeBackend = ContractFakeBacke
     }
     override suspend fun arrangeTeams(matchId: String): Match {
         val match = getMatch(matchId)
+        if (matchId == "match-teams-retry" && backend.failNextTeamsBuild) {
+            backend.failNextTeamsBuild = false
+            throw IllegalStateException("simulated offline")
+        }
+        val firstPlayer = match.registeredPlayers.firstOrNull()?.playerId
+        val offset = if (match.teams.firstOrNull()?.members?.firstOrNull()?.playerId == firstPlayer) 1 else 0
         val teams = (0 until match.numTeams).map { index ->
             Team("$matchId-team-$index", "Equipo ${index + 1}", null, null,
-                match.registeredPlayers.filterIndexed { i, _ -> i % match.numTeams == index }.map { TeamMember("member-${it.playerId}", it.playerId, it.name, it.position, 0) }, 50.0)
+                match.registeredPlayers.filterIndexed { i, _ -> (i + offset) % match.numTeams == index }.map { TeamMember("member-${it.playerId}", it.playerId, it.name, it.position, 0, it.position, it.performance) }, 50.0)
         }
-        return match.copy(status = MatchStatus.READY, teams = teams).also { backend.matches[matchId] = it }
+        return match.copy(status = MatchStatus.READY, teams = teams, balance = com.iturrizaga.fairplay.core.models.Balance(100, "even")).also { backend.matches[matchId] = it }
     }
+    override suspend fun previewTeams(matchId: String, assignments: List<TeamAssignment>): TeamsPreview {
+        val updated = assignedMatch(getMatch(matchId), assignments)
+        return TeamsPreview(updated.teams.map { TeamPreview(it.id, it.averageLevel) }, updated.balance ?: Balance(100, "even"))
+    }
+
+    override suspend fun updateTeams(matchId: String, assignments: List<TeamAssignment>): Match =
+        assignedMatch(getMatch(matchId), assignments).also { backend.matches[matchId] = it }
+
+    private fun assignedMatch(match: Match, assignments: List<TeamAssignment>): Match {
+        if (match.status != MatchStatus.READY) throw com.iturrizaga.fairplay.core.network.APIError.Conflict("Changed", "INVALID_MATCH_STATE")
+        val all = match.teams.flatMap { it.members }
+        if (assignments.isEmpty() || assignments.size > 4 || assignments.map { it.playerId }.distinct().size != assignments.size || assignments.any { a -> all.none { it.playerId == a.playerId } || match.teams.none { it.id == a.teamId } }) throw com.iturrizaga.fairplay.core.network.APIError.Conflict("Invalid", "INVALID_TEAM_ASSIGNMENT")
+        val teams = match.teams.map { team ->
+            val members = team.members.filter { member -> assignments.none { it.playerId == member.playerId && it.teamId != team.id } } + assignments.filter { it.teamId == team.id && team.members.none { member -> member.playerId == it.playerId } }.map { a -> all.first { it.playerId == a.playerId } }
+            team.copy(members = members, averageLevel = members.mapNotNull { it.performance }.average().takeUnless { it.isNaN() })
+        }
+        if (teams.any { it.members.isEmpty() }) throw com.iturrizaga.fairplay.core.network.APIError.Conflict("Empty", "TEAM_WOULD_BE_EMPTY")
+        return match.copy(teams = teams, balance = fakeBalance(teams))
+    }
+
+    private fun fakeBalance(teams: List<Team>): Balance {
+        val averages = teams.mapNotNull { it.averageLevel }
+        val percent = if (averages.isEmpty()) 100 else java.math.BigDecimal.valueOf(100 - (averages.maxOrNull()!! - averages.minOrNull()!!)).setScale(0, java.math.RoundingMode.HALF_UP).toInt().coerceIn(0, 100)
+        return Balance(percent, if (percent >= 90) "even" else if (percent >= 75) "fair" else "uneven")
+    }
+
+    override suspend fun removePlayer(matchId: String, playerId: String): Match {
+        val match = getMatch(matchId)
+        if (match.status != MatchStatus.READY && match.status != MatchStatus.CREATED) throw com.iturrizaga.fairplay.core.network.APIError.Conflict("Changed", "INVALID_MATCH_STATE")
+        if (match.registeredPlayers.none { it.playerId == playerId }) return match
+        if (match.status == MatchStatus.READY && match.teams.any { team -> team.members.size == 1 && team.members.any { it.playerId == playerId } }) throw com.iturrizaga.fairplay.core.network.APIError.Conflict("Empty", "TEAM_WOULD_BE_EMPTY")
+        val roster = match.registeredPlayers.filterNot { it.playerId == playerId }
+        val teams = match.teams.map { team ->
+            val members = team.members.filterNot { it.playerId == playerId }
+            team.copy(members = members, averageLevel = members.mapNotNull { it.performance }.average().takeUnless { it.isNaN() })
+        }
+        return match.copy(registeredPlayers = roster, registeredCount = roster.size, spotsLeft = (match.maxPlayers - roster.size).coerceAtLeast(0), teams = teams, balance = if (teams.isEmpty()) null else fakeBalance(teams), viewer = if (playerId == backend.user.playerId) match.viewer.copy(isRegistered = false) else match.viewer).also { backend.matches[matchId] = it }
+    }
+
     override suspend fun finishMatch(matchId: String, teams: List<FinishTeamInput>): Match {
         val match = getMatch(matchId)
         val updated = match.teams.map { team ->

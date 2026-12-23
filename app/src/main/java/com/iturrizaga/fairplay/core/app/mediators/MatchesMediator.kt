@@ -17,7 +17,7 @@ private val pop = AppAction.Navigation(NavigationAction.Pop)
 
 fun matchesMediator(state: AppState, action: AppAction): List<AppAction> =
     when (action) {
-        is AppAction.MatchList -> matchListRoutes(action.action)
+        is AppAction.MatchList -> matchListRoutes(state, action.action)
         is AppAction.MatchCreation -> when (val a = action.action) {
             is MatchCreationAction.SubmitSuccess -> listOf(AppAction.MatchList(MatchListAction.AddMatch(a.match)), pop, AppAction.MatchShare(MatchShareAction.Load(a.match)), push(AppRoute.MatchShare))
             is MatchCreationAction.Cancel -> if (state.matchCreation.isSubmitting) emptyList() else listOf(pop)
@@ -31,14 +31,14 @@ fun matchesMediator(state: AppState, action: AppAction): List<AppAction> =
         else -> emptyList()
     }
 
-private fun matchListRoutes(action: MatchListAction): List<AppAction> = when (action) {
+private fun matchListRoutes(state: AppState, action: MatchListAction): List<AppAction> = when (action) {
     is MatchListAction.ShowRegistration -> listOf(
         AppAction.MatchRegistration(MatchRegistrationAction.Show(action.match)),
         push(AppRoute.MatchRegistration)
     )
     is MatchListAction.ShowCreation -> listOf(push(AppRoute.MatchCreation))
     is MatchListAction.ShowArrangement -> listOf(
-        AppAction.TeamArrangement(TeamArrangementAction.Load(action.match)),
+        AppAction.TeamArrangement(TeamArrangementAction.Load(action.match, state.auth.currentUser?.isAdmin == true)),
         push(AppRoute.TeamArrangement)
     )
     is MatchListAction.ShowFinish -> listOf(
