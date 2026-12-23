@@ -48,7 +48,7 @@ import dev.chrisbanes.haze.hazeSource
 
 private val LocalHazeState = staticCompositionLocalOf<HazeState?> { null }
 private val GlassFill = Color.White.copy(alpha = 0.10f)
-private val GlassFallback = Color.White.copy(alpha = 0.18f)
+internal val GlassFallback = Color.White.copy(alpha = 0.18f)
 private val GlassRim = Color.White.copy(alpha = 0.22f)
 private val GlassHighlight = Color.White.copy(alpha = 0.35f)
 private val GlassBlur = HazeStyle(
@@ -88,6 +88,7 @@ internal fun GlassSurface(
         colors = listOf(GlassHighlight, rimColor),
         endY = with(LocalDensity.current) { 8.dp.toPx() }
     )
+    val hasBlur = blur && hazeState != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     Box(
         modifier = modifier
             .clip(shape)
@@ -106,13 +107,10 @@ internal fun GlassSurface(
                     }
             )
         }
-        Box(Modifier.matchParentSize().background(glassFillColor()))
+        Box(Modifier.matchParentSize().background(if (hasBlur) GlassFill else GlassFallback))
         content()
     }
 }
-
-@Composable
-internal fun glassFillColor(): Color = if (LocalHazeState.current == null) GlassFallback else GlassFill
 
 @RequiresApi(Build.VERSION_CODES.S)
 private fun glassSaturationEffect(): androidx.compose.ui.graphics.RenderEffect {

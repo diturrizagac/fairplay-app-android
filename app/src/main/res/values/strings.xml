@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Fairplay</string>
+    <string name="app_name">Convocados</string>
 
     <!-- Auth -->
     <string name="auth_title">Convocados</string>
@@ -35,7 +35,6 @@
     <string name="language_title">Language</string>
 
     <!-- Tabs -->
-    <string name="tab_matches">Match</string>
     <string name="tab_players">Players</string>
     <string name="tab_profile">Profile</string>
 
