@@ -73,15 +73,22 @@ class HttpTransport(environment: AppEnvironment, private val languageProvider: (
                 throw APIError.Unauthorized()
             }
             else -> {
+                val errorCode = parseErrorCode(body)
+                // Other 404 codes (NOT_REGISTERED, FEATURE_DISABLED) are not a missing resource.
+                if (code == 404 && (errorCode == null || errorCode.endsWith("_NOT_FOUND"))) throw APIError.NotFound()
                 val errorDesc = parseErrorDescription(body)
-                if (errorDesc != null) throw APIError.Conflict(errorDesc)
+                if (errorDesc != null) throw APIError.Conflict(errorDesc, errorCode)
                 throw APIError.ServerError(code)
             }
         }
     }
 
-    internal fun parseErrorDescription(body: String): String? = try {
-        JSONObject(body).optString("error_description").takeIf { it.isNotEmpty() }
+    internal fun parseErrorDescription(body: String): String? = parseErrorField(body, "error_description")
+
+    internal fun parseErrorCode(body: String): String? = parseErrorField(body, "error_code")
+
+    private fun parseErrorField(body: String, field: String): String? = try {
+        JSONObject(body).optString(field).takeIf { it.isNotEmpty() }
     } catch (_: Exception) {
         null
     }
