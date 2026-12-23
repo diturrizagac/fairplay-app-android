@@ -212,6 +212,9 @@ fun MatchRegistrationScreen(
             }
             MatchCallCard(match, presentation.status)
             if (presentation.showWaitlist) WaitlistCard(presentation.waitlistPosition, presentation.waitlistCount)
+            if (presentation.showWaitlist && registrationError == RegistrationErrorPresentation.PROFILE) androidx.compose.runtime.key(state.errorEventId) {
+                InlineErrorBanner(title = stringResource(R.string.matchcall_profile_required), actionLabel = stringResource(R.string.matchcall_complete_profile), onRetry = { onAction(MatchRegistrationAction.OpenProfile) })
+            }
             if (presentation.showOrganizer && onArrangeTeams != null) {
                 OrganizerSection(match, onArrangeTeams, presentation.canArrange, if (state.payments) { { onAction(MatchRegistrationAction.ShowPaymentSetup(match)) } } else null, if (presentation.showFinish) { { onAction(MatchRegistrationAction.ShowFinish(match)) } } else null)
             }

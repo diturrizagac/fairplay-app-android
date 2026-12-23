@@ -27,7 +27,10 @@ suspend fun matchRegistrationEffect(state: MatchRegistrationState, action: Match
                 current.copy(waitlistCount = entry.waitlistCount, viewer = current.viewer.copy(waitlistPosition = entry.position))
             } else {
                 client.leaveWaitlist(current.id)
-                current.copy(waitlistCount = (current.waitlistCount - if (current.viewer.waitlistPosition != null) 1 else 0).coerceAtLeast(0), viewer = current.viewer.copy(waitlistPosition = null))
+                // The server may have given the player a spot meanwhile, so its answer decides what to show.
+                try { client.getMatch(current.id) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) {
+                    current.copy(waitlistCount = (current.waitlistCount - if (current.viewer.waitlistPosition != null) 1 else 0).coerceAtLeast(0), viewer = current.viewer.copy(waitlistPosition = null))
+                }
             }
             listOf(MatchRegistrationAction.WaitlistSuccess(action.requestId, updated))
         } catch (e: kotlinx.coroutines.CancellationException) { throw e

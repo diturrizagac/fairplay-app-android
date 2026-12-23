@@ -120,4 +120,27 @@ class WaitlistTest {
             assertTrue(next.action is MatchRegistrationAction.Reload)
         }
     }
+
+    @Test fun `15-3 leaving after being promoted shows the spot`() = runBlocking {
+        val waiting = makeMatch().copy(spotsLeft = 0, waitlistCount = 1, viewer = com.iturrizaga.fairplay.core.models.MatchViewer(waitlistPosition = 1))
+        val promoted = waiting.copy(waitlistCount = 0, viewer = com.iturrizaga.fairplay.core.models.MatchViewer(isRegistered = true))
+        val client = object : APIClient by FakeAPIClient() {
+            override suspend fun leaveWaitlist(matchId: String) = Unit
+            override suspend fun getMatch(matchId: String) = promoted
+        }
+        val leave = MatchRegistrationAction.WaitlistRequest(false, "one")
+        val busy = matchRegistrationReducer(MatchRegistrationState(match = waiting), leave)
+        val left = matchRegistrationReducer(busy, matchRegistrationEffect(busy, leave, client).single())
+        assertEquals(MatchCallButton.REGISTERED, presentMatchCall(left.match!!, left.match!!.viewer.isRegistered, false).button)
+    }
+
+    @Test fun `15-2 closed match and missing profile are explained, not retried`() {
+        for ((code, expected) in listOf("MATCH_DATE_IN_PAST" to RegistrationErrorPresentation.CLOSED, "INVALID_MATCH_STATE" to RegistrationErrorPresentation.CLOSED, "PLAYER_PROFILE_REQUIRED" to RegistrationErrorPresentation.PROFILE)) {
+            val busy = matchRegistrationReducer(MatchRegistrationState(match = makeMatch().copy(spotsLeft = 0)), MatchRegistrationAction.WaitlistRequest(true, "one"))
+            val failed = matchRegistrationReducer(busy, MatchRegistrationAction.WaitlistFailure("one", true, code))
+            assertEquals(expected, presentRegistrationError(failed.error))
+            assertNull(failed.waitlistErrorJoin)
+            assertNull(failed.waitlistRequestId)
+        }
+    }
 }

@@ -47,7 +47,7 @@ fun presentMatchCall(match: Match, isRegistered: Boolean, isOrganizer: Boolean):
     )
 }
 
-/** The match changed while the player was looking at it: reload it instead of offering a retry that cannot work. */
+/** The match changed while the player was looking at it, so it is reloaded. */
 val waitlistOutdatedErrors = setOf("MATCH_NOT_FULL", "ALREADY_REGISTERED", "INVALID_MATCH_STATE", "MATCH_DATE_IN_PAST")
 
 enum class RegistrationErrorPresentation { NONE, RETRY, PROFILE, FULL, CLOSED }

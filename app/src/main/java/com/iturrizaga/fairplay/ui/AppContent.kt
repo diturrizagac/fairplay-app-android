@@ -186,7 +186,7 @@ private fun RenderRoute(route: AppRoute, state: AppState, send: (AppAction) -> U
             val user = state.auth.currentUser
             MatchRegistrationScreen(
                 state = state.matchRegistration,
-                isRegistered = if (state.matchRegistration.hasLoaded) match?.viewer?.isRegistered == true else match?.viewer?.isRegistered == true || match?.id in state.matchList.registeredMatchIds,
+                isRegistered = match?.viewer?.isRegistered == true,
                 onAction = { send(AppAction.MatchRegistration(it)) },
                 currentMatch = match,
                 currentUserId = user?.id,

@@ -15,5 +15,4 @@
     <string name="call_unregister_title">¿Darte de baja?</string>
     <string name="call_unregister_body">Liberarás tu cupo del %1$s. Podrás volver a anotarte si sigue habiendo lugar.</string>
     <string name="call_unregister_confirm">Darme de baja</string>
-    <string name="call_match_full">Partido completo</string>
 </resources>
