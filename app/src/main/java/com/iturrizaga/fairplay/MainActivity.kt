@@ -4,12 +4,14 @@ import android.content.Context
 import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -31,10 +33,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val state by viewModel.state.collectAsState()
-            val locale = state.language.locale
-            val localizedContext = LocalContext.current.withLocale(locale)
-
-            CompositionLocalProvider(LocalContext provides localizedContext) {
+            LocalizedContent(locale = state.language.locale) {
                 FairplayTheme {
                     ConvocadosBackdrop {
                         Scaffold(modifier = Modifier.fillMaxSize(), containerColor = Color.Transparent) { _ ->
@@ -45,6 +44,23 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+}
+
+/**
+ * Overrides LocalContext with a locale-configured context. That context is not an Activity,
+ * and LocalActivity is derived by unwrapping LocalContext, so it would be null below this point.
+ * The Activity is read from the outer context and provided explicitly, so dialogs can use it.
+ */
+@Composable
+internal fun LocalizedContent(locale: Locale, content: @Composable () -> Unit) {
+    val outerContext = LocalContext.current
+    val activity = LocalActivity.current
+    val localizedContext = outerContext.withLocale(locale)
+    CompositionLocalProvider(
+        LocalContext provides localizedContext,
+        LocalActivity provides activity,
+        content = content
+    )
 }
 
 private fun Context.withLocale(locale: Locale): Context {
