@@ -111,6 +111,26 @@ class AppMediatorTest {
         assertTrue(state.navigation.stack.isEmpty())
     }
 
+    @Test fun `24-2 finish returns updated match call`() = runBlocking<Unit> {
+        val ready = makeMatch("m1", status = MatchStatus.READY, teams = listOf(makeTeam("a", listOf("p1"))))
+        var state = dispatch(AppAction.MatchList(MatchListAction.ShowRegistration(ready)), AppState())
+        state = dispatch(AppAction.MatchRegistration(MatchRegistrationAction.ShowFinish(ready)), state)
+        val finished = ready.copy(status = MatchStatus.FINISHED)
+        state = dispatch(AppAction.MatchFinish(MatchFinishAction.SubmitSuccess(finished)), state)
+        assertEquals(AppRoute.MatchRegistration, state.navigation.stack.last())
+        assertEquals(finished, state.matchRegistration.match)
+    }
+
+    @Test fun `24-4 conflict returns to match call and keeps announcement`() = runBlocking<Unit> {
+        val ready = makeMatch("m1", status = MatchStatus.READY)
+        var state = dispatch(AppAction.MatchList(MatchListAction.ShowRegistration(ready)), AppState())
+        state = dispatch(AppAction.MatchRegistration(MatchRegistrationAction.ShowFinish(ready)), state)
+        state = dispatch(AppAction.MatchFinish(MatchFinishAction.SubmitFailure("CONFLICT")), state)
+        assertEquals(AppRoute.MatchRegistration, state.navigation.stack.last())
+        org.junit.Assert.assertNotNull(state.matchRegistration.finishClosedEventId)
+        assertNull(state.matchFinish.match)
+    }
+
     @Test fun logout_resetsEveryFeature() = runBlocking<Unit> {
         val state = dispatch(AppAction.Auth(AuthAction.Logout), loggedInStateWithData())
         assertInitialFeatureState(state)

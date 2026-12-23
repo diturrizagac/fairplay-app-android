@@ -15,6 +15,7 @@ class ContractFakeBackend {
             players.drop(index * 7).take(7).map { TeamMember("member-${it.id}", it.id, it.name, it.position, 0, it.position, it.performance) }, 50.0)
     }
     var failNextTeamsBuild = true
+    var failNextFinish = true
     private val now = System.currentTimeMillis()
     val matches = (1..6).map { n ->
         val status = when (n) { 5 -> MatchStatus.READY; 6 -> MatchStatus.FINISHED; else -> MatchStatus.CREATED }

@@ -1,17 +1,15 @@
 package com.iturrizaga.fairplay.features.matchfinish
 
 import com.iturrizaga.fairplay.core.network.APIClient
-import com.iturrizaga.fairplay.core.network.FinishTeamInput
+import com.iturrizaga.fairplay.core.network.APIError
+import kotlinx.coroutines.CancellationException
 
 suspend fun matchFinishEffect(state: MatchFinishState, action: MatchFinishAction, client: APIClient): List<MatchFinishAction> {
-    if (action !is MatchFinishAction.Submit) return emptyList()
+    val id = when (action) { is MatchFinishAction.Submit -> action.requestId; is MatchFinishAction.Retry -> action.requestId; else -> return emptyList() }
+    if (!state.isSubmitting || state.requestId != id) return emptyList()
     val match = state.match ?: return emptyList()
-    val teams = match.teams.map { team ->
-        FinishTeamInput(teamId = team.id, score = state.score(team.id), playerGoals = state.goals[team.id].orEmpty())
-    }
-    return try {
-        listOf(MatchFinishAction.SubmitSuccess(client.finishMatch(match.id, teams)))
-    } catch (e: Exception) {
-        listOf(MatchFinishAction.SubmitFailure(e.message ?: "Error al guardar el resultado."))
-    }
+    val teams = state.submittedTeams ?: return emptyList()
+    return try { listOf(MatchFinishAction.SubmitSuccess(client.finishMatch(match.id, teams))) }
+    catch (e: CancellationException) { throw e }
+    catch (e: Exception) { listOf(MatchFinishAction.SubmitFailure(when { e is APIError.Conflict && e.code == "INVALID_MATCH_STATE" -> "CONFLICT"; e is APIError.NetworkFailure || e is java.io.IOException -> "OFFLINE"; else -> "FAILED" })) }
 }

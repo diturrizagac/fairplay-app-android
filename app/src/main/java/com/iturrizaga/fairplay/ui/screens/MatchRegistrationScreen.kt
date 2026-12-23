@@ -192,6 +192,7 @@ fun MatchRegistrationScreen(
             if (state.loadFailed) {
                 InlineErrorBanner(modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }, title = stringResource(R.string.matchcall_offline), message = stringResource(R.string.matchcall_cached), onRetry = { onAction(MatchRegistrationAction.Reload()) })
             }
+            state.finishClosedEventId?.let { androidx.compose.runtime.key(it) { InlineErrorBanner(modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }, title = stringResource(R.string.finish_conflict)) } }
             if (state.unregisterError) androidx.compose.runtime.key(state.unregisterErrorEventId) { InlineErrorBanner(title = stringResource(R.string.matchcall_leave_failed), onRetry = { onAction(MatchRegistrationAction.Unregister()) }) }
             if (registrationError == RegistrationErrorPresentation.CLOSED) androidx.compose.runtime.key(state.errorEventId) { InlineErrorBanner(title = stringResource(R.string.matchcall_closed)) }
             MatchCallCard(match, presentation.status)

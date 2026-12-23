@@ -16,6 +16,7 @@ sealed class MatchRegistrationAction {
     data class Unregister(val requestId: String = java.util.UUID.randomUUID().toString()) : MatchRegistrationAction()
     data class UnregisterSuccess(val match: Match) : MatchRegistrationAction()
     data class UnregisterFailure(val eventId: String = java.util.UUID.randomUUID().toString()) : MatchRegistrationAction()
+    data class FinishClosed(val eventId: String = java.util.UUID.randomUUID().toString()) : MatchRegistrationAction()
     data object OpenProfile : MatchRegistrationAction()
     data class ShowPaymentSetup(val match: Match) : MatchRegistrationAction()
     data class ShowFinish(val match: Match) : MatchRegistrationAction()
