@@ -1,6 +1,7 @@
 package com.iturrizaga.fairplay.core.app.mediators
 
 import com.iturrizaga.fairplay.features.matchcreation.MatchCreationAction
+import com.iturrizaga.fairplay.features.matchshare.MatchShareAction
 import com.iturrizaga.fairplay.features.matches.MatchListAction
 import com.iturrizaga.fairplay.features.matchfinish.MatchFinishAction
 import com.iturrizaga.fairplay.features.matchregistration.MatchRegistrationAction
@@ -18,8 +19,13 @@ fun matchesMediator(state: AppState, action: AppAction): List<AppAction> =
     when (action) {
         is AppAction.MatchList -> matchListRoutes(action.action)
         is AppAction.MatchCreation -> when (val a = action.action) {
-            is MatchCreationAction.SubmitSuccess -> listOf(AppAction.MatchList(MatchListAction.AddMatch(a.match)), pop)
-            is MatchCreationAction.Cancel -> listOf(pop)
+            is MatchCreationAction.SubmitSuccess -> listOf(AppAction.MatchList(MatchListAction.AddMatch(a.match)), pop, AppAction.MatchShare(MatchShareAction.Load(a.match)), push(AppRoute.MatchShare))
+            is MatchCreationAction.Cancel -> if (state.matchCreation.isSubmitting) emptyList() else listOf(pop)
+            else -> emptyList()
+        }
+        is AppAction.MatchShare -> when (action.action) {
+            MatchShareAction.ShowMatchCall -> state.matchShare.match?.let { listOf(pop, AppAction.MatchRegistration(MatchRegistrationAction.Show(it)), push(AppRoute.MatchRegistration), AppAction.MatchShare(MatchShareAction.Reset)) } ?: emptyList()
+            MatchShareAction.Close -> listOf(pop, AppAction.MatchShare(MatchShareAction.Reset))
             else -> emptyList()
         }
         else -> emptyList()

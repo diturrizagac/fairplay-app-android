@@ -8,6 +8,20 @@
     <string name="matches_offline">No connection</string>
     <string name="matches_cached">Showing the last results you loaded.</string>
     <string name="matches_complete">FULL</string>
-    <string name="matches_metadata_fee">%1$s · %2$s · S/ %3$.2f each</string>
+    <string name="matches_metadata_fee">%1$s · %2$s · S/ %3$s each</string>
     <string name="matches_retry_detail">Check your connection and try again.</string>
+    <string name="matches_create">Create</string>
+    <string name="matches_name_error">Enter a match name</string>
+    <string name="matches_date_error">Choose a future date and time</string>
+    <string name="matches_location_error">Enter where the match is played</string>
+    <string name="matches_choose_date">Choose date and time</string>
+    <string name="matches_forbidden">Only organizers can create matches.</string>
+    <string name="matches_create_error">Could not create the match call</string>
+    <string name="matches_data_kept">Your data is still here.</string>
+    <string name="matches_creating">Creating…</string>
+    <string name="matches_link_copied">Link copied</string>
+    <string name="matches_copy_link">Copy link</string>
+    <string name="matches_share_text">%1$s\n%2$s\n%3$s\n%4$s</string>
+    <string name="matches_name_hint">E.g. Thursday football</string>
+    <string name="matches_location_hint">Where is it played?</string>
 </resources>

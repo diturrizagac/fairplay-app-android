@@ -1,9 +1,10 @@
 package com.iturrizaga.fairplay.ui.screens
 
-import android.app.TimePickerDialog
-import android.text.format.DateFormat
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.Image
+import com.iturrizaga.fairplay.ui.components.formatShortDateTime
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Link
@@ -30,8 +32,14 @@ import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
@@ -44,17 +52,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.iturrizaga.fairplay.R
 import com.iturrizaga.fairplay.core.models.MatchType
+import com.iturrizaga.fairplay.features.matchcreation.CreationError
+import com.iturrizaga.fairplay.features.matchcreation.defaultMatchDate
 import com.iturrizaga.fairplay.features.matchcreation.MatchCreationAction
 import com.iturrizaga.fairplay.features.matchcreation.MatchCreationState
 import com.iturrizaga.fairplay.ui.components.ConvocadosBackdrop
@@ -62,7 +76,6 @@ import com.iturrizaga.fairplay.ui.components.DetailScaffold
 import com.iturrizaga.fairplay.ui.components.GlassCard
 import com.iturrizaga.fairplay.ui.components.GlassDialog
 import com.iturrizaga.fairplay.ui.components.GlassSegmentedControl
-import com.iturrizaga.fairplay.ui.components.GlassSurface
 import com.iturrizaga.fairplay.ui.components.GlassTextField
 import com.iturrizaga.fairplay.ui.components.InlineErrorBanner
 import com.iturrizaga.fairplay.ui.components.PrimaryButton
@@ -76,26 +89,26 @@ import com.iturrizaga.fairplay.ui.theme.ConvocadosSpacing
 import com.iturrizaga.fairplay.ui.theme.Coral
 import com.iturrizaga.fairplay.ui.theme.FairplayTheme
 import com.iturrizaga.fairplay.ui.theme.Midnight
-import java.text.SimpleDateFormat
+import com.iturrizaga.fairplay.ui.theme.RedCard
 import java.util.Calendar
-import java.util.Date
 import java.util.TimeZone
 
 @Composable
 fun MatchCreationScreen(state: MatchCreationState, onAction: (MatchCreationAction) -> Unit) {
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
-    val dialogContext = LocalActivity.current ?: LocalContext.current
+    var pendingDay by remember { mutableStateOf<Calendar?>(null) }
     val locale = LocalConfiguration.current.locales[0]
     val dateLabel = remember(state.date, locale) {
-        val pattern = DateFormat.getBestDateTimePattern(locale, "EEEddMMMhm")
-        SimpleDateFormat(pattern, locale).format(Date(state.date))
+        if (state.date == 0L) "" else formatShortDateTime(state.date, locale)
     }
 
-    DetailScaffold(
-        title = stringResource(R.string.match_new),
-        onBack = { onAction(MatchCreationAction.Cancel) },
-        titleStyle = MaterialTheme.typography.titleLarge
-    ) { padding ->
+    Scaffold(containerColor = Color.Transparent, topBar = {
+        Row(Modifier.fillMaxWidth().statusBarsPadding().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { onAction(MatchCreationAction.Cancel) }, enabled = !state.isSubmitting) { Icon(Icons.Outlined.Close, stringResource(R.string.common_back)) }
+            Text(stringResource(R.string.match_new), modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+            TextButton(onClick = { onAction(MatchCreationAction.Submit()) }, enabled = state.canSubmit) { Text(stringResource(R.string.matches_create), color = if (state.canSubmit) Aqua else Color.Unspecified) }
+        }
+    }) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -106,54 +119,66 @@ fun MatchCreationScreen(state: MatchCreationState, onAction: (MatchCreationActio
                 .padding(ConvocadosSpacing.XLarge),
             verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Medium)
         ) {
-            GlassTextField(
+            CreationField(
+                placeholder = stringResource(R.string.matches_name_hint),
                 value = state.name,
                 onValueChange = { onAction(MatchCreationAction.SetName(it)) },
                 label = stringResource(R.string.create_name),
                 leadingIcon = Icons.Outlined.Edit,
+                enabled = !state.isSubmitting,
+                error = if (state.nameError) stringResource(R.string.matches_name_error) else null,
                 modifier = Modifier.fillMaxWidth()
             )
-            GlassSurface(
-                shape = ConvocadosShapes.Input,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(ConvocadosShapes.Input)
-                    .clickable(role = Role.Button) { showDatePicker = true }
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                        .padding(horizontal = ConvocadosSpacing.Medium, vertical = ConvocadosSpacing.XxSmall),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Small)
-                ) {
-                    Icon(Icons.Outlined.CalendarMonth, contentDescription = null, tint = Aqua)
-                    Column {
-                        Text(stringResource(R.string.create_date_time), style = MaterialTheme.typography.labelMedium)
-                        Text(dateLabel, style = MaterialTheme.typography.bodyLarge)
-                    }
-                }
+            val dateTitle = stringResource(R.string.create_date_time)
+            val dateValue = dateLabel.ifEmpty { stringResource(R.string.matches_choose_date) }
+            Box {
+                CreationField(
+                    placeholder = "",
+                    value = dateValue,
+                    onValueChange = {},
+                    label = dateTitle,
+                    leadingIcon = Icons.Outlined.CalendarMonth,
+                    enabled = !state.isSubmitting,
+                    error = null,
+                    isError = state.dateError,
+                    readOnly = true,
+                    modifier = Modifier.fillMaxWidth().clearAndSetSemantics { }
+                )
+                // The field only shows the value; this layer opens the picker and is what TalkBack reads.
+                Box(
+                    Modifier.matchParentSize().clip(ConvocadosShapes.Input)
+                        .clickable(enabled = !state.isSubmitting, role = Role.Button) { showDatePicker = true }
+                        .semantics { contentDescription = "$dateTitle, $dateValue" }
+                )
             }
-            GlassTextField(
+            if (state.dateError) Text(stringResource(R.string.matches_date_error), color = RedCard, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            CreationField(
+                placeholder = stringResource(R.string.matches_location_hint),
                 value = state.location,
                 onValueChange = { onAction(MatchCreationAction.SetLocation(it)) },
                 label = stringResource(R.string.match_creation_location_section),
                 leadingIcon = Icons.Outlined.Place,
+                enabled = !state.isSubmitting,
+                error = if (state.locationError) stringResource(R.string.matches_location_error) else null,
                 modifier = Modifier.fillMaxWidth()
             )
             Column(verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XSmall)) {
                 SectionHeader(stringResource(R.string.create_type))
                 GlassSegmentedControl(
                     labels = MatchType.entries.map { stringResource(it.nameRes) },
-                    selectedIndex = state.matchType.ordinal,
+                    selectedIndex = state.typeIndex,
                     onSegmentSelected = { onAction(MatchCreationAction.SetMatchType(MatchType.entries[it])) }
                 )
+            }
+            state.errorTitleRes?.let { title ->
+                InlineErrorBanner(title = stringResource(title), message = state.errorDetailRes?.let { stringResource(it) }, onRetry = if (state.canRetry) { { onAction(MatchCreationAction.Retry) } } else null)
             }
             Column(verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XSmall)) {
                 val teamCounts = MatchCreationState.allowedNumTeams
                 SectionHeader(stringResource(R.string.match_creation_teams_section))
                 GlassSegmentedControl(
                     labels = teamCounts.map { stringResource(R.string.create_teams_count, it) },
-                    selectedIndex = teamCounts.indexOf(state.numTeams),
+                    selectedIndex = state.teamIndex,
                     onSegmentSelected = { onAction(MatchCreationAction.SetNumTeams(teamCounts[it])) }
                 )
             }
@@ -171,15 +196,15 @@ fun MatchCreationScreen(state: MatchCreationState, onAction: (MatchCreationActio
                             color = Cloud.copy(alpha = 0.78f)
                         )
                     }
-                    Text(state.maxPlayers.toString(), style = MaterialTheme.typography.displaySmall, color = Aqua)
+                    Text(state.maxPlayers.toString(), style = MaterialTheme.typography.displaySmall, color = Coral)
                 }
             }
-            state.error?.let { InlineErrorBanner(title = it) }
             PrimaryButton(
                 text = stringResource(R.string.matches_create_call),
-                onClick = { onAction(MatchCreationAction.Submit) },
+                onClick = { onAction(MatchCreationAction.Submit()) },
                 enabled = state.canSubmit,
                 loading = state.isSubmitting,
+                loadingLabel = stringResource(R.string.matches_creating),
                 modifier = Modifier.fillMaxWidth()
             )
         }
@@ -187,24 +212,16 @@ fun MatchCreationScreen(state: MatchCreationState, onAction: (MatchCreationActio
 
     if (showDatePicker) {
         MatchDateDialog(
-            selectedDate = state.date,
+            selectedDate = state.date.takeIf { it != 0L } ?: defaultMatchDate(),
             onDismiss = { showDatePicker = false },
-            onAccept = { day ->
-                showDatePicker = false
-                val original = Calendar.getInstance().apply { timeInMillis = state.date }
-                TimePickerDialog(
-                    dialogContext,
-                    { _, hour, minute ->
-                        day.set(Calendar.HOUR_OF_DAY, hour)
-                        day.set(Calendar.MINUTE, minute)
-                        onAction(MatchCreationAction.SetDate(day.timeInMillis))
-                    },
-                    original.get(Calendar.HOUR_OF_DAY),
-                    original.get(Calendar.MINUTE),
-                    true
-                ).show()
-            }
+            onAccept = { day -> showDatePicker = false; pendingDay = day }
         )
+    }
+    pendingDay?.let { day ->
+        MatchTimeDialog(initialDate = state.date.takeIf { it != 0L } ?: defaultMatchDate(), onDismiss = { pendingDay = null }, onAccept = { hour, minute ->
+            day.set(Calendar.HOUR_OF_DAY, hour); day.set(Calendar.MINUTE, minute)
+            onAction(MatchCreationAction.SetDate(day.timeInMillis)); pendingDay = null
+        })
     }
 }
 
@@ -249,8 +266,8 @@ private fun MatchDateDialog(
                     containerColor = Color.Transparent,
                     selectedDayContainerColor = Coral,
                     selectedDayContentColor = Midnight,
-                    todayDateBorderColor = Coral,
-                    todayContentColor = Coral
+                    todayDateBorderColor = Aqua,
+                    todayContentColor = Aqua
                 )
             )
             Row(
@@ -284,82 +301,38 @@ private fun Calendar.toUtcDay(utc: TimeZone): Long = Calendar.getInstance(utc).a
     set(this@toUtcDay.get(Calendar.YEAR), this@toUtcDay.get(Calendar.MONTH), this@toUtcDay.get(Calendar.DAY_OF_MONTH))
 }.timeInMillis
 
-internal data class MatchCreationSuccessUi(val date: Long, val location: String, val link: String)
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun MatchCreationSuccessScreen(
-    state: MatchCreationSuccessUi,
-    onShare: () -> Unit,
-    onOpenMatch: () -> Unit
-) {
-    Column(
-        modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
-            .verticalScroll(rememberScrollState()).padding(
-                start = ConvocadosSpacing.XLarge,
-                end = ConvocadosSpacing.XLarge,
-                top = ConvocadosSpacing.XxLarge * 2,
-                bottom = ConvocadosSpacing.XLarge
-            ),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Medium)
-    ) {
-        Image(
-            painterResource(R.drawable.ic_launcher_foreground),
-            contentDescription = null,
-            modifier = Modifier.size(104.dp).graphicsLayer {
-                scaleX = 1.8f
-                scaleY = 1.8f
-            }
-        )
-        Text(
-            stringResource(R.string.create_success_heading),
-            style = MaterialTheme.typography.headlineLarge,
-            textAlign = TextAlign.Center
-        )
-        Text(
-            stringResource(R.string.create_success_summary, formatCallDate(state.date), state.location),
-            style = MaterialTheme.typography.bodyMedium,
-            color = Cloud.copy(alpha = 0.78f),
-            textAlign = TextAlign.Center
-        )
-        GlassCard(Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier.padding(ConvocadosSpacing.Medium),
-                horizontalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Small),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(Icons.Outlined.Link, contentDescription = null, tint = Aqua)
-                Column {
-                    Text(stringResource(R.string.create_success_link), style = MaterialTheme.typography.labelMedium)
-                    Text(state.link, style = MaterialTheme.typography.titleMedium)
-                }
+private fun MatchTimeDialog(initialDate: Long, onDismiss: () -> Unit, onAccept: (Int, Int) -> Unit) {
+    val initial = remember(initialDate) { Calendar.getInstance().apply { timeInMillis = initialDate } }
+    val picker = rememberTimePickerState(initialHour = initial.get(Calendar.HOUR_OF_DAY), initialMinute = initial.get(Calendar.MINUTE), is24Hour = false)
+    GlassDialog(onDismiss) {
+        Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            TimePicker(picker)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel), color = Cloud) }
+                TextButton(onClick = { onAccept(picker.hour, picker.minute) }) { Text(stringResource(R.string.date_accept)) }
             }
         }
-        PrimaryButton(
-            text = stringResource(R.string.create_success_whatsapp),
-            onClick = onShare,
-            icon = Icons.AutoMirrored.Outlined.Send,
-            containerColor = Aqua,
-            modifier = Modifier.fillMaxWidth()
-        )
-        SecondaryGlassButton(
-            text = stringResource(R.string.create_success_open),
-            onClick = onOpenMatch,
-            modifier = Modifier.fillMaxWidth()
-        )
     }
 }
 
-@Preview(locale = "es-rPE", widthDp = 390, heightDp = 844)
 @Composable
-private fun MatchCreationSuccessPreview() {
-    FairplayTheme {
-        ConvocadosBackdrop {
-            MatchCreationSuccessScreen(
-                state = MatchCreationSuccessUi(date = 1796952600000L, location = "Lincoln Park", link = "example.com/p/8X2K"),
-                onShare = {},
-                onOpenMatch = {}
-            )
-        }
-    }
+private fun CreationField(value: String, onValueChange: (String) -> Unit, label: String, placeholder: String, leadingIcon: ImageVector, enabled: Boolean, error: String?, modifier: Modifier = Modifier, isError: Boolean = error != null, readOnly: Boolean = false) {
+    OutlinedTextField(
+        value = value, onValueChange = onValueChange, readOnly = readOnly, modifier = modifier.heightIn(min = 56.dp), enabled = enabled,
+        label = { Text(label) }, placeholder = { Text(placeholder) },
+        leadingIcon = { Icon(leadingIcon, contentDescription = null) }, singleLine = true,
+        isError = isError,
+        supportingText = error?.let { message -> { Text(message, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) } },
+        shape = ConvocadosShapes.Input,
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = Midnight.copy(alpha = .65f), unfocusedContainerColor = Midnight.copy(alpha = .65f),
+            errorContainerColor = Midnight.copy(alpha = .65f), disabledContainerColor = Midnight.copy(alpha = .65f),
+            focusedBorderColor = Aqua, unfocusedBorderColor = Cloud.copy(alpha = .5f), errorBorderColor = RedCard,
+            focusedLabelColor = Aqua, unfocusedLabelColor = Cloud.copy(alpha = .75f), errorLabelColor = RedCard,
+            errorSupportingTextColor = RedCard, cursorColor = Aqua
+        )
+    )
 }

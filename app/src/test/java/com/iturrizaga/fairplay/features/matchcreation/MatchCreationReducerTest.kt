@@ -25,10 +25,12 @@ class MatchCreationReducerTest {
         assertFalse(state.canSubmit)
         state = matchCreationReducer(state, MatchCreationAction.SetName("Jueves"))
         state = matchCreationReducer(state, MatchCreationAction.SetLocation("Cancha 1"))
+        state = matchCreationReducer(state, MatchCreationAction.SetDate(10000))
         assertTrue(state.canSubmit)
     }
 
     @Test fun defaultDateIsInTheFuture() {
-        assertTrue(MatchCreationState().date > System.currentTimeMillis())
+        assertEquals(0L, MatchCreationState().date)
+        assertTrue(defaultMatchDate() >= System.currentTimeMillis() + 3600000)
     }
 }

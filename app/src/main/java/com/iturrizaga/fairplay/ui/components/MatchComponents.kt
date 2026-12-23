@@ -150,6 +150,14 @@ internal fun formatMatchDate(
     return if (capitalize) text.replaceFirstChar { it.titlecase(locale) } else text
 }
 
+/** "jue 10 dic · 8:30 pm", for form fields. */
+internal fun formatShortDateTime(epochMillis: Long, locale: Locale, timeZone: TimeZone = TimeZone.getDefault()): String {
+    val calendar = Calendar.getInstance(timeZone).apply { timeInMillis = epochMillis }
+    val format = SimpleDateFormat("EEE d MMM · h:mm", locale).apply { this.timeZone = timeZone }
+    val period = if (calendar.get(Calendar.AM_PM) == Calendar.AM) " am" else " pm"
+    return format.format(calendar.time).replace(".", "") + period
+}
+
 /** Whole amounts have no decimals: "10", "10.50". */
 internal fun formatSoles(cents: Int): String =
     if (cents % 100 == 0) (cents / 100).toString() else String.format(Locale.US, "%.2f", cents / 100.0)
