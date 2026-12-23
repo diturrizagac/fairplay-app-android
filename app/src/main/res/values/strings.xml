@@ -160,4 +160,7 @@
     <string name="profile_no_stats">Your stats will appear here once you have a player profile.</string>
     <string name="match_status_cancelled">Cancelled</string>
     <string name="match_status_unknown">Unknown</string>
+    <string name="deep_link_not_found">This invitation does not exist or has ended.</string>
+    <string name="deep_link_go_matches">Go to matches</string>
+    <string name="deep_link_error">Could not open the invitation. Try again later.</string>
 </resources>

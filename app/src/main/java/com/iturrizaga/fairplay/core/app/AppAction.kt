@@ -1,5 +1,14 @@
 package com.iturrizaga.fairplay.core.app
 
+import com.iturrizaga.fairplay.features.passwordrecovery.*
+import com.iturrizaga.fairplay.features.matchshare.*
+import com.iturrizaga.fairplay.features.paymentsetup.*
+import com.iturrizaga.fairplay.features.pay.*
+import com.iturrizaga.fairplay.features.paymentstatus.*
+import com.iturrizaga.fairplay.features.paymentmethods.*
+import com.iturrizaga.fairplay.features.editprofile.*
+import com.iturrizaga.fairplay.features.appconfig.*
+import com.iturrizaga.fairplay.features.deeplink.*
 import com.iturrizaga.fairplay.core.localization.Language
 import com.iturrizaga.fairplay.features.auth.AuthAction
 import com.iturrizaga.fairplay.features.matchcreation.MatchCreationAction
@@ -25,5 +34,14 @@ sealed class AppAction {
     data class MatchCreation(val action: MatchCreationAction) : AppAction()
     data class TeamArrangement(val action: TeamArrangementAction) : AppAction()
     data class MatchFinish(val action: MatchFinishAction) : AppAction()
+    data class PasswordRecovery(val action: PasswordRecoveryAction) : AppAction()
+    data class MatchShare(val action: MatchShareAction) : AppAction()
+    data class PaymentSetup(val action: PaymentSetupAction) : AppAction()
+    data class Pay(val action: PayAction) : AppAction()
+    data class PaymentStatus(val action: PaymentStatusAction) : AppAction()
+    data class PaymentMethods(val action: PaymentMethodsAction) : AppAction()
+    data class EditProfile(val action: EditProfileAction) : AppAction()
+    data class AppConfig(val action: AppConfigAction) : AppAction()
+    data class DeepLink(val action: DeepLinkAction) : AppAction()
     data class SetLanguage(val language: Language) : AppAction()
 }

@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -55,6 +57,16 @@ fun AppContent(viewModel: AppViewModel) {
         send(AppAction.Navigation(NavigationAction.DidPop))
     }
 
+    if (state.deepLink.error && state.auth.session == AppSession.AUTHENTICATED) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { send(AppAction.DeepLink(com.iturrizaga.fairplay.features.deeplink.DeepLinkAction.Dismiss)) },
+            title = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(if (state.deepLink.notFound) com.iturrizaga.fairplay.R.string.deep_link_not_found else com.iturrizaga.fairplay.R.string.deep_link_error)) },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = {
+                send(AppAction.DeepLink(com.iturrizaga.fairplay.features.deeplink.DeepLinkAction.Dismiss))
+                send(AppAction.Navigation(NavigationAction.ClearStack))
+            }) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(com.iturrizaga.fairplay.R.string.deep_link_go_matches)) } }
+        )
+    }
     val currentRoute = state.navigation.stack.lastOrNull()
     // Onboarding can't be skipped: the account has no player profile yet.
     BackHandler(enabled = currentRoute != null && currentRoute != AppRoute.Onboarding) {
@@ -89,7 +101,8 @@ private fun Home(state: AppState, send: (AppAction) -> Unit) {
     val user = state.auth.currentUser
     HomeScreen(
         onRefreshPlayers = { send(AppAction.PlayerList(PlayerListAction.Refresh)) },
-        matches = { modifier ->
+        matches = { padding ->
+            val modifier = Modifier.padding(padding).consumeWindowInsets(padding)
             MatchListScreen(
                 state = state.matchList,
                 onAction = { send(AppAction.MatchList(it)) },
@@ -98,10 +111,12 @@ private fun Home(state: AppState, send: (AppAction) -> Unit) {
                 playerId = user?.playerId
             )
         },
-        players = { modifier ->
+        players = { padding ->
+            val modifier = Modifier.padding(padding).consumeWindowInsets(padding)
             PlayerListScreen(state.playerList, { send(AppAction.PlayerList(it)) }, modifier)
         },
-        profile = { modifier ->
+        profile = { padding ->
+            val modifier = Modifier.padding(padding).consumeWindowInsets(padding)
             // The player list is the source of the player's stats; load it if the tab wasn't opened yet.
             LaunchedEffect(Unit) { send(AppAction.PlayerList(PlayerListAction.OnTask)) }
             ProfileScreen(
@@ -121,6 +136,12 @@ private fun Home(state: AppState, send: (AppAction) -> Unit) {
 @Composable
 private fun RenderRoute(route: AppRoute, state: AppState, send: (AppAction) -> Unit) {
     when (route) {
+        AppRoute.PasswordRecovery -> com.iturrizaga.fairplay.features.passwordrecovery.PasswordRecoveryScreen()
+        AppRoute.MatchShare -> com.iturrizaga.fairplay.features.matchshare.MatchShareScreen()
+        AppRoute.PaymentSetup -> com.iturrizaga.fairplay.features.paymentsetup.PaymentSetupScreen()
+        AppRoute.PaymentStatus -> com.iturrizaga.fairplay.features.paymentstatus.PaymentStatusScreen()
+        AppRoute.PaymentMethods -> com.iturrizaga.fairplay.features.paymentmethods.PaymentMethodsScreen()
+        AppRoute.EditProfile -> com.iturrizaga.fairplay.features.editprofile.EditProfileScreen()
         AppRoute.Signup -> SignupScreen(
             state = state.auth,
             onSignup = { email, password, name -> send(AppAction.Auth(AuthAction.Signup(email, password, name))) },

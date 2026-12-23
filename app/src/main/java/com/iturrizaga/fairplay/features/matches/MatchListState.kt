@@ -18,7 +18,7 @@ data class MatchListState(
     val visibleMatches: List<Match>
         get() = when (filter) {
             MatchListFilter.UPCOMING -> matches.filter { it.isUpcoming }.sortedBy { it.date }
-            MatchListFilter.HISTORY -> matches.filter { !it.isUpcoming }.sortedByDescending { it.finishedAt ?: it.date }
+            MatchListFilter.HISTORY -> matches.filter { it.status == com.iturrizaga.fairplay.core.models.MatchStatus.FINISHED }.sortedByDescending { it.finishedAt ?: it.date }
         }
 
     /** Registration comes from each match's roster, so it survives restarts. */

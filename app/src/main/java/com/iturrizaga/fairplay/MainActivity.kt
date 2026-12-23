@@ -1,5 +1,6 @@
 package com.iturrizaga.fairplay
 
+import android.content.Intent
 import android.content.Context
 import android.content.res.Configuration
 import android.os.Bundle
@@ -19,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import com.iturrizaga.fairplay.core.app.AppViewModel
+import com.iturrizaga.fairplay.core.app.AppAction
+import com.iturrizaga.fairplay.features.deeplink.DeepLinkAction
 import com.iturrizaga.fairplay.ui.AppContent
 import com.iturrizaga.fairplay.ui.components.ConvocadosBackdrop
 import com.iturrizaga.fairplay.ui.theme.FairplayTheme
@@ -31,6 +34,7 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (savedInstanceState == null) openLink(intent)
         setContent {
             val state by viewModel.state.collectAsState()
             LocalizedContent(locale = state.language.locale) {
@@ -43,6 +47,15 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        openLink(intent)
+    }
+
+    private fun openLink(intent: Intent?) {
+        intent?.dataString?.let { viewModel.send(AppAction.DeepLink(DeepLinkAction.Open(it))) }
     }
 }
 

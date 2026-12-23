@@ -1,6 +1,7 @@
 package com.iturrizaga.fairplay.ui.screens
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -43,9 +44,9 @@ enum class HomeTab(@param:StringRes val labelRes: Int, val icon: ImageVector) {
 @Composable
 fun HomeScreen(
     onRefreshPlayers: () -> Unit,
-    matches: @Composable (Modifier) -> Unit,
-    players: @Composable (Modifier) -> Unit,
-    profile: @Composable (Modifier) -> Unit
+    matches: @Composable (PaddingValues) -> Unit,
+    players: @Composable (PaddingValues) -> Unit,
+    profile: @Composable (PaddingValues) -> Unit
 ) {
     var selected by rememberSaveable { mutableStateOf(HomeTab.MATCHES) }
 
@@ -90,11 +91,10 @@ fun HomeScreen(
             )
         }
     ) { padding ->
-        val modifier = Modifier.padding(padding).consumeWindowInsets(padding)
         when (selected) {
-            HomeTab.MATCHES -> matches(modifier)
-            HomeTab.PLAYERS -> players(modifier)
-            HomeTab.PROFILE -> profile(modifier)
+            HomeTab.MATCHES -> matches(padding)
+            HomeTab.PLAYERS -> players(padding)
+            HomeTab.PROFILE -> profile(padding)
         }
     }
 }

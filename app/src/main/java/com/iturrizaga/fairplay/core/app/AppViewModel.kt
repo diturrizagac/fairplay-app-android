@@ -1,5 +1,14 @@
 package com.iturrizaga.fairplay.core.app
 
+import com.iturrizaga.fairplay.features.passwordrecovery.*
+import com.iturrizaga.fairplay.features.matchshare.*
+import com.iturrizaga.fairplay.features.paymentsetup.*
+import com.iturrizaga.fairplay.features.pay.*
+import com.iturrizaga.fairplay.features.paymentstatus.*
+import com.iturrizaga.fairplay.features.paymentmethods.*
+import com.iturrizaga.fairplay.features.editprofile.*
+import com.iturrizaga.fairplay.features.appconfig.*
+import com.iturrizaga.fairplay.features.deeplink.*
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -105,6 +114,59 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 actionEmbedder  = { AppAction.MatchFinish(it) },
                 effect          = { state, action -> matchFinishEffect(state, action, client) }
             ),
+            scopedEffect(
+                stateSelector = { it.passwordRecovery },
+                actionExtractor = { (it as? AppAction.PasswordRecovery)?.action },
+                actionEmbedder = { AppAction.PasswordRecovery(it) },
+                effect = passwordRecoveryEffect
+            ),
+            scopedEffect(
+                stateSelector = { it.matchShare },
+                actionExtractor = { (it as? AppAction.MatchShare)?.action },
+                actionEmbedder = { AppAction.MatchShare(it) },
+                effect = matchShareEffect
+            ),
+            scopedEffect(
+                stateSelector = { it.paymentSetup },
+                actionExtractor = { (it as? AppAction.PaymentSetup)?.action },
+                actionEmbedder = { AppAction.PaymentSetup(it) },
+                effect = paymentSetupEffect
+            ),
+            scopedEffect(
+                stateSelector = { it.pay },
+                actionExtractor = { (it as? AppAction.Pay)?.action },
+                actionEmbedder = { AppAction.Pay(it) },
+                effect = payEffect
+            ),
+            scopedEffect(
+                stateSelector = { it.paymentStatus },
+                actionExtractor = { (it as? AppAction.PaymentStatus)?.action },
+                actionEmbedder = { AppAction.PaymentStatus(it) },
+                effect = paymentStatusEffect
+            ),
+            scopedEffect(
+                stateSelector = { it.paymentMethods },
+                actionExtractor = { (it as? AppAction.PaymentMethods)?.action },
+                actionEmbedder = { AppAction.PaymentMethods(it) },
+                effect = paymentMethodsEffect
+            ),
+            scopedEffect(
+                stateSelector = { it.editProfile },
+                actionExtractor = { (it as? AppAction.EditProfile)?.action },
+                actionEmbedder = { AppAction.EditProfile(it) },
+                effect = editProfileEffect
+            ),
+            scopedEffect(
+                stateSelector = { it.appConfig }, actionExtractor = { (it as? AppAction.AppConfig)?.action },
+                actionEmbedder = { AppAction.AppConfig(it) }, effect = { state, action -> appConfigEffect(state, action, client) }
+            ),
+            scopedEffect(
+                stateSelector = { it }, actionExtractor = { (it as? AppAction.DeepLink)?.action },
+                actionEmbedder = { AppAction.DeepLink(it) }, effect = { state, action ->
+                    if (state.auth.session == com.iturrizaga.fairplay.features.auth.AppSession.AUTHENTICATED)
+                        deepLinkEffect(state.deepLink, action, client) else emptyList()
+                }
+            ),
             makeMediator()
         )
     )
@@ -112,6 +174,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val state: StateFlow<AppState> = store.state
 
     init {
+        send(AppAction.AppConfig(AppConfigAction.Load))
         viewModelScope.launch {
             client.unauthorizedEvents.collect { send(AppAction.Auth(AuthAction.SessionExpired)) }
         }
