@@ -28,21 +28,25 @@ class MatchFinishTest {
     @Test fun `24-1 assignments are capped and cleared when score falls below them`() {
         var state = matchFinishReducer(loaded(), MatchFinishAction.SetScore("a", 2))
         state = matchFinishReducer(state, MatchFinishAction.SetGoals("a", "p1", 2))
-        assertTrue(state.allGoalsAssigned("a"))
+        assertEquals(FinishAssignment.COMPLETE, state.assignment("a"))
+        assertTrue(state.showScorers("a"))
+        assertFalse(state.showScorers("b"))
         assertFalse(state.canAddGoal("a"))
         state = matchFinishReducer(state, MatchFinishAction.SetGoals("a", "p2", 1))
         assertEquals(0, state.goals("a", "p2"))
         state = matchFinishReducer(state, MatchFinishAction.SetScore("a", 1))
         assertEquals(0, state.goalsSum("a"))
-        assertFalse(state.allGoalsAssigned("a"))
+        assertEquals(FinishAssignment.OWN_GOALS, state.assignment("a"))
     }
 
     @Test fun `24-2 only first tap sends the scores and goals`() = runBlocking {
         var state = matchFinishReducer(loaded(), MatchFinishAction.SetScore("a", 2))
         state = matchFinishReducer(state, MatchFinishAction.SetGoals("a", "p1", 2))
+        assertEquals(FinishSaveLabel.SAVE, state.saveLabel)
         val submit = MatchFinishAction.Submit()
         state = matchFinishReducer(state, submit)
         assertTrue(state.isSubmitting)
+        assertEquals(FinishSaveLabel.SAVING, state.saveLabel)
         assertFalse(state.canSubmit)
         val second = MatchFinishAction.Submit()
         state = matchFinishReducer(state, second)
@@ -68,9 +72,9 @@ class MatchFinishTest {
     @Test fun `24-3 24-4 failure retains inputs and retry repeats request`() = runBlocking {
         var state = matchFinishReducer(loaded(), MatchFinishAction.SetScore("a", 2))
         state = matchFinishReducer(state, MatchFinishAction.SetGoals("a", "p1", 1))
-        state = matchFinishReducer(state, MatchFinishAction.Submit())
+        state = matchFinishReducer(state, MatchFinishAction.Submit("first"))
         val original = state.submittedTeams
-        state = matchFinishReducer(state, MatchFinishAction.SubmitFailure("OFFLINE"))
+        state = matchFinishReducer(state, MatchFinishAction.SubmitFailure("first", "OFFLINE"))
         assertEquals(1, state.goals("a", "p1"))
         val retry = MatchFinishAction.Retry()
         state = matchFinishReducer(state, retry)
@@ -78,13 +82,13 @@ class MatchFinishTest {
         val client = FakeAPIClient()
         matchFinishEffect(state, retry, client)
         assertEquals(original, client.finishedWith)
-        state = matchFinishReducer(state, MatchFinishAction.SubmitFailure("FAILED"))
+        state = matchFinishReducer(state, MatchFinishAction.SubmitFailure(retry.requestId, "FAILED"))
         state = matchFinishReducer(state, MatchFinishAction.SetGoals("a", "p1", 2))
         assertNull(state.error)
         assertFalse(matchFinishReducer(state, MatchFinishAction.Retry()).isSubmitting)
         assertEquals(2, matchFinishReducer(state, MatchFinishAction.Submit()).submittedTeams!!.first().playerGoals["p1"])
-        val failure1 = MatchFinishAction.SubmitFailure("FAILED")
-        val failure2 = MatchFinishAction.SubmitFailure("FAILED")
+        val failure1 = MatchFinishAction.SubmitFailure("first", "FAILED")
+        val failure2 = MatchFinishAction.SubmitFailure("first", "FAILED")
         assertNotEquals(failure1.eventId, failure2.eventId)
     }
 }

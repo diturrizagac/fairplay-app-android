@@ -12,7 +12,7 @@ sealed class MatchFinishAction {
     data object Back : MatchFinishAction()
     data class Submit(val requestId: String = UUID.randomUUID().toString()) : MatchFinishAction()
     data class Retry(val requestId: String = UUID.randomUUID().toString()) : MatchFinishAction()
-    data class SubmitSuccess(val match: Match) : MatchFinishAction()
-    data class SubmitFailure(val error: String, val eventId: String = UUID.randomUUID().toString()) : MatchFinishAction()
+    data class SubmitSuccess(val requestId: String, val match: Match) : MatchFinishAction()
+    data class SubmitFailure(val requestId: String, val error: String, val eventId: String = UUID.randomUUID().toString()) : MatchFinishAction()
     data object Cancel : MatchFinishAction()
 }

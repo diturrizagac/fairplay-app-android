@@ -11,6 +11,7 @@ fun navigationReducer(state: NavigationState, action: NavigationAction): Navigat
         val newStack = if (state.stack.isNotEmpty()) state.stack.dropLast(1) else emptyList()
         state.copy(stack = newStack, pendingPop = true, pendingPush = null)
     }
+    is NavigationAction.Remove -> state.copy(stack = state.stack - action.route)
     is NavigationAction.ClearStack -> state.copy(stack = emptyList(), pendingPop = false, pendingPush = null, sheet = null)
     is NavigationAction.DidNavigate -> state.copy(pendingPush = null)
     is NavigationAction.DidPop     -> state.copy(pendingPop = false)

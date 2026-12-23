@@ -23,7 +23,7 @@ fun matchFinishReducer(state: MatchFinishState, action: MatchFinishAction): Matc
     MatchFinishAction.Back -> if (state.isSubmitting) state else state.copy(scorersStep = false, error = null)
     is MatchFinishAction.Submit -> if (!state.canSubmit) state else state.copy(isSubmitting = true, requestId = action.requestId, error = null, submittedTeams = state.match!!.teams.map { FinishTeamInput(it.id, state.score(it.id), state.goals[it.id].orEmpty()) })
     is MatchFinishAction.Retry -> if (state.isSubmitting || state.submittedTeams == null || state.error == null) state else state.copy(isSubmitting = true, requestId = action.requestId, error = null)
-    is MatchFinishAction.SubmitSuccess -> MatchFinishState()
-    is MatchFinishAction.SubmitFailure -> state.copy(isSubmitting = false, requestId = null, error = action.error, errorEventId = action.eventId)
+    is MatchFinishAction.SubmitSuccess -> if (state.requestId != action.requestId) state else MatchFinishState(completedRequestId = action.requestId)
+    is MatchFinishAction.SubmitFailure -> if (state.requestId != action.requestId) state else state.copy(isSubmitting = false, requestId = null, completedRequestId = action.requestId, error = action.error, errorEventId = action.eventId)
     MatchFinishAction.Cancel -> if (state.isSubmitting) state else MatchFinishState()
 }

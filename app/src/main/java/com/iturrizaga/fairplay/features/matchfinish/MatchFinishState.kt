@@ -14,6 +14,8 @@ data class MatchFinishState(
     val scorersStep: Boolean = false,
     val isSubmitting: Boolean = false,
     val requestId: String? = null,
+    /** The last request answered on this form. The mediator only leaves the screen for this one. */
+    val completedRequestId: String? = null,
     val submittedTeams: List<FinishTeamInput>? = null,
     val error: String? = null,
     val errorEventId: String? = null
