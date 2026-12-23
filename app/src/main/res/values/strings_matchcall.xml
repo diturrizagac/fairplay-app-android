@@ -25,7 +25,7 @@
     <string name="matchcall_collected">S/ %1$s de S/ %2$s</string>
     <string name="matchcall_waitlist_title">Waitlist</string>
     <string name="matchcall_waitlist_description">If someone drops out, you join automatically</string>
-    <string name="matchcall_waitlist_position">You are %1$d in the queue.</string>
+    <string name="matchcall_waitlist_position">You are number %1$d in the queue.</string>
     <string name="matchcall_waitlist_count">%1$d in queue</string>
     <string name="matchcall_waitlist_join">Join the waitlist</string>
     <string name="matchcall_waitlist_joining">Joining…</string>

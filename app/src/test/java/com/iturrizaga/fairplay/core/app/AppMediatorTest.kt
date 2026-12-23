@@ -118,6 +118,7 @@ class AppMediatorTest {
         assertTrue(state.playerList.isLoading)
         assertEquals(listOf<AppRoute>(AppRoute.MatchRegistration), state.navigation.stack)
         assertEquals(finished, state.matchRegistration.match)
+        assertTrue(state.matchRegistration.hasLoaded)
     }
 
     @Test fun `24-2 finish returns updated match call`() = runBlocking<Unit> {

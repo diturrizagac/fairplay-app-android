@@ -15,5 +15,4 @@
     <string name="call_unregister_title">Drop out?</string>
     <string name="call_unregister_body">You’ll free your spot for %1$s. You can join again if there’s still room.</string>
     <string name="call_unregister_confirm">Drop out</string>
-    <string name="call_match_full">Match full</string>
 </resources>
