@@ -17,4 +17,21 @@
     <string name="access_offline_signup">Revisa tu conexión para crear tu cuenta.</string>
     <string name="access_rate_limited">Demasiados intentos. Espera un momento.</string>
     <string name="access_offline_profile">Tus datos siguen aquí. Reintenta al volver la conexión.</string>
+    <string name="recovery_title">Recupera tu contraseña</string>
+    <string name="recovery_reset_title">Crea una nueva contraseña</string>
+    <string name="recovery_intro">Ingresa tu correo para recibir un código.</string>
+    <string name="recovery_sent">Si el correo existe, te enviamos un código.</string>
+    <string name="recovery_code">Código</string>
+    <string name="recovery_new_password">Nueva contraseña</string>
+    <string name="recovery_invalid_code">Código inválido o vencido</string>
+    <string name="recovery_send">Enviar código</string>
+    <string name="recovery_update">Actualizar contraseña</string>
+    <string name="recovery_loading">Enviando…</string>
+    <string name="recovery_resend">Reenviar código</string>
+    <string name="recovery_success">Contraseña actualizada. Inicia sesión.</string>
+    <string name="recovery_offline">Sin conexión</string>
+    <string name="recovery_failed">No pudimos completar tu solicitud</string>
+    <string name="recovery_try_again">Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="recovery_rate_limited">Demasiados intentos. Espera un momento.</string>
+    <string name="recovery_updating">Actualizando…</string>
 </resources>

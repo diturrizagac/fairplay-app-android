@@ -17,4 +17,21 @@
     <string name="access_offline_signup">Check your connection to create your account.</string>
     <string name="access_rate_limited">Too many attempts. Wait a moment.</string>
     <string name="access_offline_profile">Your details are still here. Retry when your connection returns.</string>
+    <string name="recovery_title">Recover your password</string>
+    <string name="recovery_reset_title">Set a new password</string>
+    <string name="recovery_intro">Enter your email to receive a code.</string>
+    <string name="recovery_sent">If the email exists, we sent you a code.</string>
+    <string name="recovery_code">Code</string>
+    <string name="recovery_new_password">New password</string>
+    <string name="recovery_invalid_code">Invalid or expired code</string>
+    <string name="recovery_send">Send code</string>
+    <string name="recovery_update">Update password</string>
+    <string name="recovery_loading">Sending…</string>
+    <string name="recovery_resend">Resend code</string>
+    <string name="recovery_success">Password updated. Sign in.</string>
+    <string name="recovery_offline">No connection</string>
+    <string name="recovery_failed">We could not complete your request</string>
+    <string name="recovery_try_again">Check your connection and try again.</string>
+    <string name="recovery_rate_limited">Too many attempts. Wait a moment.</string>
+    <string name="recovery_updating">Updating…</string>
 </resources>

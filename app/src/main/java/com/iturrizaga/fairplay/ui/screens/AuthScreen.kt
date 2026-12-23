@@ -62,6 +62,8 @@ fun AuthScreen(
     currentLanguage: Language,
     onLogin: (email: String, password: String) -> Unit,
     onSignupClick: () -> Unit,
+    onRecoveryClick: () -> Unit = {},
+    onDismissRecoveryMessage: () -> Unit = {},
     onClearError: () -> Unit,
     onLanguageChange: (Language) -> Unit,
     modifier: Modifier = Modifier
@@ -86,6 +88,11 @@ fun AuthScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Small)
     ) {
+        if (state.showRecoveryMessage) {
+            com.iturrizaga.fairplay.ui.components.ConfirmationSnackbar(
+                message = stringResource(R.string.recovery_success), onDismiss = onDismissRecoveryMessage, eventKey = state.recoveryMessage
+            )
+        }
         if (state.error != null && state.error != AuthError.INVALID_CREDENTIALS) {
             AccessErrorBanner(state.error, R.string.access_login_failed, R.string.access_offline_login, ::submit)
         }
@@ -143,12 +150,9 @@ fun AuthScreen(
             }
         )
 
-        if (state.passwordRecovery) Text(
-            text = stringResource(R.string.login_forgot_password),
-            color = Aqua,
-            style = MaterialTheme.typography.titleSmall,
-            modifier = Modifier.align(Alignment.End)
-        )
+        if (state.passwordRecovery) TextButton(onClick = onRecoveryClick, modifier = Modifier.align(Alignment.End)) {
+            Text(stringResource(R.string.login_forgot_password), color = Aqua, style = MaterialTheme.typography.titleSmall)
+        }
 
         PrimaryButton(
             text = stringResource(R.string.login_submit),

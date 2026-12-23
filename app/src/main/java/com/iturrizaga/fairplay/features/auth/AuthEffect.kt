@@ -80,6 +80,7 @@ suspend fun authEffect(
         sessionStore.clear()
         emptyList()
     }
+    is AuthAction.OpenRecovery, is AuthAction.RecoveryCompleted, is AuthAction.DismissRecoveryMessage -> emptyList()
     is AuthAction.RestoreFailure, is AuthAction.RestoreExpired, is AuthAction.LoginFailure, is AuthAction.ClearError, is AuthAction.SetPasswordRecovery -> emptyList()
 }
 internal fun Exception.toAuthError(): AuthError = when (this) {

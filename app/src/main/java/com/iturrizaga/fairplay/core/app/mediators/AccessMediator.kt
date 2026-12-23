@@ -1,6 +1,9 @@
 package com.iturrizaga.fairplay.core.app.mediators
 
 import com.iturrizaga.fairplay.features.auth.AuthAction
+import com.iturrizaga.fairplay.features.passwordrecovery.PasswordRecoveryAction
+import com.iturrizaga.fairplay.features.passwordrecovery.RecoveryStep
+import com.iturrizaga.fairplay.features.navigation.AppRoute
 import com.iturrizaga.fairplay.features.navigation.NavigationAction
 import com.iturrizaga.fairplay.features.onboarding.OnboardingAction
 
@@ -10,6 +13,12 @@ import com.iturrizaga.fairplay.core.app.AppState
 
 fun accessMediator(state: AppState, action: AppAction): List<AppAction> =
     when (action) {
+        is AppAction.Auth -> if (action.action is AuthAction.OpenRecovery && state.auth.passwordRecovery) listOf(AppAction.PasswordRecovery(PasswordRecoveryAction.Reset), AppAction.Navigation(NavigationAction.Push(AppRoute.PasswordRecovery))) else emptyList()
+        is AppAction.PasswordRecovery -> when (val a = action.action) {
+            PasswordRecoveryAction.Back -> if (state.passwordRecovery.step == RecoveryStep.RESET) listOf(AppAction.PasswordRecovery(PasswordRecoveryAction.GoEmail)) else listOf(AppAction.PasswordRecovery(PasswordRecoveryAction.Reset), AppAction.Navigation(NavigationAction.Pop))
+            is PasswordRecoveryAction.Completed -> if (state.passwordRecovery.completed && state.passwordRecovery.requestId == a.id) listOf(AppAction.Auth(AuthAction.RecoveryCompleted), AppAction.PasswordRecovery(PasswordRecoveryAction.Reset), AppAction.Navigation(NavigationAction.Pop)) else emptyList()
+            else -> emptyList()
+        }
         is AppAction.Onboarding -> onboardingRoutes(state, action.action)
         // 02 and 04 share the auth state: an error must not follow the player to the other screen.
         is AppAction.Navigation ->
