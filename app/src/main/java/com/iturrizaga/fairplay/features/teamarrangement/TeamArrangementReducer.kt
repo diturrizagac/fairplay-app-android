@@ -3,7 +3,7 @@ package com.iturrizaga.fairplay.features.teamarrangement
 fun teamArrangementReducer(state: TeamArrangementState, action: TeamArrangementAction): TeamArrangementState = when (action) {
     is TeamArrangementAction.Reset          -> TeamArrangementState()
     is TeamArrangementAction.Load           -> TeamArrangementState(match = action.match, isOrganizer = action.isOrganizer)
-    is TeamArrangementAction.Balance        -> if (state.isBalancing || !state.canBalance) state else state.copy(isBalancing = true, error = null, balanceRequest = action)
+    is TeamArrangementAction.Balance        -> if (state.isBalancing || !state.canBalance) state else state.copy(isBalancing = true, error = null, refreshed = false, balanceRequest = action)
     is TeamArrangementAction.BalanceSuccess -> if (state.balanceRequest !== action.request) state else state.copy(match = action.match, isBalancing = false, balanceRequest = null, refreshed = false)
     is TeamArrangementAction.BalanceConflict -> if (state.balanceRequest !== action.request) state else state.copy(match = action.match, isBalancing = false, balanceRequest = null, refreshed = true, changeErrorEventId = java.util.UUID.randomUUID().toString())
     is TeamArrangementAction.BalanceFailure -> if (state.balanceRequest !== action.request) state else state.copy(isBalancing = false, error = action.error, errorEventId = action.eventId, balanceRequest = null)

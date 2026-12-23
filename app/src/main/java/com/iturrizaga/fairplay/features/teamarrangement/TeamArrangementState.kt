@@ -8,6 +8,7 @@ import com.iturrizaga.fairplay.core.models.PlayerPosition
 import com.iturrizaga.fairplay.core.models.Team
 import com.iturrizaga.fairplay.core.models.TeamAssignment
 import com.iturrizaga.fairplay.core.models.TeamMember
+import com.iturrizaga.fairplay.ui.components.formatPerformance
 
 data class TeamArrangementState(
     val match: Match? = null,
@@ -40,15 +41,21 @@ data class TeamsPresentation(
     val canBuild: Boolean,
     val showActions: Boolean,
     val canEditPlayers: Boolean,
+    val canLeave: Boolean,
     val showNotEnough: Boolean,
     val tone: BalanceTone?,
+    @StringRes val toneLabel: Int?,
+    val averages: String,
     @StringRes val errorTitle: Int?
 )
+fun teamLetter(index: Int): String = ('A' + index).toString()
+
 fun presentTeams(state: TeamArrangementState): TeamsPresentation = TeamsPresentation(
     hasTeams = state.match?.teams?.isNotEmpty() == true,
     canBuild = state.canBalance && !state.isBalancing,
     showActions = state.canArrange,
     canEditPlayers = state.isOrganizer && state.match?.status == MatchStatus.READY && !state.isBalancing,
+    canLeave = !state.isBalancing,
     showNotEnough = state.canArrange && !state.canBalance,
     tone = when (state.match?.balance?.label) {
         "even" -> BalanceTone.EVEN
@@ -56,6 +63,15 @@ fun presentTeams(state: TeamArrangementState): TeamsPresentation = TeamsPresenta
         "uneven" -> BalanceTone.UNEVEN
         else -> null
     },
+    toneLabel = when (state.match?.balance?.label) {
+        "even" -> R.string.teams_even
+        "fair" -> R.string.teams_fair
+        "uneven" -> R.string.teams_uneven
+        else -> null
+    },
+    averages = state.match?.teams.orEmpty().mapIndexed { index, team ->
+        "${teamLetter(index)} ${team.averageLevel?.let(::formatPerformance) ?: "–"}"
+    }.joinToString(" · "),
     errorTitle = state.error?.let { if (it == "NETWORK") R.string.teams_no_connection else R.string.teams_build_failed }
 )
 
@@ -71,12 +87,15 @@ data class PlayerActionsPresentation(
     val player: TeamMember,
     val source: Team,
     val targets: List<Team>,
+    val swapTarget: Team?,
+    val teams: List<Team>,
     val busy: Boolean,
     @StringRes val swapLabel: Int,
     @StringRes val errorLabel: Int,
     @StringRes val errorMessage: Int?,
     val canRetry: Boolean
 ) {
+    fun letter(team: Team): String = teamLetter(teams.indexOf(team))
     fun move(target: Team) = TeamArrangementAction.Change(listOf(TeamAssignment(player.playerId, target.id)))
     fun swap(target: Team, other: TeamMember) = TeamArrangementAction.Change(
         listOf(TeamAssignment(player.playerId, target.id), TeamAssignment(other.playerId, source.id))
@@ -93,6 +112,8 @@ fun presentPlayerActions(state: TeamArrangementState): PlayerActionsPresentation
         player = source.members.first { it.playerId == state.selectedPlayerId },
         source = source,
         targets = targets,
+        swapTarget = targets.firstOrNull { it.id == state.swapTeamId },
+        teams = teams,
         busy = state.changeRequest != null,
         swapLabel = if (targets.size == 1) R.string.teams_swap else R.string.teams_swap_team,
         errorLabel = when {
