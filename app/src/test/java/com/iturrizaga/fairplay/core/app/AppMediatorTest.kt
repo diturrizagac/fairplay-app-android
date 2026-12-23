@@ -100,35 +100,73 @@ class AppMediatorTest {
         assertTrue(state.navigation.stack.isEmpty())
     }
 
-    @Test fun finishSuccess_updatesListReloadsPlayersAndPops() = runBlocking<Unit> {
-        val ready = makeMatch("m1", status = MatchStatus.READY, teams = listOf(makeTeam("a", listOf("p1"))))
-        var state = dispatch(AppAction.MatchList(MatchListAction.ShowFinish(ready)), AppState(matchList = MatchListState(matches = listOf(ready))))
-        assertEquals(ready, state.matchFinish.match)
-        val finished = makeMatch("m1", status = MatchStatus.FINISHED)
-        state = dispatch(AppAction.MatchFinish(MatchFinishAction.SubmitSuccess(finished)), state)
-        assertEquals(listOf(finished), state.matchList.matches)
-        assertTrue(state.playerList.isLoading)
-        assertTrue(state.navigation.stack.isEmpty())
+    private val readyToFinish = makeMatch("m1", status = MatchStatus.READY, teams = listOf(makeTeam("a", listOf("p1"))))
+
+    private suspend fun savingFrom(open: AppAction, state: AppState): AppState =
+        dispatch(AppAction.MatchFinish(MatchFinishAction.Submit("save")), dispatch(open, state))
+
+    private suspend fun matchCallOpen(): AppState {
+        val state = dispatch(AppAction.MatchList(MatchListAction.ShowRegistration(readyToFinish)), AppState())
+        return dispatch(AppAction.MatchRegistration(MatchRegistrationAction.LoadSuccess(state.matchRegistration.loadRequestId!!, readyToFinish)), state)
     }
 
-    @Test fun `24-2 finish returns updated match call`() = runBlocking<Unit> {
-        val ready = makeMatch("m1", status = MatchStatus.READY, teams = listOf(makeTeam("a", listOf("p1"))))
-        var state = dispatch(AppAction.MatchList(MatchListAction.ShowRegistration(ready)), AppState())
-        state = dispatch(AppAction.MatchRegistration(MatchRegistrationAction.ShowFinish(ready)), state)
-        val finished = ready.copy(status = MatchStatus.FINISHED)
-        state = dispatch(AppAction.MatchFinish(MatchFinishAction.SubmitSuccess(finished)), state)
-        assertEquals(AppRoute.MatchRegistration, state.navigation.stack.last())
+    @Test fun `24-2 finishing from the list opens the finished match call`() = runBlocking<Unit> {
+        var state = savingFrom(AppAction.MatchList(MatchListAction.ShowFinish(readyToFinish)), AppState(matchList = MatchListState(matches = listOf(readyToFinish))))
+        val finished = readyToFinish.copy(status = MatchStatus.FINISHED)
+        state = dispatch(AppAction.MatchFinish(MatchFinishAction.SubmitSuccess("save", finished)), state)
+        assertEquals(listOf(finished), state.matchList.matches)
+        assertTrue(state.playerList.isLoading)
+        assertEquals(listOf<AppRoute>(AppRoute.MatchRegistration), state.navigation.stack)
         assertEquals(finished, state.matchRegistration.match)
     }
 
-    @Test fun `24-4 conflict returns to match call and keeps announcement`() = runBlocking<Unit> {
-        val ready = makeMatch("m1", status = MatchStatus.READY)
-        var state = dispatch(AppAction.MatchList(MatchListAction.ShowRegistration(ready)), AppState())
-        state = dispatch(AppAction.MatchRegistration(MatchRegistrationAction.ShowFinish(ready)), state)
-        state = dispatch(AppAction.MatchFinish(MatchFinishAction.SubmitFailure("CONFLICT")), state)
-        assertEquals(AppRoute.MatchRegistration, state.navigation.stack.last())
+    @Test fun `24-2 finish returns updated match call`() = runBlocking<Unit> {
+        var state = savingFrom(AppAction.MatchRegistration(MatchRegistrationAction.ShowFinish(readyToFinish)), matchCallOpen())
+        val finished = readyToFinish.copy(status = MatchStatus.FINISHED)
+        state = dispatch(AppAction.MatchFinish(MatchFinishAction.SubmitSuccess("save", finished)), state)
+        assertEquals(listOf<AppRoute>(AppRoute.MatchRegistration), state.navigation.stack)
+        assertEquals(finished, state.matchRegistration.match)
+        assertFalse(state.matchRegistration.isLoading)
+    }
+
+    @Test fun `24-4 conflict returns to match call, reloads it and keeps the announcement`() = runBlocking<Unit> {
+        var state = savingFrom(AppAction.MatchRegistration(MatchRegistrationAction.ShowFinish(readyToFinish)), matchCallOpen())
+        assertNull(state.matchRegistration.loadRequestId)
+        state = dispatch(AppAction.MatchFinish(MatchFinishAction.SubmitFailure("save", "CONFLICT")), state)
+        assertEquals(listOf<AppRoute>(AppRoute.MatchRegistration), state.navigation.stack)
         org.junit.Assert.assertNotNull(state.matchRegistration.finishClosedEventId)
+        org.junit.Assert.assertNotNull(state.matchRegistration.loadRequestId)
         assertNull(state.matchFinish.match)
+    }
+
+    @Test fun `24-4 conflict from the list opens the match call with the announcement`() = runBlocking<Unit> {
+        var state = savingFrom(AppAction.MatchList(MatchListAction.ShowFinish(readyToFinish)), AppState())
+        state = dispatch(AppAction.MatchFinish(MatchFinishAction.SubmitFailure("save", "CONFLICT")), state)
+        assertEquals(listOf<AppRoute>(AppRoute.MatchRegistration), state.navigation.stack)
+        assertEquals("m1", state.matchRegistration.match?.id)
+        org.junit.Assert.assertNotNull(state.matchRegistration.finishClosedEventId)
+        org.junit.Assert.assertNotNull(state.matchRegistration.loadRequestId)
+    }
+
+    @Test fun `24-2 an answer after a deep link leaves the opened match on screen`() = runBlocking<Unit> {
+        val other = makeMatch("m2")
+        for (answer in listOf(MatchFinishAction.SubmitSuccess("save", readyToFinish.copy(status = MatchStatus.FINISHED)), MatchFinishAction.SubmitFailure("save", "CONFLICT"))) {
+            var state = savingFrom(AppAction.MatchRegistration(MatchRegistrationAction.ShowFinish(readyToFinish)), matchCallOpen())
+            state = dispatch(AppAction.MatchList(MatchListAction.ShowRegistration(other)), state)
+            state = dispatch(AppAction.MatchFinish(answer), state)
+            assertEquals(listOf<AppRoute>(AppRoute.MatchRegistration, AppRoute.MatchRegistration), state.navigation.stack)
+            assertEquals(other, state.matchRegistration.match)
+            assertNull(state.matchRegistration.finishClosedEventId)
+        }
+    }
+
+    @Test fun `24-2 an old answer does not close a newer form`() = runBlocking<Unit> {
+        var state = savingFrom(AppAction.MatchList(MatchListAction.ShowFinish(readyToFinish)), AppState())
+        for (answer in listOf(MatchFinishAction.SubmitSuccess("old", readyToFinish), MatchFinishAction.SubmitFailure("old", "CONFLICT"))) {
+            state = dispatch(AppAction.MatchFinish(answer), state)
+            assertEquals(AppRoute.MatchFinish, state.navigation.stack.last())
+            assertTrue(state.matchFinish.isSubmitting)
+        }
     }
 
     @Test fun logout_resetsEveryFeature() = runBlocking<Unit> {
