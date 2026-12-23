@@ -1,0 +1,31 @@
+<resources>
+    <string name="login_heading">Inicia sesión</string>
+    <string name="login_email">Correo</string>
+    <string name="login_submit">Entrar</string>
+    <string name="login_create_account">Crear cuenta</string>
+    <string name="login_forgot_password">¿Olvidaste tu contraseña?</string>
+    <string name="login_session_expired">Tu sesión expiró.</string>
+    <string name="login_session_expired_detail">Vuelve a iniciar sesión para ver tus partidos.</string>
+    <string name="login_invalid_credentials">Correo o contraseña incorrectos</string>
+    <string name="login_connection_error">No pudimos conectarnos. Intenta de nuevo.</string>
+    <string name="signup_heading">Crea tu cuenta</string>
+    <string name="signup_intro">Te toma un minuto. Luego eliges tu posición.</string>
+    <string name="signup_display_name">Nombre</string>
+    <string name="signup_repeat_password">Repite la contraseña</string>
+    <string name="signup_terms_footer">Al continuar aceptas los Términos y la Política de privacidad. Mínimo %1$d caracteres.</string>
+    <string name="signup_continue">Continuar</string>
+    <string name="onboarding_step_number">Paso %1$d de %2$d</string>
+    <string name="onboarding_where">¿Dónde juegas?</string>
+    <string name="onboarding_position_detail">Tu posición principal ayuda a armar equipos parejos.</string>
+    <string name="onboarding_midfield">Mediocampo</string>
+    <string name="onboarding_about_you">Un poco más de ti</string>
+    <string name="onboarding_profile_visibility">Solo lo ves tú y el organizador.</string>
+    <string name="onboarding_age_label">Edad</string>
+    <string name="onboarding_age">Tienes %1$d años</string>
+    <string name="onboarding_start_playing">Empezar a jugar</string>
+    <string name="signup_name_required">Ingresa tu nombre</string>
+    <string name="signup_invalid_email">Ingresa un correo válido</string>
+    <string name="signup_repeat_error">Las contraseñas deben coincidir</string>
+    <string name="signup_duplicate_email">Ya existe una cuenta con ese correo</string>
+    <string name="signup_duplicate_server_message">El correo ya está registrado</string>
+</resources>

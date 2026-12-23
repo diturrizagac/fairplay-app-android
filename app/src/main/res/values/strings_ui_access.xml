@@ -1,0 +1,31 @@
+<resources>
+    <string name="login_heading">Sign in</string>
+    <string name="login_email">Email</string>
+    <string name="login_submit">Sign in</string>
+    <string name="login_create_account">Create account</string>
+    <string name="login_forgot_password">Forgot your password?</string>
+    <string name="login_session_expired">Your session expired.</string>
+    <string name="login_session_expired_detail">Sign in again to see your matches.</string>
+    <string name="login_invalid_credentials">Incorrect email or password</string>
+    <string name="login_connection_error">We couldn’t connect. Try again.</string>
+    <string name="signup_heading">Create your account</string>
+    <string name="signup_intro">It takes a minute. Then pick your position.</string>
+    <string name="signup_display_name">Name</string>
+    <string name="signup_repeat_password">Repeat your password</string>
+    <string name="signup_terms_footer">By continuing you accept the Terms and Privacy Policy. Minimum %1$d characters.</string>
+    <string name="signup_continue">Continue</string>
+    <string name="onboarding_step_number">Step %1$d of %2$d</string>
+    <string name="onboarding_where">Where do you play?</string>
+    <string name="onboarding_position_detail">Your main position helps us build balanced teams.</string>
+    <string name="onboarding_midfield">Midfield</string>
+    <string name="onboarding_about_you">A little more about you</string>
+    <string name="onboarding_profile_visibility">Only you and the organizer can see it.</string>
+    <string name="onboarding_age_label">Age</string>
+    <string name="onboarding_age">You are %1$d years old</string>
+    <string name="onboarding_start_playing">Start playing</string>
+    <string name="signup_name_required">Enter your name</string>
+    <string name="signup_invalid_email">Enter a valid email address</string>
+    <string name="signup_repeat_error">Passwords must match</string>
+    <string name="signup_duplicate_email">An account already uses this email</string>
+    <string name="signup_duplicate_server_message">Email already registered</string>
+</resources>

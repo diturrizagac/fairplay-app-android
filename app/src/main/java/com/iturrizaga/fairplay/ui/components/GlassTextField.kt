@@ -50,7 +50,6 @@ fun GlassTextField(
     }
 ) {
     var passwordVisible by rememberSaveable(password) { mutableStateOf(false) }
-    val fill = glassFillColor()
     val supportingText: (@Composable () -> Unit)? = error?.let { message -> { Text(message) } }
 
     OutlinedTextField(
@@ -86,9 +85,9 @@ fun GlassTextField(
         singleLine = true,
         textStyle = MaterialTheme.typography.bodyLarge,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = fill,
-            unfocusedContainerColor = fill,
-            errorContainerColor = fill,
+            focusedContainerColor = GlassFallback,
+            unfocusedContainerColor = GlassFallback,
+            errorContainerColor = GlassFallback,
             disabledContainerColor = Color.White.copy(alpha = 0.06f),
             focusedBorderColor = Aqua,
             unfocusedBorderColor = Color.White.copy(alpha = 0.50f),

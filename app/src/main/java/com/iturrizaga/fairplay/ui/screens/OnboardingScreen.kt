@@ -1,55 +1,75 @@
 package com.iturrizaga.fairplay.ui.screens
 
 import android.app.DatePickerDialog
-import android.widget.DatePicker
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.PanTool
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.iturrizaga.fairplay.R
+import com.iturrizaga.fairplay.core.models.PlayerPosition
+import com.iturrizaga.fairplay.features.onboarding.OnboardingAction
+import com.iturrizaga.fairplay.features.onboarding.OnboardingState
+import com.iturrizaga.fairplay.ui.components.ConvocadosBackdrop
 import com.iturrizaga.fairplay.ui.components.GlassSurface
 import com.iturrizaga.fairplay.ui.components.InlineErrorBanner
 import com.iturrizaga.fairplay.ui.components.PrimaryButton
-import com.iturrizaga.fairplay.ui.components.SecondaryGlassButton
+import com.iturrizaga.fairplay.ui.components.SectionHeader
 import com.iturrizaga.fairplay.ui.theme.Aqua
 import com.iturrizaga.fairplay.ui.theme.Cloud
 import com.iturrizaga.fairplay.ui.theme.ConvocadosShapes
 import com.iturrizaga.fairplay.ui.theme.ConvocadosSpacing
 import com.iturrizaga.fairplay.ui.theme.Coral
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.Cake
-import androidx.compose.material.icons.filled.PanTool
-import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.SportsSoccer
-import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import com.iturrizaga.fairplay.R
-import com.iturrizaga.fairplay.core.models.PlayerPosition
-import com.iturrizaga.fairplay.core.models.displayName
-import com.iturrizaga.fairplay.features.onboarding.OnboardingAction
-import com.iturrizaga.fairplay.features.onboarding.OnboardingState
 import com.iturrizaga.fairplay.ui.theme.FairplayTheme
-import java.text.SimpleDateFormat
-import java.util.*
+import com.iturrizaga.fairplay.ui.theme.Midnight
+import java.text.DateFormat
+import java.util.Calendar
+import java.util.Date
 
-private const val PAGE_COUNT = 3
+private const val STEP_COUNT = 2
 
 @Composable
 fun OnboardingScreen(
@@ -57,329 +77,264 @@ fun OnboardingScreen(
     onAction: (OnboardingAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var currentPage by remember { mutableIntStateOf(0) }
+    var step by rememberSaveable { mutableIntStateOf(0) }
 
     Column(
-        modifier = modifier.fillMaxSize()
+        modifier = modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .padding(horizontal = ConvocadosSpacing.XLarge, vertical = ConvocadosSpacing.Medium),
+        verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Small)
     ) {
-        AnimatedContent(
-            targetState = currentPage,
-            modifier = Modifier.weight(1f),
-            label = "onboarding_page"
-        ) { page ->
-            when (page) {
-                0 -> PositionPage(
-                    title = stringResource(R.string.onboarding_position_title),
-                    subtitle = stringResource(R.string.onboarding_position_subtitle),
-                    selected = state.position,
-                    allowNone = false,
-                    onSelect = { onAction(OnboardingAction.SetPosition(it)) },
-                    onNone = {}
+        AnimatedContent(targetState = step, modifier = Modifier.weight(1f), label = "onboarding_step") { page ->
+            Column(
+                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Medium)
+            ) {
+                if (page > 0) {
+                    IconButton(onClick = { step = 0 }, enabled = !state.isLoading) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.common_back)
+                        )
+                    }
+                }
+                StepProgress(page)
+                Text(
+                    text = stringResource(if (page == 0) R.string.onboarding_where else R.string.onboarding_about_you),
+                    style = MaterialTheme.typography.headlineLarge
                 )
-                1 -> PositionPage(
-                    title = stringResource(R.string.onboarding_secondary_position_title),
-                    subtitle = stringResource(R.string.onboarding_secondary_position_subtitle),
-                    selected = state.secondaryPosition,
-                    allowNone = true,
-                    onSelect = { onAction(OnboardingAction.SetSecondaryPosition(it)) },
-                    onNone = { onAction(OnboardingAction.SetSecondaryPosition(null)) }
+                Text(
+                    text = stringResource(
+                        if (page == 0) R.string.onboarding_position_detail else R.string.onboarding_profile_visibility
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Cloud.copy(alpha = 0.78f)
                 )
-                else -> BirthDatePage(
-                    birthDate = state.birthDate,
-                    onDateSelected = { onAction(OnboardingAction.SetBirthDate(it)) }
-                )
+                if (page == 0) {
+                    PrimaryPositions(state.position) { position ->
+                        onAction(OnboardingAction.SetPosition(position))
+                        if (position == state.secondaryPosition) {
+                            onAction(OnboardingAction.SetSecondaryPosition(null))
+                        }
+                    }
+                } else {
+                    SecondaryPositions(state.position, state.secondaryPosition) {
+                        onAction(OnboardingAction.SetSecondaryPosition(it))
+                    }
+                    BirthDateField(state.birthDate) { onAction(OnboardingAction.SetBirthDate(it)) }
+                }
+                state.error?.let { InlineErrorBanner(title = it) }
             }
         }
-
-        BottomBar(
-            currentPage = currentPage,
-            pageCount = PAGE_COUNT,
-            canAdvance = currentPage != 0 || state.position != null,
-            isLoading = state.isLoading,
-            error = state.error,
-            onBack = { currentPage-- },
-            onNext = { currentPage++ },
-            onSubmit = { onAction(OnboardingAction.Submit) }
+        PrimaryButton(
+            text = stringResource(if (step == 0) R.string.onboarding_next else R.string.onboarding_start_playing),
+            onClick = { if (step == 0) step = 1 else onAction(OnboardingAction.Submit) },
+            enabled = state.position != null && !state.isLoading,
+            loading = state.isLoading,
+            modifier = Modifier.fillMaxWidth()
         )
     }
 }
 
 @Composable
-private fun PositionPage(
-    title: String,
-    subtitle: String,
-    selected: PlayerPosition?,
-    allowNone: Boolean,
-    onSelect: (PlayerPosition) -> Unit,
-    onNone: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Spacer(modifier = Modifier.height(56.dp))
-
-        OnboardingBadge(Icons.Filled.SportsSoccer)
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Text(
-            text = title,
-            style = MaterialTheme.typography.headlineLarge,
-            textAlign = TextAlign.Center
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Text(
-            text = subtitle,
-            style = MaterialTheme.typography.bodyMedium,
-            color = Cloud.copy(alpha = 0.62f),
-            textAlign = TextAlign.Center
-        )
-
-        Spacer(modifier = Modifier.height(32.dp))
-
-        val positions = PlayerPosition.entries
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            positions.chunked(2).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    row.forEach { position ->
-                        PositionCard(
-                            position = position,
-                            isSelected = selected == position,
-                            onTap = { onSelect(position) },
-                            modifier = Modifier.weight(1f)
+private fun StepProgress(page: Int) {
+    Column(verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XSmall)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XSmall)) {
+            repeat(STEP_COUNT) { index ->
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(ConvocadosSpacing.XxSmall)
+                        .background(
+                            if (index <= page) Coral else Cloud.copy(alpha = 0.22f),
+                            ConvocadosShapes.Capsule
                         )
+                )
+            }
+        }
+        Text(
+            text = stringResource(R.string.onboarding_step_number, page + 1, STEP_COUNT),
+            style = MaterialTheme.typography.labelMedium,
+            color = Cloud.copy(alpha = 0.78f)
+        )
+    }
+}
+
+@Composable
+private fun PrimaryPositions(selected: PlayerPosition?, onSelect: (PlayerPosition) -> Unit) {
+    Column(
+        modifier = Modifier.selectableGroup(),
+        verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Small)
+    ) {
+        PlayerPosition.entries.chunked(2).forEach { positions ->
+            Row(horizontalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Small)) {
+                positions.forEach { position ->
+                    val isSelected = position == selected
+                    GlassSurface(
+                        shape = ConvocadosShapes.Card,
+                        rimColor = if (isSelected) Coral else Cloud.copy(alpha = 0.22f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 118.dp)
+                            .clip(ConvocadosShapes.Card)
+                            .selectable(
+                                selected = isSelected,
+                                role = Role.RadioButton,
+                                onClick = { onSelect(position) }
+                            )
+                    ) {
+                        if (isSelected) Box(Modifier.matchParentSize().background(Coral.copy(alpha = 0.22f)))
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(ConvocadosSpacing.Medium),
+                            verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Large)
+                        ) {
+                            Icon(
+                                imageVector = position.icon(),
+                                contentDescription = null,
+                                tint = if (isSelected) Coral else Aqua,
+                                modifier = Modifier.size(28.dp)
+                            )
+                            Text(position.positionLabel(), style = MaterialTheme.typography.titleMedium)
+                        }
+                        if (isSelected) {
+                            Icon(
+                                Icons.Filled.Check,
+                                contentDescription = null,
+                                tint = Coral,
+                                modifier = Modifier.align(Alignment.TopEnd).padding(ConvocadosSpacing.Small)
+                            )
+                        }
                     }
-                    if (row.size == 1) Spacer(modifier = Modifier.weight(1f))
                 }
             }
         }
+    }
+}
 
-        if (allowNone) {
-            Spacer(modifier = Modifier.height(16.dp))
-            TextButton(onClick = onNone) {
-                Text(
-                    text = stringResource(R.string.onboarding_none),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (selected == null) Coral else Cloud.copy(alpha = 0.62f)
-                )
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SecondaryPositions(
+    primary: PlayerPosition?,
+    selected: PlayerPosition?,
+    onSelect: (PlayerPosition?) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XSmall)) {
+        SectionHeader(stringResource(R.string.onboarding_secondary_position_title))
+        FlowRow(
+            modifier = Modifier.selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XSmall),
+            verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XSmall)
+        ) {
+            val positions = listOf(null) + PlayerPosition.entries.filter { it != primary }
+            positions.forEach { position ->
+                val isSelected = position == selected
+                GlassSurface(
+                    shape = ConvocadosShapes.Capsule,
+                    modifier = Modifier.clip(ConvocadosShapes.Capsule).selectable(
+                        selected = isSelected,
+                        role = Role.RadioButton,
+                        onClick = { onSelect(position) }
+                    )
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .then(if (isSelected) Modifier.background(Coral) else Modifier)
+                            .padding(horizontal = ConvocadosSpacing.Small),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = position?.positionLabel() ?: stringResource(R.string.onboarding_none),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (isSelected) Midnight else Cloud
+                        )
+                    }
+                }
             }
         }
-
-        Spacer(modifier = Modifier.height(32.dp))
     }
 }
 
 @Composable
-private fun OnboardingBadge(icon: ImageVector) {
-    GlassSurface(shape = ConvocadosShapes.Capsule, modifier = Modifier.size(88.dp)) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(40.dp).align(Alignment.Center),
-            tint = Coral
+private fun BirthDateField(birthDate: Long, onDateSelected: (Long) -> Unit) {
+    val activity = LocalActivity.current
+    val birth = Calendar.getInstance().apply { timeInMillis = birthDate }
+    val today = Calendar.getInstance()
+    val hasHadBirthday = today.get(Calendar.MONTH) > birth.get(Calendar.MONTH) ||
+        (today.get(Calendar.MONTH) == birth.get(Calendar.MONTH) &&
+            today.get(Calendar.DAY_OF_MONTH) >= birth.get(Calendar.DAY_OF_MONTH))
+    val age = today.get(Calendar.YEAR) - birth.get(Calendar.YEAR) - if (hasHadBirthday) 0 else 1
+    val locale = LocalConfiguration.current.locales[0]
+    val dateLabel = stringResource(R.string.onboarding_birth_date_title)
+    val formattedDate = DateFormat.getDateInstance(DateFormat.SHORT, locale).format(Date(birthDate))
+
+    Column(verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XSmall)) {
+        SectionHeader(stringResource(R.string.onboarding_age_label))
+        GlassSurface(
+            shape = ConvocadosShapes.Input,
+            modifier = Modifier.fillMaxWidth().clip(ConvocadosShapes.Input).clickable(role = Role.Button) {
+                // The platform dialog needs the hosting Activity; without one, opening it would crash.
+                val host = activity ?: return@clickable
+                DatePickerDialog(
+                    host,
+                    { _, year, month, day ->
+                        val selected = Calendar.getInstance().apply {
+                            clear()
+                            set(year, month, day)
+                        }
+                        onDateSelected(selected.timeInMillis)
+                    },
+                    birth.get(Calendar.YEAR),
+                    birth.get(Calendar.MONTH),
+                    birth.get(Calendar.DAY_OF_MONTH)
+                ).apply {
+                    // Preserve the existing minimum age on the birth-date picker.
+                    datePicker.maxDate = Calendar.getInstance().apply { add(Calendar.YEAR, -13) }.timeInMillis
+                }.show()
+            }
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .padding(horizontal = ConvocadosSpacing.Medium, vertical = ConvocadosSpacing.XxSmall),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Small)
+            ) {
+                Icon(Icons.Outlined.CalendarMonth, contentDescription = null, tint = Aqua)
+                Column {
+                    Text(dateLabel, style = MaterialTheme.typography.labelMedium)
+                    Text(formattedDate, style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+        }
+        Text(
+            stringResource(R.string.onboarding_age, age),
+            style = MaterialTheme.typography.bodyMedium,
+            color = Aqua
         )
     }
 }
 
 @Composable
-private fun PositionCard(
-    position: PlayerPosition,
-    isSelected: Boolean,
-    onTap: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    GlassSurface(
-        shape = ConvocadosShapes.Card,
-        rimColor = if (isSelected) Coral else Color.White.copy(alpha = 0.22f),
-        modifier = modifier
-            .heightIn(min = 118.dp)
-            .selectable(selected = isSelected, role = Role.RadioButton, onClick = onTap)
-    ) {
-        if (isSelected) {
-            Box(Modifier.matchParentSize().background(Coral.copy(alpha = 0.22f)))
-        }
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(ConvocadosSpacing.Medium),
-            verticalArrangement = Arrangement.SpaceBetween
-        ) {
-            Icon(
-                imageVector = position.icon(),
-                contentDescription = null,
-                tint = if (isSelected) Coral else Aqua,
-                modifier = Modifier.size(28.dp)
-            )
-            Spacer(modifier = Modifier.height(ConvocadosSpacing.Large))
-            Text(
-                text = position.displayName(),
-                style = MaterialTheme.typography.titleMedium,
-                color = Cloud
-            )
-        }
-        if (isSelected) {
-            Icon(
-                imageVector = Icons.Filled.Check,
-                contentDescription = null,
-                tint = Coral,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(ConvocadosSpacing.Small)
-                    .size(22.dp)
-            )
-        }
-    }
-}
+private fun PlayerPosition.positionLabel() =
+    stringResource(if (this == PlayerPosition.MIDFIELDER) R.string.onboarding_midfield else nameRes)
 
 private fun PlayerPosition.icon(): ImageVector = when (this) {
     PlayerPosition.GOALKEEPER -> Icons.Filled.PanTool
     PlayerPosition.DEFENDER -> Icons.Filled.Shield
-    PlayerPosition.MIDFIELDER -> Icons.Filled.SwapHoriz
+    PlayerPosition.MIDFIELDER -> Icons.Filled.Shuffle
     PlayerPosition.FORWARD -> Icons.Filled.Bolt
 }
 
-@Composable
-private fun BirthDatePage(
-    birthDate: Long,
-    onDateSelected: (Long) -> Unit
-) {
-    // Dialogs need the Activity as their context: MainActivity overrides LocalContext
-    // with a locale-configured context that is not an Activity, which crashes on show().
-    val dialogContext = LocalActivity.current ?: LocalContext.current
-    val cal = Calendar.getInstance().apply { timeInMillis = birthDate }
-    val formatted = remember(birthDate) {
-        SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()).format(Date(birthDate))
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        OnboardingBadge(Icons.Filled.Cake)
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Text(
-            text = stringResource(R.string.onboarding_birth_date_title),
-            style = MaterialTheme.typography.headlineLarge,
-            textAlign = TextAlign.Center
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Text(
-            text = stringResource(R.string.onboarding_birth_date_subtitle),
-            style = MaterialTheme.typography.bodyMedium,
-            color = Cloud.copy(alpha = 0.62f),
-            textAlign = TextAlign.Center
-        )
-
-        Spacer(modifier = Modifier.height(40.dp))
-
-        SecondaryGlassButton(
-            text = formatted,
-            onClick = {
-                DatePickerDialog(
-                    dialogContext,
-                    { _: DatePicker, year, month, day ->
-                        val selected = Calendar.getInstance().apply {
-                            set(year, month, day, 0, 0, 0)
-                            set(Calendar.MILLISECOND, 0)
-                        }
-                        onDateSelected(selected.timeInMillis)
-                    },
-                    cal.get(Calendar.YEAR),
-                    cal.get(Calendar.MONTH),
-                    cal.get(Calendar.DAY_OF_MONTH)
-                ).apply {
-                    val maxCal = Calendar.getInstance().apply { add(Calendar.YEAR, -13) }
-                    datePicker.maxDate = maxCal.timeInMillis
-                }.show()
-            }
-        )
-    }
-}
-
-@Composable
-private fun BottomBar(
-    currentPage: Int,
-    pageCount: Int,
-    canAdvance: Boolean,
-    isLoading: Boolean,
-    error: String?,
-    onBack: () -> Unit,
-    onNext: () -> Unit,
-    onSubmit: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(horizontal = ConvocadosSpacing.XLarge, vertical = ConvocadosSpacing.Medium),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Small)
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XSmall)) {
-            repeat(pageCount) { index ->
-                Box(
-                    modifier = Modifier
-                        .height(5.dp)
-                        .width(if (index == currentPage) 24.dp else 8.dp)
-                        .clip(ConvocadosShapes.Capsule)
-                        .background(if (index <= currentPage) Coral else Color.White.copy(alpha = 0.20f))
-                )
-            }
-        }
-
-        if (error != null) {
-            InlineErrorBanner(title = error)
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Small)
-        ) {
-            if (currentPage > 0) {
-                SecondaryGlassButton(
-                    text = stringResource(R.string.onboarding_back),
-                    onClick = onBack,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-            if (currentPage < pageCount - 1) {
-                PrimaryButton(
-                    text = stringResource(R.string.onboarding_next),
-                    onClick = onNext,
-                    enabled = canAdvance,
-                    modifier = Modifier.weight(1f)
-                )
-            } else {
-                PrimaryButton(
-                    text = stringResource(R.string.onboarding_finish),
-                    onClick = onSubmit,
-                    enabled = !isLoading,
-                    loading = isLoading,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
-    }
-}
-
-@Preview
+@Preview(locale = "es-rPE", widthDp = 390, heightDp = 844)
 @Composable
 private fun OnboardingScreenPreview() {
     FairplayTheme {
-        OnboardingScreen(
-            state = OnboardingState(),
-            onAction = {}
-        )
+        ConvocadosBackdrop {
+            OnboardingScreen(state = OnboardingState(position = PlayerPosition.FORWARD), onAction = {})
+        }
     }
 }

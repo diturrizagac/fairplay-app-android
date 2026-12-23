@@ -1,4 +1,5 @@
 <resources>
+    <string name="app_name">Convocados</string>
     <!-- Auth -->
     <string name="auth_title">Convocados</string>
     <string name="auth_subtitle">Inicia sesión para continuar</string>
@@ -33,7 +34,6 @@
     <string name="language_title">Idioma</string>
 
     <!-- Tabs -->
-    <string name="tab_matches">Partido</string>
     <string name="tab_players">Jugadores</string>
     <string name="tab_profile">Perfil</string>
 
