@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.LocalContext
 import android.content.Intent
 import com.iturrizaga.fairplay.ui.components.GlassTopBar
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material.icons.outlined.Shuffle
@@ -171,12 +172,21 @@ fun MatchRegistrationScreen(
                             enabled = !state.isConfirming && !state.loadFailed && !state.isLoading,
                             modifier = Modifier.fillMaxWidth()
                         )
+                    } else if (presentation.button == MatchCallButton.WAITLIST_JOIN || presentation.button == MatchCallButton.WAITLIST_LEAVE) {
+                        val joining = presentation.button == MatchCallButton.WAITLIST_JOIN
+                        SecondaryGlassButton(
+                            text = stringResource(if (joining) R.string.matchcall_waitlist_join else R.string.matchcall_waitlist_leave),
+                            onClick = { onAction(MatchRegistrationAction.WaitlistRequest(joining)) },
+                            enabled = !state.loadFailed && !state.isLoading && state.waitlistRequestId == null,
+                            icon = if (joining) Icons.Outlined.Schedule else null,
+                            loading = state.waitlistRequestId != null,
+                            loadingLabel = stringResource(if (state.waitlistJoining) R.string.matchcall_waitlist_joining else R.string.matchcall_waitlist_leaving),
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     } else {
                         SecondaryGlassButton(
-                            text = stringResource(if (presentation.button == MatchCallButton.FULL) R.string.call_match_full else R.string.matches_already_registered),
-                            onClick = {},
-                            enabled = false,
-                            modifier = Modifier.fillMaxWidth()
+                            text = stringResource(R.string.matches_already_registered),
+                            onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()
                         )
                     }
                 }
@@ -195,7 +205,13 @@ fun MatchRegistrationScreen(
             state.finishClosedEventId?.let { androidx.compose.runtime.key(it) { InlineErrorBanner(modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }, title = stringResource(R.string.finish_conflict)) } }
             if (state.unregisterError) androidx.compose.runtime.key(state.unregisterErrorEventId) { InlineErrorBanner(title = stringResource(R.string.matchcall_leave_failed), onRetry = { onAction(MatchRegistrationAction.Unregister()) }) }
             if (registrationError == RegistrationErrorPresentation.CLOSED) androidx.compose.runtime.key(state.errorEventId) { InlineErrorBanner(title = stringResource(R.string.matchcall_closed)) }
+            state.waitlistErrorJoin?.let { joining ->
+                androidx.compose.runtime.key(state.waitlistErrorEventId) {
+                    InlineErrorBanner(modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }, title = stringResource(if (joining) R.string.matchcall_join_failed else R.string.matchcall_leave_failed), message = stringResource(R.string.matchcall_retry_message), onRetry = { onAction(MatchRegistrationAction.WaitlistRequest(joining)) })
+                }
+            }
             MatchCallCard(match, presentation.status)
+            if (presentation.showWaitlist) WaitlistCard(presentation.waitlistPosition, presentation.waitlistCount)
             if (presentation.showOrganizer && onArrangeTeams != null) {
                 OrganizerSection(match, onArrangeTeams, presentation.canArrange, if (state.payments) { { onAction(MatchRegistrationAction.ShowPaymentSetup(match)) } } else null, if (presentation.showFinish) { { onAction(MatchRegistrationAction.ShowFinish(match)) } } else null)
             }
@@ -429,6 +445,23 @@ private fun RegisteredRoster(match: Match, currentUserId: String?) {
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun WaitlistCard(position: Int?, count: Int) {
+    GlassCard(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().padding(ConvocadosSpacing.Medium), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.matchcall_waitlist_title), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    if (position == null) stringResource(R.string.matchcall_waitlist_description)
+                    else stringResource(R.string.matchcall_waitlist_position, position),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+            StatusBadge(stringResource(R.string.matchcall_waitlist_count, count), TagTone.FLOODLIGHT)
         }
     }
 }

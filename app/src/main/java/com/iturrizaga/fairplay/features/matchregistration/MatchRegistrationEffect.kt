@@ -19,6 +19,22 @@ suspend fun matchRegistrationEffect(state: MatchRegistrationState, action: Match
         }
     }
     val current = state.match ?: return emptyList()
+    if (action is MatchRegistrationAction.WaitlistRequest) {
+        if (state.waitlistRequestId != action.requestId) return emptyList()
+        return try {
+            val updated = if (action.join) {
+                val entry = client.joinWaitlist(current.id)
+                current.copy(waitlistCount = entry.waitlistCount, viewer = current.viewer.copy(waitlistPosition = entry.position))
+            } else {
+                client.leaveWaitlist(current.id)
+                current.copy(waitlistCount = (current.waitlistCount - if (current.viewer.waitlistPosition != null) 1 else 0).coerceAtLeast(0), viewer = current.viewer.copy(waitlistPosition = null))
+            }
+            listOf(MatchRegistrationAction.WaitlistSuccess(action.requestId, updated))
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e
+        } catch (e: Exception) {
+            listOf(MatchRegistrationAction.WaitlistFailure(action.requestId, action.join, (e as? com.iturrizaga.fairplay.core.network.APIError.Conflict)?.code ?: "OTHER"))
+        }
+    }
     if (action is MatchRegistrationAction.Unregister) {
         if (!state.isUnregistering || state.unregisterRequestId != action.requestId) return emptyList()
         return try {

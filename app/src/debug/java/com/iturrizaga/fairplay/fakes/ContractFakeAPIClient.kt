@@ -49,7 +49,31 @@ class ContractFakeAPIClient(val backend: ContractFakeBackend = ContractFakeBacke
             else -> matches.sortedBy { it.date }
         }
     }
-    override suspend fun getMatch(matchId: String): Match = backend.matches[matchId] ?: throw APIError.NotFound()
+    override suspend fun getMatch(matchId: String): Match {
+        val match = backend.matches[matchId] ?: throw APIError.NotFound()
+        val queue = backend.waitlists[matchId].orEmpty()
+        return match.copy(waitlistCount = queue.size, viewer = match.viewer.copy(
+            isRegistered = match.registeredPlayers.any { it.userId == backend.user.id },
+            waitlistPosition = queue.indexOf(backend.user.id).let { if (it < 0) null else it + 1 }
+        ))
+    }
+    override suspend fun joinWaitlist(matchId: String): WaitlistEntry {
+        val match = getMatch(matchId)
+        val queue = backend.waitlists.getOrPut(matchId) { mutableListOf() }
+        val existing = queue.indexOf(backend.user.id)
+        if (existing >= 0) return WaitlistEntry(matchId, existing + 1, queue.size)
+        if (match.status != MatchStatus.CREATED) throw APIError.Conflict("Closed", "INVALID_MATCH_STATE")
+        if (match.date <= System.currentTimeMillis()) throw APIError.Conflict("Past", "MATCH_DATE_IN_PAST")
+        if (match.viewer.isRegistered) throw APIError.Conflict("Registered", "ALREADY_REGISTERED")
+        if (backend.user.playerId == null) throw APIError.Conflict("Profile required", "PLAYER_PROFILE_REQUIRED")
+        if (!match.isFull) throw APIError.Conflict("Not full", "MATCH_NOT_FULL")
+        queue.add(backend.user.id)
+        return WaitlistEntry(matchId, queue.size, queue.size)
+    }
+    override suspend fun leaveWaitlist(matchId: String) {
+        getMatch(matchId)
+        backend.waitlists[matchId]?.remove(backend.user.id)
+    }
     override suspend fun fetchMatchBySlug(slug: String): Match = backend.matches.values.firstOrNull { it.slug == slug } ?: throw APIError.NotFound()
     override suspend fun createMatch(name: String, date: Long, location: String, matchType: MatchType, numTeams: Int): Match {
         val id = "match-${java.util.UUID.randomUUID()}"
@@ -62,12 +86,20 @@ class ContractFakeAPIClient(val backend: ContractFakeBackend = ContractFakeBacke
         if (match.registeredPlayers.any { it.userId == backend.user.id }) return
         if (match.isFull) throw APIError.Conflict("Match is full")
         val player = backend.players.firstOrNull { it.id == backend.user.playerId } ?: throw APIError.NotFound()
+        backend.waitlists[matchId]?.remove(backend.user.id)
         val roster = match.registeredPlayers + RegisteredPlayer(backend.user.id, player.id, player.name, player.position, player.secondaryPosition, player.performance)
         backend.matches[matchId] = match.copy(registeredPlayers = roster, registeredCount = roster.size, spotsLeft = match.maxPlayers - roster.size, viewer = match.viewer.copy(isRegistered = true))
     }
     override suspend fun unregisterFromMatch(matchId: String) {
         val match = getMatch(matchId)
-        val roster = match.registeredPlayers.filterNot { it.userId == backend.user.id }
+        val roster = match.registeredPlayers.filterNot { it.userId == backend.user.id }.toMutableList()
+        val queue = backend.waitlists[matchId]
+        if (match.status == MatchStatus.CREATED && roster.size < match.registeredPlayers.size && !queue.isNullOrEmpty()) {
+            val promoted = queue.removeAt(0)
+            backend.players.firstOrNull { it.userId == promoted }?.let { player ->
+                roster.add(RegisteredPlayer(promoted, player.id, player.name, player.position, player.secondaryPosition, player.performance))
+            }
+        }
         backend.matches[matchId] = match.copy(registeredPlayers = roster, registeredCount = roster.size, spotsLeft = match.maxPlayers - roster.size, viewer = match.viewer.copy(isRegistered = false))
     }
     override suspend fun arrangeTeams(matchId: String): Match {
