@@ -3,10 +3,13 @@ package com.iturrizaga.fairplay.features.matchregistration
 fun matchRegistrationReducer(state: MatchRegistrationState, action: MatchRegistrationAction): MatchRegistrationState = when (action) {
     is MatchRegistrationAction.SetPayments -> state.copy(payments = action.enabled)
     is MatchRegistrationAction.Reset          -> MatchRegistrationState(payments = state.payments)
-    is MatchRegistrationAction.Show           -> state.copy(match = action.match, isConfirming = false, error = null)
-    is MatchRegistrationAction.Confirm        -> state.copy(isConfirming = true, error = null)
-    is MatchRegistrationAction.ConfirmSuccess -> MatchRegistrationState(payments = state.payments)
-    is MatchRegistrationAction.ConfirmFailure -> state.copy(isConfirming = false, error = action.error)
-    is MatchRegistrationAction.ShowFinish -> state
+    is MatchRegistrationAction.Show           -> MatchRegistrationState(payments = state.payments, match = action.match, isLoading = true, loadRequestId = action.requestId)
+    is MatchRegistrationAction.Reload -> if (state.isLoading || state.match == null) state else state.copy(isLoading = true, loadFailed = false, notFound = false, loadRequestId = action.requestId)
+    is MatchRegistrationAction.LoadSuccess -> if (state.loadRequestId != action.requestId) state else state.copy(match = action.match, isLoading = false, hasLoaded = true, loadFailed = false, loadRequestId = null)
+    is MatchRegistrationAction.LoadFailure -> if (state.loadRequestId != action.requestId) state else state.copy(isLoading = false, loadFailed = true, notFound = action.notFound, loadRequestId = null)
+    is MatchRegistrationAction.Confirm        -> if (state.isConfirming || state.match == null) state else state.copy(isConfirming = true, error = null, requestId = action.requestId)
+    is MatchRegistrationAction.ConfirmSuccess -> state.copy(match = action.match, isConfirming = false, error = null, requestId = null)
+    is MatchRegistrationAction.ConfirmFailure -> state.copy(isConfirming = false, error = action.error, requestId = null)
+    is MatchRegistrationAction.ShowPaymentSetup, is MatchRegistrationAction.ShowFinish -> state
     is MatchRegistrationAction.Cancel         -> MatchRegistrationState(payments = state.payments)
 }

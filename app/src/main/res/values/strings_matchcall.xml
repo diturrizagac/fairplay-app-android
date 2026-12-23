@@ -1,2 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <string name="matchcall_finish">Finish match</string>
+    <string name="matchcall_join_failed">Could not sign you up</string>
+    <string name="matchcall_retry_message">Check your connection and try again.</string>
+    <string name="matchcall_joining">Signing you up…</string>
+    <string name="matchcall_payment_setup">Court payment</string>
+    <string name="matchcall_not_found">This match call does not exist</string>
+    <string name="matchcall_load_failed">Could not load the match call</string>
+    <string name="matchcall_go_matches">Go to matches</string>
+    <string name="matchcall_retry">Try again</string>
+    <string name="matchcall_offline">No connection</string>
+    <string name="matchcall_cached">Showing the last information you loaded.</string>
+    <string name="matchcall_fee">S/ %1$.2f per player</string>
+    <string name="matchcall_share">Share match call</string>
+    <string name="matchcall_share_text">%1$s\n%2$s · %3$s\n%4$s</string>
+    <string name="matchcall_scorer">%1$s · %2$d goals</string>
+</resources>
