@@ -1,7 +1,7 @@
 package com.iturrizaga.fairplay.features.paymentmethods
 
 import androidx.compose.runtime.Composable
-import com.iturrizaga.fairplay.core.store.Effect
+import com.iturrizaga.fairplay.core.network.APIClient
 
 sealed class PaymentMethodsAction {
     data object Save : PaymentMethodsAction()
@@ -15,5 +15,5 @@ fun paymentMethodsReducer(state: PaymentMethodsState, action: PaymentMethodsActi
     PaymentMethodsAction.Reset -> PaymentMethodsState()
     PaymentMethodsAction.OnTask -> state
 }
-val paymentMethodsEffect: Effect<PaymentMethodsState, PaymentMethodsAction> = { _, _ -> emptyList() }
-@Composable fun PaymentMethodsScreen() { }
+suspend fun paymentMethodsEffect(state: PaymentMethodsState, action: PaymentMethodsAction, client: APIClient): List<PaymentMethodsAction> = emptyList()
+@Composable fun PaymentMethodsScreen(state: PaymentMethodsState, onAction: (PaymentMethodsAction) -> Unit) { }

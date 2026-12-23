@@ -22,7 +22,15 @@ import com.iturrizaga.fairplay.features.matchcreation.MatchCreationAction
 import com.iturrizaga.fairplay.features.matches.MatchListAction
 import com.iturrizaga.fairplay.features.matchfinish.MatchFinishAction
 import com.iturrizaga.fairplay.features.matchregistration.MatchRegistrationAction
+import com.iturrizaga.fairplay.features.passwordrecovery.PasswordRecoveryScreen
+import com.iturrizaga.fairplay.features.matchshare.MatchShareScreen
+import com.iturrizaga.fairplay.features.paymentsetup.PaymentSetupScreen
+import com.iturrizaga.fairplay.features.paymentstatus.PaymentStatusScreen
+import com.iturrizaga.fairplay.features.paymentmethods.PaymentMethodsScreen
+import com.iturrizaga.fairplay.features.editprofile.EditProfileScreen
 import com.iturrizaga.fairplay.features.navigation.AppRoute
+import com.iturrizaga.fairplay.features.navigation.AppSheet
+import com.iturrizaga.fairplay.features.pay.PayScreen
 import com.iturrizaga.fairplay.features.navigation.NavigationAction
 import com.iturrizaga.fairplay.features.players.PlayerDetailAction
 import com.iturrizaga.fairplay.features.players.PlayerListAction
@@ -85,6 +93,11 @@ fun AppContent(viewModel: AppViewModel) {
         )
         else -> Home(state, send)
     }
+
+    // Shared by several flows, so it is hosted here. Other sheets belong to their screen.
+    if (state.navigation.sheet == AppSheet.Pay) {
+        PayScreen(state.pay) { send(AppAction.Pay(it)) }
+    }
 }
 
 /** Leaving a screen through its feature's own action lets the feature reset its state. */
@@ -136,12 +149,12 @@ private fun Home(state: AppState, send: (AppAction) -> Unit) {
 @Composable
 private fun RenderRoute(route: AppRoute, state: AppState, send: (AppAction) -> Unit) {
     when (route) {
-        AppRoute.PasswordRecovery -> com.iturrizaga.fairplay.features.passwordrecovery.PasswordRecoveryScreen()
-        AppRoute.MatchShare -> com.iturrizaga.fairplay.features.matchshare.MatchShareScreen()
-        AppRoute.PaymentSetup -> com.iturrizaga.fairplay.features.paymentsetup.PaymentSetupScreen()
-        AppRoute.PaymentStatus -> com.iturrizaga.fairplay.features.paymentstatus.PaymentStatusScreen()
-        AppRoute.PaymentMethods -> com.iturrizaga.fairplay.features.paymentmethods.PaymentMethodsScreen()
-        AppRoute.EditProfile -> com.iturrizaga.fairplay.features.editprofile.EditProfileScreen()
+        AppRoute.PasswordRecovery -> PasswordRecoveryScreen(state.passwordRecovery) { send(AppAction.PasswordRecovery(it)) }
+        AppRoute.MatchShare -> MatchShareScreen(state.matchShare) { send(AppAction.MatchShare(it)) }
+        AppRoute.PaymentSetup -> PaymentSetupScreen(state.paymentSetup) { send(AppAction.PaymentSetup(it)) }
+        AppRoute.PaymentStatus -> PaymentStatusScreen(state.paymentStatus) { send(AppAction.PaymentStatus(it)) }
+        AppRoute.PaymentMethods -> PaymentMethodsScreen(state.paymentMethods) { send(AppAction.PaymentMethods(it)) }
+        AppRoute.EditProfile -> EditProfileScreen(state.editProfile) { send(AppAction.EditProfile(it)) }
         AppRoute.Signup -> SignupScreen(
             state = state.auth,
             onSignup = { email, password, name -> send(AppAction.Auth(AuthAction.Signup(email, password, name))) },

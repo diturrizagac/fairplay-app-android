@@ -1,7 +1,7 @@
 package com.iturrizaga.fairplay.features.pay
 
 import androidx.compose.runtime.Composable
-import com.iturrizaga.fairplay.core.store.Effect
+import com.iturrizaga.fairplay.core.network.APIClient
 
 sealed class PayAction {
     data object OpenWallet : PayAction()
@@ -16,5 +16,5 @@ fun payReducer(state: PayState, action: PayAction): PayState = when (action) {
     PayAction.Reset -> PayState()
     is PayAction.Load -> state
 }
-val payEffect: Effect<PayState, PayAction> = { _, _ -> emptyList() }
-@Composable fun PayScreen() { }
+suspend fun payEffect(state: PayState, action: PayAction, client: APIClient): List<PayAction> = emptyList()
+@Composable fun PayScreen(state: PayState, onAction: (PayAction) -> Unit) { }

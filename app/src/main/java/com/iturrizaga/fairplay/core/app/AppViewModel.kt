@@ -118,7 +118,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 stateSelector = { it.passwordRecovery },
                 actionExtractor = { (it as? AppAction.PasswordRecovery)?.action },
                 actionEmbedder = { AppAction.PasswordRecovery(it) },
-                effect = passwordRecoveryEffect
+                effect = { state, action -> passwordRecoveryEffect(state, action, client) }
             ),
             scopedEffect(
                 stateSelector = { it.matchShare },
@@ -130,31 +130,31 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 stateSelector = { it.paymentSetup },
                 actionExtractor = { (it as? AppAction.PaymentSetup)?.action },
                 actionEmbedder = { AppAction.PaymentSetup(it) },
-                effect = paymentSetupEffect
+                effect = { state, action -> paymentSetupEffect(state, action, client) }
             ),
             scopedEffect(
                 stateSelector = { it.pay },
                 actionExtractor = { (it as? AppAction.Pay)?.action },
                 actionEmbedder = { AppAction.Pay(it) },
-                effect = payEffect
+                effect = { state, action -> payEffect(state, action, client) }
             ),
             scopedEffect(
                 stateSelector = { it.paymentStatus },
                 actionExtractor = { (it as? AppAction.PaymentStatus)?.action },
                 actionEmbedder = { AppAction.PaymentStatus(it) },
-                effect = paymentStatusEffect
+                effect = { state, action -> paymentStatusEffect(state, action, client) }
             ),
             scopedEffect(
                 stateSelector = { it.paymentMethods },
                 actionExtractor = { (it as? AppAction.PaymentMethods)?.action },
                 actionEmbedder = { AppAction.PaymentMethods(it) },
-                effect = paymentMethodsEffect
+                effect = { state, action -> paymentMethodsEffect(state, action, client) }
             ),
             scopedEffect(
                 stateSelector = { it.editProfile },
                 actionExtractor = { (it as? AppAction.EditProfile)?.action },
                 actionEmbedder = { AppAction.EditProfile(it) },
-                effect = editProfileEffect
+                effect = { state, action -> editProfileEffect(state, action, client) }
             ),
             scopedEffect(
                 stateSelector = { it.appConfig }, actionExtractor = { (it as? AppAction.AppConfig)?.action },

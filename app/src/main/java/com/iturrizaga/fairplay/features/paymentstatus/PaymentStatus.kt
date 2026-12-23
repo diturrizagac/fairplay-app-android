@@ -1,7 +1,7 @@
 package com.iturrizaga.fairplay.features.paymentstatus
 
 import androidx.compose.runtime.Composable
-import com.iturrizaga.fairplay.core.store.Effect
+import com.iturrizaga.fairplay.core.network.APIClient
 
 sealed class PaymentStatusAction {
     data object Remind : PaymentStatusAction()
@@ -16,5 +16,5 @@ fun paymentStatusReducer(state: PaymentStatusState, action: PaymentStatusAction)
     PaymentStatusAction.Reset -> PaymentStatusState()
     is PaymentStatusAction.Load -> state
 }
-val paymentStatusEffect: Effect<PaymentStatusState, PaymentStatusAction> = { _, _ -> emptyList() }
-@Composable fun PaymentStatusScreen() { }
+suspend fun paymentStatusEffect(state: PaymentStatusState, action: PaymentStatusAction, client: APIClient): List<PaymentStatusAction> = emptyList()
+@Composable fun PaymentStatusScreen(state: PaymentStatusState, onAction: (PaymentStatusAction) -> Unit) { }

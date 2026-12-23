@@ -1,7 +1,7 @@
 package com.iturrizaga.fairplay.features.editprofile
 
 import androidx.compose.runtime.Composable
-import com.iturrizaga.fairplay.core.store.Effect
+import com.iturrizaga.fairplay.core.network.APIClient
 
 sealed class EditProfileAction {
     data object Save : EditProfileAction()
@@ -15,5 +15,5 @@ fun editProfileReducer(state: EditProfileState, action: EditProfileAction): Edit
     EditProfileAction.Reset -> EditProfileState()
     EditProfileAction.OnTask -> state
 }
-val editProfileEffect: Effect<EditProfileState, EditProfileAction> = { _, _ -> emptyList() }
-@Composable fun EditProfileScreen() { }
+suspend fun editProfileEffect(state: EditProfileState, action: EditProfileAction, client: APIClient): List<EditProfileAction> = emptyList()
+@Composable fun EditProfileScreen(state: EditProfileState, onAction: (EditProfileAction) -> Unit) { }
