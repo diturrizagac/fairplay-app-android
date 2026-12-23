@@ -28,10 +28,12 @@ enum class MatchType(val apiValue: String, val playersPerTeam: Int, @StringRes v
 enum class MatchStatus(val apiValue: String, @StringRes val nameRes: Int) {
     CREATED("created", R.string.match_status_created),
     READY("ready", R.string.match_status_ready),
-    FINISHED("finished", R.string.match_status_finished);
+    FINISHED("finished", R.string.match_status_finished),
+    CANCELLED("cancelled", R.string.match_status_cancelled),
+    UNKNOWN("", R.string.match_status_unknown);
 
     companion object {
-        fun fromApi(value: String): MatchStatus = entries.firstOrNull { it.apiValue == value } ?: CREATED
+        fun fromApi(value: String): MatchStatus = entries.firstOrNull { it.apiValue == value } ?: UNKNOWN
     }
 }
 
@@ -60,7 +62,8 @@ data class Player(
     val goalsScored: Int,
     val performance: Double,
     val age: Int,
-    val photoUrl: String? = null
+    val photoUrl: String? = null,
+    val winRatePercent: Int = 0
 )
 
 data class RegisteredPlayer(
@@ -77,7 +80,9 @@ data class TeamMember(
     val playerId: String,
     val playerName: String,
     val assignedPosition: PlayerPosition,
-    val goalsScored: Int
+    val goalsScored: Int,
+    val position: PlayerPosition? = null,
+    val performance: Double? = null
 )
 
 data class Team(
@@ -85,7 +90,8 @@ data class Team(
     val name: String,
     val score: Int?,
     val result: TeamResult?,
-    val members: List<TeamMember>
+    val members: List<TeamMember>,
+    val averageLevel: Double? = null
 )
 
 data class Match(
@@ -100,8 +106,23 @@ data class Match(
     val maxPlayers: Int,
     val registeredCount: Int,
     val registeredPlayers: List<RegisteredPlayer> = emptyList(),
-    val teams: List<Team> = emptyList()
+    val teams: List<Team> = emptyList(),
+    val slug: String = "",
+    val shareUrl: String = "",
+    val spotsLeft: Int = (maxPlayers - registeredCount).coerceAtLeast(0),
+    val minPlayersToArrange: Int = maxPlayers,
+    val viewer: MatchViewer = MatchViewer(),
+    val waitlistCount: Int = 0,
+    val balance: Balance? = null,
+    val payment: MatchPayment? = null
 ) {
-    val isUpcoming: Boolean get() = status != MatchStatus.FINISHED
+    val isUpcoming: Boolean get() = status == MatchStatus.CREATED || status == MatchStatus.READY
     val isFull: Boolean get() = registeredCount >= maxPlayers
 }
+
+
+data class MatchViewer(val isRegistered: Boolean = false, val waitlistPosition: Int? = null, val result: TeamResult? = null)
+data class Balance(val percent: Int, val label: String)
+data class MatchPayment(val currency: String, val feePerPlayerCents: Int, val methods: List<PaymentMethodPublic>?, val myStatus: String?, val summary: PaymentSummary?)
+data class PaymentMethodPublic(val kind: String, val phone: String, val displayName: String)
+data class PaymentSummary(val courtTotalCents: Int, val collectedCents: Int, val confirmedCount: Int, val reportedCount: Int, val registeredCount: Int)

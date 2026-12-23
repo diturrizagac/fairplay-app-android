@@ -157,4 +157,6 @@
     <string name="player_secondary_position">Posición secundaria</string>
     <string name="profile_admin_badge">Administrador</string>
     <string name="profile_no_stats">Tus estadísticas aparecerán aquí cuando tengas perfil de jugador.</string>
+    <string name="match_status_cancelled">Cancelado</string>
+    <string name="match_status_unknown">Desconocido</string>
 </resources>

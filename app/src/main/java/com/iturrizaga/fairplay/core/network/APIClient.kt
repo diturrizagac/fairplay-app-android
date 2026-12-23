@@ -1,7 +1,24 @@
 package com.iturrizaga.fairplay.core.network
 
+import com.iturrizaga.fairplay.core.network.passwordrecovery.PasswordRecoveryAPI
+import com.iturrizaga.fairplay.core.network.passwordrecovery.HttpPasswordRecoveryAPI
+import com.iturrizaga.fairplay.core.network.matchlink.MatchLinkAPI
+import com.iturrizaga.fairplay.core.network.matchlink.HttpMatchLinkAPI
+import com.iturrizaga.fairplay.core.network.teams.TeamsAPI
+import com.iturrizaga.fairplay.core.network.teams.HttpTeamsAPI
+import com.iturrizaga.fairplay.core.network.payments.PaymentsAPI
+import com.iturrizaga.fairplay.core.network.payments.HttpPaymentsAPI
+import com.iturrizaga.fairplay.core.network.waitlist.WaitlistAPI
+import com.iturrizaga.fairplay.core.network.waitlist.HttpWaitlistAPI
+import com.iturrizaga.fairplay.core.network.config.ConfigAPI
+import com.iturrizaga.fairplay.core.network.config.HttpConfigAPI
 import com.iturrizaga.fairplay.core.localization.Language
 import com.iturrizaga.fairplay.core.models.Match
+import com.iturrizaga.fairplay.core.models.MatchViewer
+import com.iturrizaga.fairplay.core.models.Balance
+import com.iturrizaga.fairplay.core.models.MatchPayment
+import com.iturrizaga.fairplay.core.models.PaymentMethodPublic
+import com.iturrizaga.fairplay.core.models.PaymentSummary
 import com.iturrizaga.fairplay.core.models.MatchStatus
 import com.iturrizaga.fairplay.core.models.MatchType
 import com.iturrizaga.fairplay.core.models.Player
@@ -13,60 +30,37 @@ import com.iturrizaga.fairplay.core.models.TeamResult
 import com.iturrizaga.fairplay.features.auth.AuthUser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
 
-/** One entry of POST /matches/{id}/finish. */
-data class FinishTeamInput(
-    val teamId: String,
-    val score: Int,
-    val playerGoals: Map<String, Int>
-)
+interface APIClient : CoreAPI, PasswordRecoveryAPI, MatchLinkAPI, TeamsAPI, PaymentsAPI, WaitlistAPI, ConfigAPI
 
-interface APIClient {
-    var token: String?
-    /** Emits whenever a request sent with a token is rejected with 401. */
-    val unauthorizedEvents: Flow<Unit>
-
-    // Auth
-    suspend fun fetchCurrentUser(): AuthUser
-    suspend fun signup(email: String, password: String, name: String): Pair<AuthUser, String>
-    suspend fun login(email: String, password: String): Pair<AuthUser, String>
-    suspend fun logout()
-    /** Deletes the account after re-checking [password]. Throws [APIError.InvalidPassword] on a wrong password. */
-    suspend fun deleteAccount(password: String)
-
-    // Players
-    /** Returns the new player's id. */
-    suspend fun createPlayerProfile(position: PlayerPosition, secondaryPosition: PlayerPosition?, birthDate: Long): String
-    suspend fun fetchPlayers(): List<Player>
-
-    // Matches
-    suspend fun fetchMatches(): List<Match>
-    suspend fun getMatch(matchId: String): Match
-    suspend fun createMatch(name: String, date: Long, location: String, matchType: MatchType, numTeams: Int): Match
-    suspend fun registerForMatch(matchId: String)
-    suspend fun unregisterFromMatch(matchId: String)
-
-    // Admin: match lifecycle
-    suspend fun arrangeTeams(matchId: String): Match
-    suspend fun finishMatch(matchId: String, teams: List<FinishTeamInput>): Match
-    /** Only works on CREATED matches; the server rejects other statuses. */
-    suspend fun cancelMatch(matchId: String): Match
+class HttpAPIClient private constructor(transport: HttpTransport) : APIClient,
+    CoreAPI by HttpCoreAPI(transport),
+    PasswordRecoveryAPI by HttpPasswordRecoveryAPI(transport),
+    MatchLinkAPI by HttpMatchLinkAPI(transport),
+    TeamsAPI by HttpTeamsAPI(transport),
+    PaymentsAPI by HttpPaymentsAPI(transport),
+    WaitlistAPI by HttpWaitlistAPI(transport),
+    ConfigAPI by HttpConfigAPI(transport) {
+    constructor(environment: AppEnvironment, languageProvider: () -> Language = { Language.ENGLISH }) :
+        this(HttpTransport(environment, languageProvider))
 }
 
-class HttpAPIClient(environment: AppEnvironment, private val languageProvider: () -> Language = { Language.ENGLISH }) : APIClient {
-    override var token: String? = null
+internal class HttpCoreAPI(private val transport: HttpTransport) : CoreAPI {
+    override var token: String?
+        get() = transport.token
+        set(value) { transport.token = value }
+    override val unauthorizedEvents: Flow<Unit> get() = transport.unauthorizedEvents
 
-    private val _unauthorizedEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
-    override val unauthorizedEvents: Flow<Unit> = _unauthorizedEvents.asSharedFlow()
-
-    private val baseUrl = environment.baseUrl
+    private fun getObject(path: String) = transport.getObject(path)
+    private fun getArray(path: String) = transport.getArray(path)
+    private fun postObject(path: String, body: JSONObject?, authorized: Boolean = true) = transport.postObject(path, body, authorized)
+    private fun postVoid(path: String) = transport.postVoid(path)
+    private fun deleteRequest(path: String) = transport.deleteRequest(path)
+    private fun send(method: String, path: String, body: JSONObject? = null, authorized: Boolean = true, reportUnauthorized: Boolean = true) =
+        transport.send(method, path, body, authorized, reportUnauthorized)
 
     // MARK: - Auth
 
@@ -187,7 +181,7 @@ class HttpAPIClient(environment: AppEnvironment, private val languageProvider: (
         playerId = optStringOrNull("player_id")
     )
 
-    private fun JSONObject.toPlayer(): Player? {
+    internal fun JSONObject.toPlayer(): Player? {
         val position = PlayerPosition.fromApi(getString("position")) ?: return null
         return Player(
             id                = getString("id"),
@@ -201,11 +195,12 @@ class HttpAPIClient(environment: AppEnvironment, private val languageProvider: (
             goalsScored       = getInt("goals_scored"),
             performance       = getDouble("performance"),
             age               = getInt("age"),
-            photoUrl          = optStringOrNull("photo_url")
+            photoUrl          = optStringOrNull("photo_url"),
+            winRatePercent    = optInt("win_rate_percent", 0)
         )
     }
 
-    private fun JSONObject.toMatch() = Match(
+    internal fun JSONObject.toMatch() = Match(
         id                = getString("id"),
         name              = getString("name"),
         date              = ApiDates.parseDateTime(getString("date")) ?: 0L,
@@ -217,7 +212,19 @@ class HttpAPIClient(environment: AppEnvironment, private val languageProvider: (
         maxPlayers        = getInt("max_players"),
         registeredCount   = getInt("registered_count"),
         registeredPlayers = optJSONArray("registered_players")?.objects()?.mapNotNull { it.toRegisteredPlayer() }.orEmpty(),
-        teams             = optJSONArray("teams")?.objects()?.map { it.toTeam() }.orEmpty()
+        teams             = optJSONArray("teams")?.objects()?.map { it.toTeam() }.orEmpty(),
+        slug              = optString("slug", ""),
+        shareUrl          = optString("share_url", ""),
+        spotsLeft         = optInt("spots_left", (getInt("max_players") - getInt("registered_count")).coerceAtLeast(0)),
+        minPlayersToArrange = optInt("min_players_to_arrange", getInt("max_players")),
+        waitlistCount     = optInt("waitlist_count", 0),
+        viewer            = optJSONObject("viewer")?.let { MatchViewer(it.optBoolean("is_registered", false), if (it.isNull("waitlist_position")) null else it.getInt("waitlist_position"), TeamResult.fromApi(it.optStringOrNull("result"))) } ?: MatchViewer(),
+        balance           = optJSONObject("balance")?.let { Balance(it.getInt("percent"), it.getString("label")) },
+        payment           = optJSONObject("payment")?.let { payment -> MatchPayment(
+            payment.getString("currency"), payment.getInt("fee_per_player_cents"),
+            payment.optJSONArray("methods")?.objects()?.map { PaymentMethodPublic(it.getString("kind"), it.getString("phone"), it.getString("display_name")) },
+            payment.optStringOrNull("my_status"), payment.optJSONObject("summary")?.let { PaymentSummary(it.getInt("court_total_cents"), it.getInt("collected_cents"), it.getInt("confirmed_count"), it.getInt("reported_count"), it.getInt("registered_count")) }
+        ) }
     )
 
     private fun JSONObject.toRegisteredPlayer(): RegisteredPlayer? {
@@ -237,85 +244,18 @@ class HttpAPIClient(environment: AppEnvironment, private val languageProvider: (
         name    = getString("name"),
         score   = if (isNull("score")) null else getInt("score"),
         result  = TeamResult.fromApi(optStringOrNull("result")),
+        averageLevel = if (isNull("average_level")) null else getDouble("average_level"),
         members = getJSONArray("members").objects().map { member ->
             TeamMember(
                 id               = member.getString("id"),
                 playerId         = member.getString("player_id"),
                 playerName       = member.getString("player_name"),
                 assignedPosition = PlayerPosition.fromApi(member.getString("assigned_position")) ?: PlayerPosition.MIDFIELDER,
-                goalsScored      = member.getInt("goals_scored")
+                goalsScored      = member.getInt("goals_scored"),
+                position         = PlayerPosition.fromApi(member.optStringOrNull("position")),
+                performance      = if (member.isNull("performance")) null else member.getDouble("performance")
             )
         }
     )
 
-    // MARK: - HTTP
-
-    private fun getObject(path: String): JSONObject = JSONObject(send("GET", path))
-
-    private fun getArray(path: String): JSONArray = JSONArray(send("GET", path))
-
-    private fun postObject(path: String, body: JSONObject?, authorized: Boolean = true): JSONObject =
-        JSONObject(send("POST", path, body, authorized))
-
-    private fun postVoid(path: String) {
-        send("POST", path)
-    }
-
-    private fun deleteRequest(path: String) {
-        send("DELETE", path)
-    }
-
-    private fun send(
-        method: String,
-        path: String,
-        body: JSONObject? = null,
-        authorized: Boolean = true,
-        reportUnauthorized: Boolean = true
-    ): String {
-        val conn = URL(baseUrl + path).openConnection() as HttpURLConnection
-        try {
-            conn.requestMethod = method
-            conn.setRequestProperty("Content-Type", "application/json")
-            conn.setRequestProperty("Accept", "application/json")
-            conn.setRequestProperty("Accept-Language", languageProvider().code)
-            if (authorized) token?.let { conn.setRequestProperty("Authorization", "Bearer $it") }
-            conn.connectTimeout = 10_000
-            conn.readTimeout = 10_000
-            val bodyStr = body?.toString()
-            NetworkLogger.logRequest(method, conn.url.toString(), conn.requestProperties.mapValues { it.value.joinToString() }, bodyStr)
-            if (bodyStr != null) {
-                conn.doOutput = true
-                conn.outputStream.bufferedWriter().use { it.write(bodyStr) }
-            }
-            val code = conn.responseCode
-            val response = (if (code in 200..299) conn.inputStream else conn.errorStream)
-                ?.bufferedReader()?.readText() ?: ""
-            NetworkLogger.logResponse(code, conn.url.toString(), response)
-            validate(code, response, reportUnauthorized = reportUnauthorized && authorized && token != null)
-            return response
-        } finally {
-            conn.disconnect()
-        }
-    }
-
-    private fun validate(code: Int, body: String, reportUnauthorized: Boolean) {
-        if (code in 200..299) return
-        when (code) {
-            401 -> {
-                if (reportUnauthorized) _unauthorizedEvents.tryEmit(Unit)
-                throw APIError.Unauthorized()
-            }
-            else -> {
-                val errorDesc = parseErrorDescription(body)
-                if (errorDesc != null) throw APIError.Conflict(errorDesc)
-                throw APIError.ServerError(code)
-            }
-        }
-    }
-
-    private fun parseErrorDescription(body: String): String? = try {
-        JSONObject(body).optString("error_description").takeIf { it.isNotEmpty() }
-    } catch (_: Exception) {
-        null
-    }
 }
