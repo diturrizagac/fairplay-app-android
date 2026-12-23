@@ -22,6 +22,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -47,11 +50,13 @@ fun GlassTextField(
         KeyboardOptions(keyboardType = KeyboardType.Password)
     } else {
         KeyboardOptions.Default
-    }
+    },
+    trailingIcon: (@Composable () -> Unit)? = null
 ) {
     var passwordVisible by rememberSaveable(password) { mutableStateOf(false) }
-    val supportingText: (@Composable () -> Unit)? = error?.let { message -> { Text(message) } }
+    val supportingText: (@Composable () -> Unit)? = error?.let { message -> { Text(message, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) } }
 
+    val surfaceColor = materialSurfaceColor()
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
@@ -72,7 +77,7 @@ fun GlassTextField(
                 }
             }
         } else {
-            null
+            trailingIcon
         },
         isError = error != null,
         supportingText = supportingText,
@@ -85,12 +90,12 @@ fun GlassTextField(
         singleLine = true,
         textStyle = MaterialTheme.typography.bodyLarge,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = GlassFallback,
-            unfocusedContainerColor = GlassFallback,
-            errorContainerColor = GlassFallback,
-            disabledContainerColor = Color.White.copy(alpha = 0.06f),
+            focusedContainerColor = surfaceColor,
+            unfocusedContainerColor = surfaceColor,
+            errorContainerColor = surfaceColor,
+            disabledContainerColor = surfaceColor,
             focusedBorderColor = Aqua,
-            unfocusedBorderColor = Color.White.copy(alpha = 0.50f),
+            unfocusedBorderColor = Cloud.copy(alpha = 0.50f),
             errorBorderColor = RedCard,
             focusedLabelColor = Aqua,
             unfocusedLabelColor = Cloud.copy(alpha = 0.75f),

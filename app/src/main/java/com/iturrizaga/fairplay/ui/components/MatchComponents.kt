@@ -50,7 +50,7 @@ import java.util.Date
 import android.text.format.DateFormat
 
 enum class TagTone(internal val background: Color, internal val foreground: Color = Midnight) {
-    GLASS(Color.White.copy(alpha = 0.16f), Cloud),
+    GLASS(Cloud.copy(alpha = 0.09f), Cloud),
     CORAL(Coral),
     AQUA(Aqua),
     FLOODLIGHT(Floodlight),
@@ -183,18 +183,18 @@ internal fun spotsProgress(occupied: Int, capacity: Int): Float =
     if (capacity > 0) occupied.coerceIn(0, capacity).toFloat() / capacity else 0f
 
 @Composable
-fun SpotsProgressBar(occupied: Int, capacity: Int, modifier: Modifier = Modifier) {
+fun SpotsProgressBar(occupied: Int, capacity: Int, modifier: Modifier = Modifier, color: Color = Coral) {
     val progress = spotsProgress(occupied, capacity)
     val shape = ConvocadosShapes.Capsule
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(9.dp)
+            .height(8.dp)
             .clip(shape)
-            .background(Color.White.copy(alpha = 0.15f))
+            .background(Cloud.copy(alpha = 0.14f))
             .semantics { progressBarRangeInfo = ProgressBarRangeInfo(progress, 0f..1f) }
     ) {
-        Box(Modifier.fillMaxWidth(progress).fillMaxHeight().background(Coral))
+        Box(Modifier.fillMaxWidth(progress).fillMaxHeight().background(color))
     }
 }
 

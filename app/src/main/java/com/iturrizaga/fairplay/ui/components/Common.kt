@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -33,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import com.iturrizaga.fairplay.ui.theme.ConvocadosShapes
 import com.iturrizaga.fairplay.ui.theme.Dusk
@@ -62,7 +64,7 @@ fun DetailScaffold(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(64.dp)
+                        .height(56.dp)
                         .padding(horizontal = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -99,13 +101,15 @@ fun MessageState(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     actionLabel: String? = null,
-    onAction: () -> Unit = {}
+    onAction: () -> Unit = {},
+    isError: Boolean = false
 ) {
     Box(modifier.fillMaxSize().padding(ConvocadosSpacing.XLarge), contentAlignment = Alignment.Center) {
         EmptyState(
             title = title,
             subtitle = subtitle,
-            icon = Icons.Outlined.Info,
+            icon = if (isError) Icons.Outlined.ErrorOutline else Icons.Outlined.Info,
+            isError = isError,
             action = if (actionLabel != null) {
                 { SecondaryGlassButton(text = actionLabel, onClick = onAction) }
             } else {
@@ -163,4 +167,26 @@ fun ErrorText(message: String?, modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.bodySmall
         )
     }
+}
+
+/** Android alert with left-aligned copy and end-aligned text actions. */
+@Composable
+fun DesignSystemAlert(title: String, message: String, confirmLabel: String, onConfirm: () -> Unit,
+                      dismissLabel: String, onDismiss: () -> Unit, destructive: Boolean = false) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        modifier = Modifier.width(312.dp),
+        shape = ConvocadosShapes.Sheet,
+        containerColor = com.iturrizaga.fairplay.ui.theme.Night700,
+        title = { Text(title) },
+        text = { Text(message) },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = onConfirm) { Text(confirmLabel, color = if (destructive) com.iturrizaga.fairplay.ui.theme.RedCard else com.iturrizaga.fairplay.ui.theme.Aqua) } },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(dismissLabel, color = com.iturrizaga.fairplay.ui.theme.Aqua) } }
+    )
+}
+
+@androidx.compose.ui.tooling.preview.Preview(widthDp = 390, heightDp = 300)
+@Composable
+private fun DesignSystemAlertPreview() {
+    ComponentPreview { DesignSystemAlert("Title", "Message", "Confirm", {}, "Cancel", {}) }
 }

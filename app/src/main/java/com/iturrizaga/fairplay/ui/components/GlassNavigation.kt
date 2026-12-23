@@ -73,7 +73,7 @@ fun FloatingGlassTabBar(
                             .offset(x = indicatorOffset)
                             .width(tabWidth)
                             .fillMaxHeight()
-                            .background(Color.White.copy(alpha = 0.16f), shape)
+                            .background(Cloud.copy(alpha = 0.09f), shape)
                             .border(
                                 1.dp,
                                 Brush.verticalGradient(
@@ -96,7 +96,7 @@ fun FloatingGlassTabBar(
                     Column(
                         modifier = Modifier
                             .weight(1f)
-                            .heightIn(min = 56.dp)
+                            .heightIn(min = 52.dp)
                             .clip(shape)
                             .selectable(
                                 selected = selected,
@@ -132,7 +132,7 @@ fun GlassSegmentedControl(
     modifier: Modifier = Modifier
 ) {
     val shape = ConvocadosShapes.Capsule
-    GlassSurface(shape = shape, modifier = modifier.fillMaxWidth()) {
+    Box(modifier = modifier.fillMaxWidth().clip(shape).background(Cloud.copy(alpha = 0.14f))) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
