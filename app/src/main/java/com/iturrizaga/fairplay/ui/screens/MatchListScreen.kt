@@ -19,6 +19,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.SportsSoccer
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -46,6 +48,11 @@ import com.iturrizaga.fairplay.core.models.TeamResult
 import com.iturrizaga.fairplay.features.matches.MatchListAction
 import com.iturrizaga.fairplay.features.matches.MatchListFilter
 import com.iturrizaga.fairplay.features.matches.MatchListState
+import com.iturrizaga.fairplay.features.matches.MatchListPresenter
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.semantics
+import com.iturrizaga.fairplay.ui.components.SecondaryGlassButton
 import com.iturrizaga.fairplay.ui.components.AvatarData
 import com.iturrizaga.fairplay.ui.components.AvatarStack
 import com.iturrizaga.fairplay.ui.components.CreateMatchFab
@@ -79,8 +86,8 @@ fun MatchListScreen(
 
     val upcoming = state.filter == MatchListFilter.UPCOMING
     val matches = state.visibleMatches
-    val highlight = matches.firstOrNull { upcoming && it.status == MatchStatus.CREATED && !it.isFull }
-    val showFab = state.isAdmin && upcoming
+    val highlight = state.highlighted
+    val showFab = MatchListPresenter.showFab(state)
     val create = { onAction(MatchListAction.ShowCreation) }
 
     Box(modifier.fillMaxSize()) {
@@ -108,17 +115,19 @@ fun MatchListScreen(
                 )
             }
             PullToRefreshBox(
-                isRefreshing = state.isLoading && state.matches.isNotEmpty(),
+                isRefreshing = state.loadingCurrent && state.filter in state.loaded,
                 onRefresh = { onAction(MatchListAction.Refresh) },
                 modifier = Modifier.weight(1f).fillMaxWidth()
             ) {
                 when {
-                    state.isLoading && state.matches.isEmpty() -> MatchListSkeleton()
-                    state.error != null && matches.isEmpty() -> MessageState(
-                        title = stringResource(R.string.matches_load_failure),
+                    state.filter !in state.loaded && state.currentError == null -> MatchListSkeleton()
+                    state.currentError != null && state.filter !in state.loaded -> MessageState(
+                        title = stringResource(if (upcoming) R.string.matches_error_upcoming else R.string.matches_error_history),
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        subtitle = stringResource(R.string.matches_retry_detail),
                         actionLabel = stringResource(R.string.match_retry),
                         onAction = { onAction(MatchListAction.Refresh) },
-                        modifier = Modifier.verticalScroll(rememberScrollState())
+                        isError = true
                     )
                     matches.isEmpty() -> Box(
                         modifier = Modifier
@@ -127,20 +136,30 @@ fun MatchListScreen(
                             .verticalScroll(rememberScrollState()),
                         contentAlignment = Alignment.Center
                     ) {
+                        state.currentError?.let {
+                            InlineErrorBanner(
+                                title = stringResource(R.string.matches_offline),
+                                message = stringResource(R.string.matches_cached),
+                                onRetry = { onAction(MatchListAction.Refresh) },
+                                modifier = Modifier.align(Alignment.TopCenter)
+                            )
+                        }
                         val showCreate = upcoming && state.isAdmin
                         EmptyState(
                             title = stringResource(
                                 when {
-                                    !upcoming -> R.string.matches_empty_history
+                                    !upcoming -> R.string.matches_history_empty_title
                                     showCreate -> R.string.matches_empty_admin
                                     else -> R.string.matches_empty_player
                                 }
                             ),
-                            subtitle = if (showCreate) stringResource(R.string.matches_empty_admin_detail) else null,
-                            icon = Icons.Outlined.SportsSoccer,
+                            subtitle = when { showCreate -> stringResource(R.string.matches_empty_admin_detail); !upcoming -> stringResource(R.string.matches_history_empty_detail); else -> null },
+                            icon = if (upcoming) Icons.Outlined.SportsSoccer else Icons.Outlined.CalendarToday,
                             subtitleColor = Cloud.copy(alpha = 0.78f),
                             action = if (showCreate) {
-                                { PrimaryButton(stringResource(R.string.matches_create_call), create) }
+                                { PrimaryButton(stringResource(R.string.matches_create_call), create, icon = Icons.Filled.Add) }
+                            } else if (!upcoming) {
+                                { SecondaryGlassButton(stringResource(R.string.matches_view_upcoming), { onAction(MatchListAction.SetFilter(MatchListFilter.UPCOMING)) }) }
                             } else null
                         )
                     }
@@ -153,12 +172,12 @@ fun MatchListScreen(
                         ),
                         verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Small)
                     ) {
-                        state.error?.let { error -> item { InlineErrorBanner(title = error) } }
+                        state.currentError?.let { item { InlineErrorBanner(title = stringResource(R.string.matches_offline), message = stringResource(R.string.matches_cached), onRetry = { onAction(MatchListAction.Refresh) }, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) } }
+                        state.error?.let { error -> item { InlineErrorBanner(title = error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) } }
                         if (highlight != null) {
                             item(key = highlight.id) {
                                 HighlightedMatch(
                                     match = highlight,
-                                    isRegistered = highlight.id in state.registeredMatchIds,
                                     isAdmin = state.isAdmin,
                                     onAction = onAction
                                 )
@@ -166,7 +185,7 @@ fun MatchListScreen(
                         }
                         items(matches.filter { it.id != highlight?.id }, key = { it.id }) { match ->
                             if (upcoming) UpcomingMatchCard(match, state.isAdmin, onAction)
-                            else HistoryMatchCard(match, playerId, onAction)
+                            else HistoryMatchCard(match, onAction)
                         }
                     }
                 }
@@ -185,7 +204,6 @@ fun MatchListScreen(
 @Composable
 private fun HighlightedMatch(
     match: Match,
-    isRegistered: Boolean,
     isAdmin: Boolean,
     onAction: (MatchListAction) -> Unit
 ) {
@@ -204,14 +222,14 @@ private fun HighlightedMatch(
                 Box(Modifier.weight(1f)) {
                     StatusBadge(stringResource(R.string.matches_open_call), TagTone.CORAL)
                 }
-                StatusBadge(stringResource(R.string.matches_spots_left, match.maxPlayers - match.registeredCount), TagTone.FLOODLIGHT)
+                StatusBadge(stringResource(MatchListPresenter.highlightSpotsLabel(match), match.spotsLeft), TagTone.FLOODLIGHT)
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(formatCallDate(match.date), style = MaterialTheme.typography.headlineLarge, modifier = Modifier.weight(1f))
                 if (isAdmin) MatchActions(match, onAction)
             }
             Text(
-                stringResource(R.string.matches_match_metadata, match.location, stringResource(match.matchType.nameRes)),
+                match.payment?.let { stringResource(R.string.matches_metadata_fee, match.location, stringResource(match.matchType.nameRes), it.feePerPlayerCents / 100.0) } ?: stringResource(R.string.matches_match_metadata, match.location, stringResource(match.matchType.nameRes)),
                 color = Cloud.copy(alpha = 0.78f),
                 style = MaterialTheme.typography.bodyMedium
             )
@@ -238,7 +256,7 @@ private fun HighlightedMatch(
             }
             SpotsProgressBar(match.registeredCount, match.maxPlayers)
             PrimaryButton(
-                text = stringResource(if (isRegistered) R.string.matches_already_registered else R.string.matches_join),
+                text = stringResource(MatchListPresenter.registrationLabel(match)),
                 onClick = open,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -264,11 +282,8 @@ private fun UpcomingMatchCard(match: Match, isAdmin: Boolean, onAction: (MatchLi
                     style = MaterialTheme.typography.bodySmall
                 )
             }
-            val (label, tone) = when {
-                match.status == MatchStatus.READY -> R.string.match_status_ready to TagTone.FLOODLIGHT
-                match.isFull -> R.string.matches_full to TagTone.CLOUD
-                else -> R.string.matches_open to TagTone.AQUA
-            }
+            val label = MatchListPresenter.availabilityLabel(match)
+            val tone = if (match.spotsLeft <= 0) TagTone.CLOUD else TagTone.AQUA
             StatusBadge(stringResource(label), tone, Modifier.widthIn(max = 110.dp))
             if (isAdmin) MatchActions(match, onAction)
         }
@@ -276,10 +291,8 @@ private fun UpcomingMatchCard(match: Match, isAdmin: Boolean, onAction: (MatchLi
 }
 
 @Composable
-private fun HistoryMatchCard(match: Match, playerId: String?, onAction: (MatchListAction) -> Unit) {
-    val result = playerId?.let { id ->
-        match.teams.firstOrNull { team -> team.members.any { it.playerId == id } }?.result
-    }
+private fun HistoryMatchCard(match: Match, onAction: (MatchListAction) -> Unit) {
+    val result = match.viewer.result
     GlassCard(
         Modifier.fillMaxWidth().clickable { onAction(MatchListAction.ShowRegistration(match)) }
     ) {
@@ -292,13 +305,13 @@ private fun HistoryMatchCard(match: Match, playerId: String?, onAction: (MatchLi
                     Text(formatCallDate(match.date, includeTime = false), style = MaterialTheme.typography.titleLarge)
                     Text(match.location, color = Cloud.copy(alpha = 0.78f), style = MaterialTheme.typography.bodyMedium)
                 }
-                val outcome = when (result) {
-                    TeamResult.WIN -> R.string.matches_win to TagTone.AQUA
-                    TeamResult.DRAW -> R.string.matches_draw to TagTone.FLOODLIGHT
-                    TeamResult.LOSS -> R.string.matches_loss to TagTone.ERROR
+                val tone = when (result) {
+                    TeamResult.WIN -> TagTone.AQUA
+                    TeamResult.DRAW -> TagTone.FLOODLIGHT
+                    TeamResult.LOSS -> TagTone.ERROR
                     null -> null
                 }
-                outcome?.let { (label, tone) -> StatusBadge(stringResource(label), tone) }
+                MatchListPresenter.resultLabel(match)?.let { label -> StatusBadge(stringResource(label), tone!!) }
             }
             MatchScore(match.teams)
         }

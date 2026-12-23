@@ -2,11 +2,19 @@ package com.iturrizaga.fairplay.features.matches
 
 fun matchListReducer(state: MatchListState, action: MatchListAction): MatchListState = when (action) {
     is MatchListAction.Reset             -> MatchListState()
-    is MatchListAction.OnTask            -> if (state.matches.isEmpty()) state.copy(isLoading = true, error = null) else state
-    is MatchListAction.Refresh           -> state.copy(isLoading = true, error = null)
-    is MatchListAction.FetchSuccess      ->
-        state.copy(matches = action.matches, isLoading = false, error = null).syncingRegistrations(action.matches)
-    is MatchListAction.FetchFailure      -> state.copy(isLoading = false, error = action.error)
+    is MatchListAction.OnTask, is MatchListAction.Refresh -> state
+    is MatchListAction.BeginFetch -> if (action.filter in state.pending) state else state.copy(
+        pending = state.pending + (action.filter to action), errors = state.errors - action.filter, isLoading = true
+    )
+    is MatchListAction.FetchSuccess -> {
+        val incomingIds = action.matches.map { it.id }.toSet()
+        val retained = state.matches.filterNot { it.id in incomingIds || if (action.filter == MatchListFilter.UPCOMING) it.isUpcoming else it.status == com.iturrizaga.fairplay.core.models.MatchStatus.FINISHED }
+        state.copy(matches = retained + action.matches, loaded = state.loaded + action.filter,
+            pending = state.pending - action.filter, errors = state.errors - action.filter,
+            isLoading = (state.pending - action.filter).isNotEmpty(), error = null).syncingRegistrations(action.matches)
+    }
+    is MatchListAction.FetchFailure -> state.copy(pending = state.pending - action.filter,
+        errors = state.errors + (action.filter to action.error), isLoading = (state.pending - action.filter).isNotEmpty())
     is MatchListAction.MarkRegistered    -> state.copy(registeredMatchIds = state.registeredMatchIds + action.matchId)
     is MatchListAction.Unregister        -> state.copy(registeredMatchIds = state.registeredMatchIds - action.matchId)
     is MatchListAction.UnregisterFailure ->

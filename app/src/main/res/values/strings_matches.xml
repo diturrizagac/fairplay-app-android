@@ -1,2 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <string name="matches_error_upcoming">Could not load your matches</string>
+    <string name="matches_error_history">Could not load your history</string>
+    <string name="matches_history_empty_title">You have no played matches yet</string>
+    <string name="matches_history_empty_detail">When your first match ends, its result will appear here.</string>
+    <string name="matches_view_upcoming">View upcoming</string>
+    <string name="matches_offline">No connection</string>
+    <string name="matches_cached">Showing the last results you loaded.</string>
+    <string name="matches_complete">FULL</string>
+    <string name="matches_metadata_fee">%1$s · %2$s · S/ %3$.2f each</string>
+    <string name="matches_retry_detail">Check your connection and try again.</string>
+</resources>

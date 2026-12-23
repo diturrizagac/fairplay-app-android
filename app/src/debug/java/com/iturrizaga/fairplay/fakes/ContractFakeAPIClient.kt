@@ -40,7 +40,13 @@ class ContractFakeAPIClient(val backend: ContractFakeBackend = ContractFakeBacke
         return "player-new"
     }
     override suspend fun fetchPlayers(): List<Player> = backend.players.toList()
-    override suspend fun fetchMatches(): List<Match> = backend.matches.values.toList()
+    override suspend fun fetchMatches(scope: String?): List<Match> = backend.matches.values.toList().let { matches ->
+        when (scope) {
+            "upcoming" -> matches.filter { it.isUpcoming }.sortedBy { it.date }
+            "history" -> matches.filter { it.status == com.iturrizaga.fairplay.core.models.MatchStatus.FINISHED }.sortedByDescending { it.date }
+            else -> matches.sortedBy { it.date }
+        }
+    }
     override suspend fun getMatch(matchId: String): Match = backend.matches[matchId] ?: throw APIError.NotFound()
     override suspend fun fetchMatchBySlug(slug: String): Match = backend.matches.values.firstOrNull { it.slug == slug } ?: throw APIError.NotFound()
     override suspend fun createMatch(name: String, date: Long, location: String, matchType: MatchType, numTeams: Int): Match {
