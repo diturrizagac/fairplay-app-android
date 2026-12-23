@@ -1,0 +1,26 @@
+<resources>
+    <string name="matches_greeting">Hola, %1$s</string>
+    <string name="matches_open_call">CONVOCATORIA ABIERTA</string>
+    <string name="matches_open">Abierto</string>
+    <string name="matches_full">Completo</string>
+    <string name="matches_spots_left">Faltan %1$d</string>
+    <string name="matches_spots_ratio">%1$d/%2$d</string>
+    <string name="matches_avatar_overflow">+%1$d</string>
+    <string name="matches_avatar_overflow_description">%1$d jugadores más</string>
+    <string name="matches_already_registered">Ya estoy convocado ✓</string>
+    <string name="matches_join">Anotarme</string>
+    <string name="matches_empty_admin">Aún no hay partidos</string>
+    <string name="matches_empty_player">Aún no hay convocatorias.</string>
+    <string name="matches_empty_history">Aún no hay partidos jugados.</string>
+    <string name="matches_empty_admin_detail">Crea una convocatoria y compártela por WhatsApp. En minutos tendrás equipo.</string>
+    <string name="matches_create_call">Crear convocatoria</string>
+    <string name="matches_load_failure">No pudimos cargar los partidos</string>
+    <string name="matches_win">Ganaste</string>
+    <string name="matches_draw">Empate</string>
+    <string name="matches_loss">Perdiste</string>
+    <string name="matches_score_pair">%1$d – %2$d</string>
+    <string name="matches_team_score">%1$s %2$d</string>
+    <string name="matches_actions">Acciones del partido</string>
+    <string name="matches_match_metadata">%1$s · %2$s</string>
+    <string name="matches_registered_check">Convocado</string>
+</resources>

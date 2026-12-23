@@ -1,0 +1,19 @@
+<resources>
+    <string name="call_title">Convocatoria</string>
+    <string name="call_open">ABIERTA</string>
+    <string name="call_full">COMPLETA</string>
+    <string name="call_roster">Convocados</string>
+    <string name="call_organizer">Organizador</string>
+    <string name="call_confirmed_count">%1$d de %2$d confirmados</string>
+    <string name="call_you">Tú</string>
+    <string name="call_player_level">%1$s · nivel %2$s</string>
+    <string name="call_join">Anotarme al partido</string>
+    <string name="call_confirm">¿Te anotas?</string>
+    <string name="call_confirm_join">Sí, anotarme</string>
+    <string name="call_confirm_cancel">Ahora no</string>
+    <string name="call_unregister_link">¿No puedes ir? Darte de baja</string>
+    <string name="call_unregister_title">¿Darte de baja?</string>
+    <string name="call_unregister_body">Liberarás tu cupo del %1$s. Podrás volver a anotarte si sigue habiendo lugar.</string>
+    <string name="call_unregister_confirm">Darme de baja</string>
+    <string name="call_match_full">Partido completo</string>
+</resources>

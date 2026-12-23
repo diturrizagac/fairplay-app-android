@@ -1,114 +1,388 @@
 package com.iturrizaga.fairplay.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.Place
+import androidx.compose.material.icons.outlined.SportsSoccer
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.iturrizaga.fairplay.R
+import com.iturrizaga.fairplay.core.models.Match
 import com.iturrizaga.fairplay.core.models.MatchStatus
 import com.iturrizaga.fairplay.core.models.displayName
 import com.iturrizaga.fairplay.features.matchregistration.MatchRegistrationAction
 import com.iturrizaga.fairplay.features.matchregistration.MatchRegistrationState
+import com.iturrizaga.fairplay.ui.components.Avatar
 import com.iturrizaga.fairplay.ui.components.DetailScaffold
-import com.iturrizaga.fairplay.ui.components.ErrorText
-import com.iturrizaga.fairplay.ui.components.StatusChip
-import com.iturrizaga.fairplay.ui.components.formatMatchDate
-import com.iturrizaga.fairplay.ui.components.formatPerformance
 import com.iturrizaga.fairplay.ui.components.GlassCard
+import com.iturrizaga.fairplay.ui.components.GlassDialog
+import com.iturrizaga.fairplay.ui.components.MatchScore
 import com.iturrizaga.fairplay.ui.components.InlineErrorBanner
 import com.iturrizaga.fairplay.ui.components.PrimaryButton
-import com.iturrizaga.fairplay.ui.components.SecondaryGlassButton
 import com.iturrizaga.fairplay.ui.components.SectionHeader
 import com.iturrizaga.fairplay.ui.components.SpotsProgressBar
-import com.iturrizaga.fairplay.ui.components.StatRow
+import com.iturrizaga.fairplay.ui.components.StatusBadge
+import com.iturrizaga.fairplay.ui.components.TagTone
+import com.iturrizaga.fairplay.ui.components.formatCallDate
+import com.iturrizaga.fairplay.ui.components.formatPerformance
+import com.iturrizaga.fairplay.ui.components.rosterAvatar
 import com.iturrizaga.fairplay.ui.theme.Aqua
 import com.iturrizaga.fairplay.ui.theme.Cloud
+import com.iturrizaga.fairplay.ui.theme.ConvocadosShapes
+import com.iturrizaga.fairplay.ui.theme.ConvocadosSpacing
+import com.iturrizaga.fairplay.ui.theme.Coral
+import com.iturrizaga.fairplay.ui.theme.Dusk
 import com.iturrizaga.fairplay.ui.theme.RedCard
 
 @Composable
 fun MatchRegistrationScreen(
     state: MatchRegistrationState,
     isRegistered: Boolean,
-    onAction: (MatchRegistrationAction) -> Unit
+    onAction: (MatchRegistrationAction) -> Unit,
+    currentMatch: Match? = state.match,
+    currentUserId: String? = null,
+    onArrangeTeams: (() -> Unit)? = null,
+    onUnregister: (() -> Unit)? = null
 ) {
-    val match = state.match ?: return
-    DetailScaffold(title = match.name, onBack = { onAction(MatchRegistrationAction.Cancel) }) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            StatusChip(match.status)
-            Text(formatMatchDate(match.date), style = MaterialTheme.typography.headlineSmall, color = Cloud)
-            GlassCard(Modifier.fillMaxWidth()) {
-                Column {
-                    StatRow(stringResource(R.string.match_creation_location_section), match.location)
-                    StatRow(stringResource(R.string.match_creation_type_section), stringResource(match.matchType.nameRes))
-                    StatRow(
-                        stringResource(R.string.match_creation_players_section),
-                        "${match.registeredCount}/${match.maxPlayers}",
-                        showDivider = false
-                    )
-                }
-            }
-            SpotsProgressBar(occupied = match.registeredCount, capacity = match.maxPlayers)
+    val match = currentMatch ?: return
+    val registrationOpen = match.status == MatchStatus.CREATED
+    val canUnregister = isRegistered && registrationOpen && onUnregister != null
+    val canJoin = registrationOpen && !match.isFull && !isRegistered
+    var showConfirmation by rememberSaveable(match.id) { mutableStateOf(false) }
+    var showUnregister by rememberSaveable(match.id) { mutableStateOf(false) }
 
-            SectionHeader(stringResource(R.string.match_registration_roster, match.registeredCount, match.maxPlayers))
-            if (match.registeredPlayers.isNotEmpty()) {
-                GlassCard(Modifier.fillMaxWidth()) {
-                    Column {
-                        match.registeredPlayers.forEachIndexed { index, player ->
-                            StatRow(
-                                label = player.name,
-                                value = "${player.position.displayName()} · ${formatPerformance(player.performance)}",
-                                showDivider = index < match.registeredPlayers.lastIndex
-                            )
-                        }
+    DetailScaffold(
+        title = stringResource(R.string.call_title),
+        onBack = { onAction(MatchRegistrationAction.Cancel) },
+        titleStyle = MaterialTheme.typography.titleLarge,
+        bottomBar = {
+            if (canJoin || canUnregister) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(
+                        horizontal = ConvocadosSpacing.XLarge,
+                        vertical = ConvocadosSpacing.Small
+                    )
+                ) {
+                    if (canJoin) {
+                        PrimaryButton(
+                            text = stringResource(R.string.call_join),
+                            onClick = { showConfirmation = true },
+                            enabled = !state.isConfirming,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    } else {
+                        PrimaryButton(
+                            text = stringResource(R.string.matches_already_registered),
+                            onClick = { showUnregister = true },
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
                 }
             }
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier.fillMaxSize()
+                .padding(padding).consumeWindowInsets(padding)
+                .verticalScroll(rememberScrollState()).padding(ConvocadosSpacing.XLarge),
+            verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Medium)
+        ) {
+            MatchCallCard(match)
+            if (registrationOpen && onArrangeTeams != null) {
+                OrganizerSection(match, onArrangeTeams)
+            }
+            if (match.registeredPlayers.isNotEmpty()) {
+                RegisteredRoster(match, currentUserId)
+            }
+            if (match.status == MatchStatus.FINISHED) {
+                MatchScore(match.teams)
+            }
+            if (canUnregister) {
+                TextButton(onClick = { showUnregister = true }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                    Text(stringResource(R.string.call_unregister_link), color = RedCard)
+                }
+            } else if (registrationOpen && match.isFull && !isRegistered) {
+                Text(stringResource(R.string.call_match_full), style = MaterialTheme.typography.titleSmall, color = RedCard)
+            }
+            if (!showConfirmation) {
+                state.error?.let { InlineErrorBanner(title = it) }
+            }
+        }
+    }
 
-            when {
-                isRegistered -> Text(stringResource(R.string.match_registration_already), color = Aqua)
-                match.status != MatchStatus.CREATED -> Text(stringResource(R.string.match_registration_closed), color = Cloud.copy(alpha = 0.62f))
-                match.isFull -> Text(stringResource(R.string.match_full), color = RedCard)
-                else -> {
+    if (showConfirmation && (canJoin || state.isConfirming)) {
+        ConfirmRegistrationSheet(
+            match = match,
+            state = state,
+            onConfirm = { onAction(MatchRegistrationAction.Confirm) },
+            onDismiss = { showConfirmation = false }
+        )
+    }
+    if (showUnregister && canUnregister) {
+        UnregisterDialog(
+            match = match,
+            onDismiss = { showUnregister = false },
+            onConfirm = {
+                showUnregister = false
+                onUnregister()
+            }
+        )
+    }
+}
+
+@Composable
+private fun MatchCallCard(match: Match) {
+    GlassCard(Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(ConvocadosSpacing.Medium),
+            verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Small)
+        ) {
+            val (status, tone) = when (match.status) {
+                MatchStatus.CREATED -> if (match.isFull) R.string.call_full to TagTone.GLASS else R.string.call_open to TagTone.CORAL
+                MatchStatus.READY -> R.string.match_status_ready to TagTone.FLOODLIGHT
+                MatchStatus.FINISHED -> R.string.match_status_finished to TagTone.GLASS
+            }
+            val ratio = stringResource(R.string.matches_spots_ratio, match.registeredCount, match.maxPlayers)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                StatusBadge(stringResource(status), tone)
+                if (match.status == MatchStatus.CREATED && !match.isFull) {
+                    StatusBadge(
+                        stringResource(R.string.matches_spots_left, match.maxPlayers - match.registeredCount),
+                        TagTone.FLOODLIGHT
+                    )
+                } else if (match.isFull) {
+                    StatusBadge(ratio, TagTone.GLASS)
+                }
+            }
+            Text(formatCallDate(match.date), style = MaterialTheme.typography.headlineLarge)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XSmall),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(Icons.Outlined.Place, contentDescription = null, tint = Cloud.copy(alpha = 0.78f), modifier = Modifier.size(18.dp))
+                Text(
+                    stringResource(R.string.matches_match_metadata, match.location, stringResource(match.matchType.nameRes)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Cloud.copy(alpha = 0.78f)
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(stringResource(R.string.call_roster), style = MaterialTheme.typography.titleSmall)
+                Text(ratio, style = MaterialTheme.typography.titleMedium)
+            }
+            SpotsProgressBar(match.registeredCount, match.maxPlayers)
+        }
+    }
+}
+
+@Composable
+private fun OrganizerSection(match: Match, onArrangeTeams: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XSmall)) {
+        SectionHeader(stringResource(R.string.call_organizer))
+        GlassCard(Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .heightIn(min = ConvocadosSpacing.XLarge * 2)
+                    .clip(ConvocadosShapes.Card)
+                    .clickable(enabled = match.isFull, role = Role.Button, onClick = onArrangeTeams)
+                    .padding(ConvocadosSpacing.Medium),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Small)
+            ) {
+                Icon(Icons.Outlined.Groups, contentDescription = null, tint = Coral)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XxSmall)) {
+                    Text(stringResource(R.string.match_arrange_teams), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        stringResource(R.string.match_registration_subtitle),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Cloud.copy(alpha = 0.62f)
-                    )
-                    state.error?.let { InlineErrorBanner(title = it) }
-                    PrimaryButton(
-                        text = stringResource(R.string.match_registration_confirm),
-                        onClick = { onAction(MatchRegistrationAction.Confirm) },
-                        loading = state.isConfirming,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    SecondaryGlassButton(
-                        text = stringResource(R.string.match_registration_cancel),
-                        onClick = { onAction(MatchRegistrationAction.Cancel) },
-                        modifier = Modifier.fillMaxWidth()
+                        stringResource(R.string.call_confirmed_count, match.registeredCount, match.maxPlayers),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Cloud.copy(alpha = 0.78f)
                     )
                 }
+                Icon(
+                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = Cloud.copy(alpha = if (match.isFull) 1f else 0.45f)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RegisteredRoster(match: Match, currentUserId: String?) {
+    Column(verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XSmall)) {
+        SectionHeader(stringResource(R.string.call_roster))
+        GlassCard(Modifier.fillMaxWidth()) {
+            Column {
+                match.registeredPlayers.forEachIndexed { index, player ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(
+                            horizontal = ConvocadosSpacing.Medium,
+                            vertical = ConvocadosSpacing.Small
+                        ),
+                        horizontalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Small),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Avatar(rosterAvatar(player.name, index).copy(contentDescription = null))
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XxSmall)
+                        ) {
+                            Text(player.name, style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                stringResource(
+                                    R.string.call_player_level,
+                                    player.position.displayName(),
+                                    formatPerformance(player.performance)
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Cloud.copy(alpha = 0.78f)
+                            )
+                        }
+                        if (player.userId == currentUserId) {
+                            StatusBadge(stringResource(R.string.call_you), TagTone.AQUA)
+                        }
+                        Icon(
+                            Icons.Filled.Check,
+                            contentDescription = stringResource(R.string.matches_registered_check),
+                            tint = Aqua
+                        )
+                    }
+                    if (index < match.registeredPlayers.lastIndex) {
+                        HorizontalDivider(color = Cloud.copy(alpha = 0.16f))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ConfirmRegistrationSheet(
+    match: Match,
+    state: MatchRegistrationState,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val isConfirming by rememberUpdatedState(state.isConfirming)
+    val sheetState = rememberModalBottomSheetState(
+        skipPartiallyExpanded = true,
+        confirmValueChange = { !isConfirming }
+    )
+    ModalBottomSheet(
+        onDismissRequest = { if (!state.isConfirming) onDismiss() },
+        sheetState = sheetState,
+        containerColor = Dusk,
+        shape = ConvocadosShapes.Sheet
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(
+                start = ConvocadosSpacing.XLarge,
+                end = ConvocadosSpacing.XLarge,
+                bottom = ConvocadosSpacing.Medium
+            ),
+            verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Small)
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Small),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier.size(48.dp).background(Coral.copy(alpha = 0.18f), ConvocadosShapes.Capsule),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Outlined.SportsSoccer, contentDescription = null, tint = Coral)
+                }
+                Column {
+                    Text(stringResource(R.string.call_confirm), style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        stringResource(R.string.matches_match_metadata, formatCallDate(match.date), match.location),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Cloud.copy(alpha = 0.78f)
+                    )
+                }
+            }
+            state.error?.let { InlineErrorBanner(title = it) }
+            Spacer(Modifier.padding(top = ConvocadosSpacing.XxSmall))
+            PrimaryButton(
+                text = stringResource(R.string.call_confirm_join),
+                onClick = onConfirm,
+                icon = Icons.Filled.Check,
+                enabled = !state.isConfirming,
+                loading = state.isConfirming,
+                modifier = Modifier.fillMaxWidth()
+            )
+            TextButton(
+                onClick = onDismiss,
+                enabled = !state.isConfirming,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            ) {
+                Text(
+                    stringResource(R.string.call_confirm_cancel),
+                    color = if (state.isConfirming) Cloud.copy(alpha = 0.45f) else Aqua
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun UnregisterDialog(match: Match, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    GlassDialog(onDismiss) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(ConvocadosSpacing.XLarge),
+            verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.Small)
+        ) {
+            Text(stringResource(R.string.call_unregister_title), style = MaterialTheme.typography.headlineMedium)
+            Text(
+                stringResource(R.string.call_unregister_body, formatCallDate(match.date, capitalize = false)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Cloud.copy(alpha = 0.85f)
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel), color = Cloud) }
+                TextButton(onClick = onConfirm) { Text(stringResource(R.string.call_unregister_confirm), color = RedCard) }
             }
         }
     }
