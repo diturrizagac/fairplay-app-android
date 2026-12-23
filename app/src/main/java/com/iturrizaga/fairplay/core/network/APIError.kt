@@ -4,7 +4,8 @@ sealed class APIError(message: String) : Exception(message) {
     class Unauthorized : APIError("Sesión expirada. Inicia sesión nuevamente.")
     class InvalidPassword : APIError("Contraseña incorrecta.")
     class NotFound : APIError("El recurso no fue encontrado.")
-    class Conflict(message: String) : APIError(message)
+    /** Any rejected request with an error body. [code] is the contract's `error_code`; branch on it, never on the text. */
+    class Conflict(message: String, val code: String? = null) : APIError(message)
     class ServerError(code: Int) : APIError("Error del servidor ($code).")
     class NetworkFailure(cause: Exception) : APIError(cause.message ?: "Error de red.")
     class DecodingFailed : APIError("Error al procesar la respuesta del servidor.")

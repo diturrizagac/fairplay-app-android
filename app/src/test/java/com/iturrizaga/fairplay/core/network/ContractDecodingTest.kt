@@ -32,6 +32,23 @@ class ContractDecodingTest {
         assertNull(old.payment)
     }
 
+    @Test fun errorBodyKeepsItsCode() {
+        val body = """{ "http_status": 409, "error_code": "MATCH_FULL", "error_description": "El partido está lleno" }"""
+        val error = assertThrows(APIError.Conflict::class.java) {
+            HttpTransport(AppEnvironment.LOCAL).validate(409, body, reportUnauthorized = false)
+        }
+        assertEquals("MATCH_FULL", error.code)
+        assertEquals("El partido está lleno", error.message)
+    }
+
+    @Test fun onlyMissingResourcesBecomeNotFound() {
+        val transport = HttpTransport(AppEnvironment.LOCAL)
+        fun body(code: String) = """{ "http_status": 404, "error_code": "$code", "error_description": "x" }"""
+        assertThrows(APIError.NotFound::class.java) { transport.validate(404, body("MATCH_NOT_FOUND"), false) }
+        val error = assertThrows(APIError.Conflict::class.java) { transport.validate(404, body("NOT_REGISTERED"), false) }
+        assertEquals("NOT_REGISTERED", error.code)
+    }
+
     @Test fun playerAdditionsAndLegacyDefault() {
         val json = JSONObject("""{ "id":"p1", "user_id":"u1", "name":"Diego", "position":"forward", "secondary_position":null, "wins":2, "losses":1, "total_games":3, "goals_scored":4, "performance":82.0, "age":30, "photo_url":null, "win_rate_percent":67 }""")
         assertEquals(67, client.run { json.toPlayer() }!!.winRatePercent)
