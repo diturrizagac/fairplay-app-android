@@ -21,7 +21,45 @@ class FakeSessionStore(var token: String? = null) : SessionStore {
     override fun clear() { token = null }
 }
 
-class FakeAPIClient : APIClient {
+class FakeAPIClient private constructor(private val core: FakeCoreAPI) : APIClient,
+    com.iturrizaga.fairplay.core.network.CoreAPI by core,
+    com.iturrizaga.fairplay.core.network.passwordrecovery.PasswordRecoveryAPI by FakePasswordRecoveryAPI(),
+    com.iturrizaga.fairplay.core.network.matchlink.MatchLinkAPI by FakeMatchLinkAPI(),
+    com.iturrizaga.fairplay.core.network.teams.TeamsAPI by FakeTeamsAPI(),
+    com.iturrizaga.fairplay.core.network.payments.PaymentsAPI by FakePaymentsAPI(),
+    com.iturrizaga.fairplay.core.network.waitlist.WaitlistAPI by FakeWaitlistAPI(),
+    com.iturrizaga.fairplay.core.network.config.ConfigAPI by FakeConfigAPI() {
+    constructor() : this(FakeCoreAPI())
+    var currentUserResult: Result<AuthUser>
+        get() = core.currentUserResult
+        set(value) { core.currentUserResult = value }
+    var getMatchResult: Result<Match>
+        get() = core.getMatchResult
+        set(value) { core.getMatchResult = value }
+    var logoutCalled: Boolean
+        get() = core.logoutCalled
+        set(value) { core.logoutCalled = value }
+    var deleteAccountResult: Result<Unit>
+        get() = core.deleteAccountResult
+        set(value) { core.deleteAccountResult = value }
+    var deletedWithPassword: String?
+        get() = core.deletedWithPassword
+        set(value) { core.deletedWithPassword = value }
+    var unregisteredMatchId: String?
+        get() = core.unregisteredMatchId
+        set(value) { core.unregisteredMatchId = value }
+    var cancelledMatchId: String?
+        get() = core.cancelledMatchId
+        set(value) { core.cancelledMatchId = value }
+    var cancelMatchResult: Result<Match>
+        get() = core.cancelMatchResult
+        set(value) { core.cancelMatchResult = value }
+    var finishedWith: List<FinishTeamInput>?
+        get() = core.finishedWith
+        set(value) { core.finishedWith = value }
+}
+
+private class FakeCoreAPI : com.iturrizaga.fairplay.core.network.CoreAPI {
     override var token: String? = null
     override val unauthorizedEvents: Flow<Unit> = emptyFlow()
 

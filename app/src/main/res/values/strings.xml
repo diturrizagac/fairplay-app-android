@@ -158,4 +158,6 @@
     <string name="player_secondary_position">Secondary position</string>
     <string name="profile_admin_badge">Admin</string>
     <string name="profile_no_stats">Your stats will appear here once you have a player profile.</string>
+    <string name="match_status_cancelled">Cancelled</string>
+    <string name="match_status_unknown">Unknown</string>
 </resources>

@@ -125,6 +125,7 @@ fun StatusChip(status: MatchStatus) {
         MatchStatus.CREATED -> TagTone.AQUA
         MatchStatus.READY -> TagTone.FLOODLIGHT
         MatchStatus.FINISHED -> TagTone.CLOUD
+        MatchStatus.CANCELLED, MatchStatus.UNKNOWN -> TagTone.CLOUD
     }
     StatusBadge(text = stringResource(status.nameRes), tone = tone)
 }

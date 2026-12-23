@@ -1,0 +1,88 @@
+package com.iturrizaga.fairplay.core.network
+
+import com.iturrizaga.fairplay.core.localization.Language
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+
+class HttpTransport(environment: AppEnvironment, private val languageProvider: () -> Language = { Language.ENGLISH }) {
+    var token: String? = null
+    private val _unauthorizedEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val unauthorizedEvents: Flow<Unit> = _unauthorizedEvents.asSharedFlow()
+    private val baseUrl = environment.baseUrl
+
+    // MARK: - HTTP
+
+    internal fun getObject(path: String): JSONObject = JSONObject(send("GET", path))
+
+    internal fun getArray(path: String): JSONArray = JSONArray(send("GET", path))
+
+    internal fun postObject(path: String, body: JSONObject?, authorized: Boolean = true): JSONObject =
+        JSONObject(send("POST", path, body, authorized))
+
+    internal fun postVoid(path: String) {
+        send("POST", path)
+    }
+
+    internal fun deleteRequest(path: String) {
+        send("DELETE", path)
+    }
+
+    internal fun send(
+        method: String,
+        path: String,
+        body: JSONObject? = null,
+        authorized: Boolean = true,
+        reportUnauthorized: Boolean = true
+    ): String {
+        val conn = URL(baseUrl + path).openConnection() as HttpURLConnection
+        try {
+            conn.requestMethod = method
+            conn.setRequestProperty("Content-Type", "application/json")
+            conn.setRequestProperty("Accept", "application/json")
+            conn.setRequestProperty("Accept-Language", languageProvider().code)
+            if (authorized) token?.let { conn.setRequestProperty("Authorization", "Bearer $it") }
+            conn.connectTimeout = 10_000
+            conn.readTimeout = 10_000
+            val bodyStr = body?.toString()
+            NetworkLogger.logRequest(method, conn.url.toString(), conn.requestProperties.mapValues { it.value.joinToString() }, bodyStr)
+            if (bodyStr != null) {
+                conn.doOutput = true
+                conn.outputStream.bufferedWriter().use { it.write(bodyStr) }
+            }
+            val code = conn.responseCode
+            val response = (if (code in 200..299) conn.inputStream else conn.errorStream)
+                ?.bufferedReader()?.readText() ?: ""
+            NetworkLogger.logResponse(code, conn.url.toString(), response)
+            validate(code, response, reportUnauthorized = reportUnauthorized && authorized && token != null)
+            return response
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    internal fun validate(code: Int, body: String, reportUnauthorized: Boolean) {
+        if (code in 200..299) return
+        when (code) {
+            401 -> {
+                if (reportUnauthorized) _unauthorizedEvents.tryEmit(Unit)
+                throw APIError.Unauthorized()
+            }
+            else -> {
+                val errorDesc = parseErrorDescription(body)
+                if (errorDesc != null) throw APIError.Conflict(errorDesc)
+                throw APIError.ServerError(code)
+            }
+        }
+    }
+
+    internal fun parseErrorDescription(body: String): String? = try {
+        JSONObject(body).optString("error_description").takeIf { it.isNotEmpty() }
+    } catch (_: Exception) {
+        null
+    }
+}

@@ -177,6 +177,7 @@ private fun MatchCallCard(match: Match) {
                 MatchStatus.CREATED -> if (match.isFull) R.string.call_full to TagTone.GLASS else R.string.call_open to TagTone.CORAL
                 MatchStatus.READY -> R.string.match_status_ready to TagTone.FLOODLIGHT
                 MatchStatus.FINISHED -> R.string.match_status_finished to TagTone.GLASS
+                MatchStatus.CANCELLED, MatchStatus.UNKNOWN -> match.status.nameRes to TagTone.GLASS
             }
             val ratio = stringResource(R.string.matches_spots_ratio, match.registeredCount, match.maxPlayers)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
