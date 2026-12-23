@@ -6,7 +6,10 @@ enum class MatchListFilter { UPCOMING, HISTORY }
 
 data class MatchListState(
     val matches: List<Match> = emptyList(),
-    val isLoading: Boolean = true,
+    val isLoading: Boolean = false,
+    val loaded: Set<MatchListFilter> = emptySet(),
+    val pending: Map<MatchListFilter, MatchListAction.BeginFetch> = emptyMap(),
+    val errors: Map<MatchListFilter, String> = emptyMap(),
     val error: String? = null,
     val registeredMatchIds: Set<String> = emptySet(),
     val filter: MatchListFilter = MatchListFilter.UPCOMING,
@@ -18,8 +21,12 @@ data class MatchListState(
     val visibleMatches: List<Match>
         get() = when (filter) {
             MatchListFilter.UPCOMING -> matches.filter { it.isUpcoming }.sortedBy { it.date }
-            MatchListFilter.HISTORY -> matches.filter { it.status == com.iturrizaga.fairplay.core.models.MatchStatus.FINISHED }.sortedByDescending { it.finishedAt ?: it.date }
+            MatchListFilter.HISTORY -> matches.filter { it.status == com.iturrizaga.fairplay.core.models.MatchStatus.FINISHED }.sortedByDescending { it.date }
         }
+
+    val highlighted: Match? get() = if (filter == MatchListFilter.UPCOMING) visibleMatches.firstOrNull { it.spotsLeft > 0 } ?: visibleMatches.firstOrNull() else null
+    val loadingCurrent: Boolean get() = filter in pending
+    val currentError: String? get() = errors[filter]
 
     /** Registration comes from each match's roster, so it survives restarts. */
     fun syncingRegistrations(updated: List<Match>): MatchListState {

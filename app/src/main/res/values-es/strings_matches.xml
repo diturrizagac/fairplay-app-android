@@ -1,2 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <string name="matches_error_upcoming">No pudimos cargar tus partidos</string>
+    <string name="matches_error_history">No pudimos cargar tu historial</string>
+    <string name="matches_history_empty_title">Aún no tienes partidos jugados</string>
+    <string name="matches_history_empty_detail">Cuando se cierre tu primer partido verás aquí el resultado.</string>
+    <string name="matches_view_upcoming">Ver próximos</string>
+    <string name="matches_offline">Sin conexión</string>
+    <string name="matches_cached">Mostramos lo último que cargaste.</string>
+    <string name="matches_complete">COMPLETA</string>
+    <string name="matches_metadata_fee">%1$s · %2$s · S/ %3$.2f c/u</string>
+    <string name="matches_retry_detail">Revisa tu conexión e inténtalo de nuevo.</string>
+</resources>

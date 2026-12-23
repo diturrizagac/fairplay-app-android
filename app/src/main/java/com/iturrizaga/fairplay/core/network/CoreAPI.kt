@@ -33,7 +33,7 @@ interface CoreAPI {
     suspend fun fetchPlayers(): List<Player>
 
     // Matches
-    suspend fun fetchMatches(): List<Match>
+    suspend fun fetchMatches(scope: String? = null): List<Match>
     suspend fun getMatch(matchId: String): Match
     suspend fun createMatch(name: String, date: Long, location: String, matchType: MatchType, numTeams: Int): Match
     suspend fun registerForMatch(matchId: String)

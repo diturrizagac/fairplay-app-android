@@ -83,7 +83,7 @@ private class FakeCoreAPI : com.iturrizaga.fairplay.core.network.CoreAPI {
     }
     override suspend fun createPlayerProfile(position: PlayerPosition, secondaryPosition: PlayerPosition?, birthDate: Long): String = unexpected()
     override suspend fun fetchPlayers(): List<Player> = unexpected()
-    override suspend fun fetchMatches(): List<Match> = unexpected()
+    override suspend fun fetchMatches(scope: String?): List<Match> = unexpected()
     override suspend fun getMatch(matchId: String): Match = getMatchResult.getOrThrow()
     override suspend fun createMatch(name: String, date: Long, location: String, matchType: MatchType, numTeams: Int): Match = unexpected()
     override suspend fun registerForMatch(matchId: String): Unit = unexpected()

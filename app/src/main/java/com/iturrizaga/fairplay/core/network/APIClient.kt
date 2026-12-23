@@ -118,8 +118,8 @@ internal class HttpCoreAPI(private val transport: HttpTransport) : CoreAPI {
 
     // MARK: - Matches
 
-    override suspend fun fetchMatches(): List<Match> = withContext(Dispatchers.IO) {
-        getArray("/matches").objects().map { it.toMatch() }
+    override suspend fun fetchMatches(scope: String?): List<Match> = withContext(Dispatchers.IO) {
+        getArray(if (scope == null) "/matches" else "/matches?scope=$scope").objects().map { it.toMatch() }
     }
 
     override suspend fun getMatch(matchId: String): Match = withContext(Dispatchers.IO) {
