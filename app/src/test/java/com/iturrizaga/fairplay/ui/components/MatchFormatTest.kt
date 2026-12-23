@@ -23,6 +23,9 @@ class MatchFormatTest {
     @Test fun `history date has no periods`() =
         assertEquals("Miércoles 26 nov", format("es", time = false))
 
+    @Test fun `short date and time has no periods`() =
+        assertEquals("mié 26 nov · 8:30 pm", formatShortDateTime(wednesdayEvening, Locale("es"), lima))
+
     @Test fun `whole amounts have no decimals`() {
         assertEquals("10", formatSoles(1000))
         assertEquals("10.50", formatSoles(1050))

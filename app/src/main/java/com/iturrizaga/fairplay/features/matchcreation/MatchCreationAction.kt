@@ -10,8 +10,10 @@ sealed class MatchCreationAction {
     data class SetLocation(val location: String) : MatchCreationAction()
     data class SetMatchType(val matchType: MatchType) : MatchCreationAction()
     data class SetNumTeams(val numTeams: Int) : MatchCreationAction()
-    data object Submit : MatchCreationAction()
+    data class Submit(val now: Long = System.currentTimeMillis()) : MatchCreationAction()
+    data object Retry : MatchCreationAction()
+    class BeginSubmit(val request: CreationRequest) : MatchCreationAction()
     data class SubmitSuccess(val match: Match) : MatchCreationAction()
-    data class SubmitFailure(val error: String) : MatchCreationAction()
+    data class SubmitFailure(val error: CreationError) : MatchCreationAction()
     data object Cancel : MatchCreationAction()
 }

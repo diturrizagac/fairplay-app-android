@@ -67,6 +67,7 @@ import com.iturrizaga.fairplay.ui.components.SpotsProgressBar
 import com.iturrizaga.fairplay.ui.components.StatusBadge
 import com.iturrizaga.fairplay.ui.components.TagTone
 import com.iturrizaga.fairplay.ui.components.formatCallDate
+import com.iturrizaga.fairplay.ui.components.formatSoles
 import com.iturrizaga.fairplay.ui.components.rosterAvatar
 import com.iturrizaga.fairplay.ui.theme.Cloud
 import com.iturrizaga.fairplay.ui.theme.ConvocadosShapes
@@ -229,7 +230,7 @@ private fun HighlightedMatch(
                 if (isAdmin) MatchActions(match, onAction)
             }
             Text(
-                match.payment?.let { stringResource(R.string.matches_metadata_fee, match.location, stringResource(match.matchType.nameRes), it.feePerPlayerCents / 100.0) } ?: stringResource(R.string.matches_match_metadata, match.location, stringResource(match.matchType.nameRes)),
+                match.payment?.let { stringResource(R.string.matches_metadata_fee, match.location, stringResource(match.matchType.nameRes), formatSoles(it.feePerPlayerCents)) } ?: stringResource(R.string.matches_match_metadata, match.location, stringResource(match.matchType.nameRes)),
                 color = Cloud.copy(alpha = 0.78f),
                 style = MaterialTheme.typography.bodyMedium
             )

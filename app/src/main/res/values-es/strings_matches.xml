@@ -8,6 +8,20 @@
     <string name="matches_offline">Sin conexión</string>
     <string name="matches_cached">Mostramos lo último que cargaste.</string>
     <string name="matches_complete">COMPLETA</string>
-    <string name="matches_metadata_fee">%1$s · %2$s · S/ %3$.2f c/u</string>
+    <string name="matches_metadata_fee">%1$s · %2$s · S/ %3$s c/u</string>
     <string name="matches_retry_detail">Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="matches_create">Crear</string>
+    <string name="matches_name_error">Ponle un nombre al partido</string>
+    <string name="matches_date_error">Elige una fecha y hora futura</string>
+    <string name="matches_location_error">Indica dónde se juega</string>
+    <string name="matches_choose_date">Elige fecha y hora</string>
+    <string name="matches_forbidden">Solo los organizadores pueden crear partidos.</string>
+    <string name="matches_create_error">No pudimos crear la convocatoria</string>
+    <string name="matches_data_kept">Tus datos siguen aquí.</string>
+    <string name="matches_creating">Creando…</string>
+    <string name="matches_link_copied">Enlace copiado</string>
+    <string name="matches_copy_link">Copiar enlace</string>
+    <string name="matches_share_text">%1$s\n%2$s\n%3$s\n%4$s</string>
+    <string name="matches_name_hint">Ej. Jueves de pichanga</string>
+    <string name="matches_location_hint">¿Dónde se juega?</string>
 </resources>

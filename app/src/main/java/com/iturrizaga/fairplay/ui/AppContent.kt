@@ -105,6 +105,7 @@ fun AppContent(viewModel: AppViewModel) {
 private fun backAction(route: AppRoute?): AppAction = when (route) {
     AppRoute.MatchRegistration -> AppAction.MatchRegistration(MatchRegistrationAction.Cancel)
     AppRoute.MatchCreation -> AppAction.MatchCreation(MatchCreationAction.Cancel)
+    AppRoute.MatchShare -> AppAction.MatchShare(com.iturrizaga.fairplay.features.matchshare.MatchShareAction.Close)
     AppRoute.TeamArrangement -> AppAction.TeamArrangement(TeamArrangementAction.Close)
     AppRoute.MatchFinish -> AppAction.MatchFinish(MatchFinishAction.Cancel)
     else -> AppAction.Navigation(NavigationAction.Pop)
