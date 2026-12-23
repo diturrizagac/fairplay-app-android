@@ -78,7 +78,7 @@ fun AppContent(viewModel: AppViewModel) {
     val currentRoute = state.navigation.stack.lastOrNull()
     // Onboarding can't be skipped: the account has no player profile yet.
     BackHandler(enabled = currentRoute != null && currentRoute != AppRoute.Onboarding) {
-        if (currentRoute != AppRoute.TeamArrangement || !state.teamArrangement.isBalancing) send(backAction(currentRoute))
+        if (currentRoute != AppRoute.TeamArrangement || com.iturrizaga.fairplay.features.teamarrangement.presentTeams(state.teamArrangement).canLeave) send(backAction(currentRoute))
     }
 
     when {

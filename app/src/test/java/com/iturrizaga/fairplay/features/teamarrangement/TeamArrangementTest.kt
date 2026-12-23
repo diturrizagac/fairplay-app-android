@@ -5,6 +5,7 @@ import com.iturrizaga.fairplay.core.models.MatchStatus
 import com.iturrizaga.fairplay.core.models.TeamAssignment
 import com.iturrizaga.fairplay.core.models.TeamsPreview
 import com.iturrizaga.fairplay.core.network.APIError
+import com.iturrizaga.fairplay.R
 import com.iturrizaga.fairplay.support.FakeAPIClient
 import com.iturrizaga.fairplay.support.makeMatch
 import com.iturrizaga.fairplay.support.makeTeam
@@ -211,5 +212,43 @@ class TeamArrangementTest {
             TeamArrangementAction.BalanceConflict(balance, ready), TeamArrangementAction.ChangeSuccess(change, ready),
             TeamArrangementAction.ChangeFailure(change, null)
         ).forEach { assertEquals(other, teamArrangementReducer(other, it)) }
+    }
+
+    private suspend fun change(error: APIError.Conflict, reloaded: com.iturrizaga.fairplay.core.models.Match? = null): TeamArrangementState {
+        val client = FakeAPIClient()
+        client.teamsAPI.changeResult = Result.failure(error)
+        reloaded?.let { client.getMatchResult = Result.success(it) }
+        val selected = teamArrangementReducer(TeamArrangementState(match = ready), TeamArrangementAction.SelectPlayer("p1"))
+        val request = presentPlayerActions(selected)!!.let { it.move(it.targets.single()) }
+        val started = teamArrangementReducer(selected, request)
+        return teamArrangementReducer(started, teamArrangementEffect(started, request, client).single())
+    }
+
+    @Test fun `AC-8 a move that empties a team says so and offers no retry`() = runBlocking {
+        val actions = presentPlayerActions(change(APIError.Conflict("empty", "TEAM_WOULD_BE_EMPTY")))!!
+        assertEquals(R.string.teams_empty, actions.errorLabel)
+        assertNull(actions.errorMessage)
+        assertFalse(actions.canRetry)
+    }
+
+    @Test fun `AC-8 an outdated assignment reloads the match`() = runBlocking {
+        val updated = ready.copy(registeredCount = 13)
+        val state = change(APIError.Conflict("old", "INVALID_TEAM_ASSIGNMENT"), updated)
+        assertEquals(updated, state.match)
+        assertTrue(state.refreshed)
+        assertNull(state.selectedPlayerId)
+    }
+
+    @Test fun `19-1 a late preview for another player changes nothing`() {
+        val first = TeamArrangementAction.SelectPlayer("p1")
+        val dismissed = teamArrangementReducer(teamArrangementReducer(TeamArrangementState(match = ready), first), TeamArrangementAction.DismissPlayer)
+        val second = teamArrangementReducer(dismissed, TeamArrangementAction.SelectPlayer("p2"))
+        assertEquals(second, teamArrangementReducer(second, TeamArrangementAction.PreviewLoaded(first, mapOf("t2" to 91))))
+    }
+
+    @Test fun `AC-4 nobody leaves or confirms while teams are being built`() {
+        val idle = TeamArrangementState(match = ready)
+        assertTrue(presentTeams(idle).canLeave)
+        assertFalse(presentTeams(teamArrangementReducer(idle, TeamArrangementAction.Balance())).canLeave)
     }
 }
