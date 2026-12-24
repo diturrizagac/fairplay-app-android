@@ -37,6 +37,10 @@ import com.iturrizaga.fairplay.features.players.PlayerListAction
 import com.iturrizaga.fairplay.features.teamarrangement.TeamArrangementAction
 import com.iturrizaga.fairplay.ui.screens.AuthScreen
 import com.iturrizaga.fairplay.ui.screens.HomeScreen
+import com.iturrizaga.fairplay.ui.screens.HomeTab
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.iturrizaga.fairplay.ui.screens.MatchCreationScreen
 import com.iturrizaga.fairplay.ui.screens.MatchFinishScreen
 import com.iturrizaga.fairplay.ui.screens.MatchListScreen
@@ -76,6 +80,8 @@ fun AppContent(viewModel: AppViewModel) {
         )
     }
     val currentRoute = state.navigation.stack.lastOrNull()
+    // Kept here because Home leaves the screen while a route is open. Another account starts on its matches.
+    var homeTab by rememberSaveable(state.auth.currentUser?.id) { mutableStateOf(HomeTab.MATCHES) }
     // Onboarding can't be skipped: the account has no player profile yet.
     BackHandler(enabled = currentRoute != null && currentRoute != AppRoute.Onboarding) {
         if (currentRoute == AppRoute.MatchFinish && state.matchFinish.scorersStep) send(AppAction.MatchFinish(MatchFinishAction.Back))
@@ -95,7 +101,7 @@ fun AppContent(viewModel: AppViewModel) {
             onDismissRecoveryMessage = { send(AppAction.Auth(AuthAction.DismissRecoveryMessage)) },
             onLanguageChange = { send(AppAction.SetLanguage(it)) }
         )
-        else -> Home(state, send)
+        else -> Home(state, homeTab, { homeTab = it }, send)
     }
 
     // Shared by several flows, so it is hosted here. Other sheets belong to their screen.
@@ -106,6 +112,7 @@ fun AppContent(viewModel: AppViewModel) {
 
 /** Leaving a screen through its feature's own action lets the feature reset its state. */
 private fun backAction(route: AppRoute?): AppAction = when (route) {
+    AppRoute.EditProfile -> AppAction.EditProfile(com.iturrizaga.fairplay.features.editprofile.EditProfileAction.Back)
     AppRoute.PasswordRecovery -> AppAction.PasswordRecovery(com.iturrizaga.fairplay.features.passwordrecovery.PasswordRecoveryAction.Back)
     AppRoute.MatchRegistration -> AppAction.MatchRegistration(MatchRegistrationAction.Cancel)
     AppRoute.MatchCreation -> AppAction.MatchCreation(MatchCreationAction.Cancel)
@@ -116,9 +123,14 @@ private fun backAction(route: AppRoute?): AppAction = when (route) {
 }
 
 @Composable
-private fun Home(state: AppState, send: (AppAction) -> Unit) {
+private fun Home(state: AppState, tab: HomeTab, onSelectTab: (HomeTab) -> Unit, send: (AppAction) -> Unit) {
     val user = state.auth.currentUser
+    val player = state.playerList.players.firstOrNull { it.id == user?.playerId }
+    val edit = { it: com.iturrizaga.fairplay.core.models.Player -> send(AppAction.EditProfile(com.iturrizaga.fairplay.features.editprofile.EditProfileAction.Open(it))) }
     HomeScreen(
+        selected = tab,
+        onSelect = onSelectTab,
+        onEditProfile = player?.let { { edit(it) } },
         onRefreshPlayers = { send(AppAction.PlayerList(PlayerListAction.Refresh)) },
         matches = { padding ->
             val modifier = Modifier.padding(padding).consumeWindowInsets(padding)
@@ -140,11 +152,16 @@ private fun Home(state: AppState, send: (AppAction) -> Unit) {
             LaunchedEffect(Unit) { send(AppAction.PlayerList(PlayerListAction.OnTask)) }
             ProfileScreen(
                 user = user,
-                player = state.playerList.players.firstOrNull { it.id == user?.playerId },
+                player = player,
                 language = state.language,
                 profile = state.profile,
                 onLanguageChange = { send(AppAction.SetLanguage(it)) },
                 onLogout = { send(AppAction.Auth(AuthAction.Logout)) },
+                onEdit = edit,
+                onPayments = { send(AppAction.Navigation(NavigationAction.Push(AppRoute.PaymentMethods))) },
+                playerLoading = state.playerList.isLoading,
+                playerLoadFailed = state.playerList.error != null,
+                onRetryPlayers = { send(AppAction.PlayerList(PlayerListAction.Refresh)) },
                 onProfileAction = { send(AppAction.Profile(it)) },
                 modifier = modifier
             )
@@ -175,7 +192,8 @@ private fun RenderRoute(route: AppRoute, state: AppState, send: (AppAction) -> U
             onExit = { send(AppAction.Auth(AuthAction.Logout)) }
         )
         AppRoute.PlayerDetail -> PlayerDetailScreen(
-            player = state.playerDetail.player,
+            state = state.playerDetail,
+            onAction = { send(AppAction.PlayerDetail(it)) },
             onBack = {
                 send(AppAction.PlayerDetail(PlayerDetailAction.Dismiss))
                 send(AppAction.Navigation(NavigationAction.Pop))

@@ -29,6 +29,7 @@ import com.iturrizaga.fairplay.features.matchregistration.matchRegistrationEffec
 import com.iturrizaga.fairplay.features.matches.matchListEffect
 import com.iturrizaga.fairplay.features.onboarding.onboardingEffect
 import com.iturrizaga.fairplay.features.players.playerListEffect
+import com.iturrizaga.fairplay.features.players.playerDetailEffect
 import com.iturrizaga.fairplay.features.profile.profileEffect
 import com.iturrizaga.fairplay.features.teamarrangement.teamArrangementEffect
 import kotlinx.coroutines.flow.StateFlow
@@ -77,6 +78,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 actionExtractor = { (it as? AppAction.PlayerList)?.action },
                 actionEmbedder  = { AppAction.PlayerList(it) },
                 effect          = { state, action -> playerListEffect(state, action, client) }
+            ),
+            scopedEffect(
+                stateSelector = { it.playerDetail },
+                actionExtractor = { (it as? AppAction.PlayerDetail)?.action },
+                actionEmbedder = { AppAction.PlayerDetail(it) },
+                effect = { state, action -> playerDetailEffect(state, action, client) }
             ),
             scopedEffect(
                 stateSelector  = { it.profile },

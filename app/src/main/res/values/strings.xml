@@ -27,9 +27,8 @@
     <string name="profile_delete_account">Delete account</string>
     <string name="profile_delete_account_title">Delete your account?</string>
     <string name="profile_delete_account_message">This permanently deletes your account, player profile and match registrations. It cannot be undone. Enter your password to confirm.</string>
-    <string name="profile_delete_account_confirm">Delete</string>
+    <string name="profile_delete_account_confirm">Delete account</string>
     <string name="profile_delete_account_error_password">The password is incorrect.</string>
-    <string name="profile_delete_account_error_generic">Couldn\'t delete your account. Try again.</string>
 
     <!-- Language picker -->
     <string name="language_title">Language</string>
@@ -68,12 +67,10 @@
 
     <!-- Player list -->
     <string name="player_loading">Loading players…</string>
-    <string name="player_retry">Retry</string>
 
     <!-- Player detail -->
     <string name="player_world_ranking">World ranking</string>
     <string name="player_info_section">Information</string>
-    <string name="player_position_label">Position</string>
     <string name="player_ranking_label">Ranking</string>
     <string name="player_id_label">ID</string>
 
@@ -147,17 +144,10 @@
     <string name="match_finish_goals_hint">Goals per player</string>
     <string name="match_finish_goals_exceed">Player goals can\'t add up to more than the team\'s score.</string>
     <string name="match_finish_submit">Save result</string>
-    <string name="player_empty">No players yet</string>
-    <string name="player_stats_section">Stats</string>
-    <string name="player_performance">Performance</string>
     <string name="player_games">Games</string>
     <string name="player_wins">Wins</string>
-    <string name="player_losses">Losses</string>
     <string name="player_goals">Goals</string>
-    <string name="player_age">Age</string>
-    <string name="player_secondary_position">Secondary position</string>
     <string name="profile_admin_badge">Admin</string>
-    <string name="profile_no_stats">Your stats will appear here once you have a player profile.</string>
     <string name="match_status_cancelled">Cancelled</string>
     <string name="match_status_unknown">Unknown</string>
     <string name="deep_link_not_found">This invitation does not exist or has ended.</string>

@@ -8,6 +8,15 @@ import org.junit.Test
 class ContractDecodingTest {
     private val client = HttpCoreAPI(HttpTransport(AppEnvironment.LOCAL))
 
+    // 33-1: PlayerRead shape used by PATCH /players/me. The RC1 delta contains no JSON example.
+    @Test fun `33-1 player patch response decodes birth date and positions`() {
+        val json = JSONObject("""{"id":"p1","user_id":"u1","name":"Alex","position":"forward","secondary_position":"midfielder","wins":3,"losses":2,"total_games":5,"goals_scored":4,"performance":50.0,"birth_date":"2000-01-01","age":26,"photo_url":null,"win_rate_percent":60}""")
+        val player = client.run { json.toPlayer() }!!
+        assertEquals(946684800000L, player.birthDate)
+        assertEquals("forward", player.position.apiValue)
+        assertEquals("midfielder", player.secondaryPosition?.apiValue)
+    }
+
     @Test fun `24-2 finish endpoint decodes MatchRead contract example and older response`() {
         val json = JSONObject("""{
           "id":"6b0c...", "name":"Jueves de pichanga", "date":"2026-12-11T01:30:00Z",

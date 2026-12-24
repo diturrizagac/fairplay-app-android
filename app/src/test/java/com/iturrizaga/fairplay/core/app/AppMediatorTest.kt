@@ -13,6 +13,8 @@ import com.iturrizaga.fairplay.features.matchregistration.MatchRegistrationState
 import com.iturrizaga.fairplay.features.teamarrangement.TeamArrangementAction
 import com.iturrizaga.fairplay.features.teamarrangement.TeamArrangementState
 import com.iturrizaga.fairplay.features.navigation.AppRoute
+import com.iturrizaga.fairplay.core.models.PlayerPosition
+import com.iturrizaga.fairplay.features.editprofile.EditProfileAction
 import com.iturrizaga.fairplay.features.navigation.NavigationAction
 import com.iturrizaga.fairplay.features.onboarding.OnboardingAction
 import com.iturrizaga.fairplay.features.players.PlayerDetailState
@@ -170,19 +172,47 @@ class AppMediatorTest {
         }
     }
 
-    @Test fun logout_resetsEveryFeature() = runBlocking<Unit> {
+    @Test fun `29-3 logout resets every feature`() = runBlocking<Unit> {
         val state = dispatch(AppAction.Auth(AuthAction.Logout), loggedInStateWithData())
         assertInitialFeatureState(state)
         assertEquals(AppSession.UNAUTHENTICATED, state.auth.session)
         assertFalse(state.auth.isSessionExpired)
     }
 
-    @Test fun accountDeleted_resetsEveryFeatureAndReturnsToAuth() = runBlocking<Unit> {
-        val state = dispatch(AppAction.Profile(ProfileAction.DeleteAccountSucceeded), loggedInStateWithData())
+    @Test fun `32-2 account deletion resets every feature and returns to auth`() = runBlocking<Unit> {
+        val request = ProfileAction.BeginDelete("secret")
+        val initial = loggedInStateWithData()
+        val state = dispatch(AppAction.Profile(ProfileAction.DeleteAccountSucceeded(request)), initial.copy(profile = initial.profile.copy(pendingDelete = request)))
         assertInitialFeatureState(state)
         assertEquals(AppSession.UNAUTHENTICATED, state.auth.session)
         assertNull(state.auth.token)
         assertFalse(state.auth.isSessionExpired)
+    }
+
+    @Test fun `29-2 a saved profile closes only its form and updates the list`() = runBlocking<Unit> {
+        val player = makePlayer().copy(birthDate = 946684800000L)
+        var state = loggedInStateWithData().copy(navigation = com.iturrizaga.fairplay.features.navigation.NavigationState())
+        state = dispatch(AppAction.EditProfile(EditProfileAction.Open(player)), state)
+        val request = EditProfileAction.BeginSave(PlayerPosition.GOALKEEPER, null, 946684800000L)
+        state = dispatch(AppAction.EditProfile(request), state)
+        assertEquals(request, dispatch(AppAction.EditProfile(EditProfileAction.Open(player)), state).editProfile.pending)
+        state = dispatch(AppAction.Navigation(NavigationAction.Push(AppRoute.MatchRegistration)), state)
+        val saved = player.copy(position = PlayerPosition.GOALKEEPER, secondaryPosition = null)
+        state = dispatch(AppAction.EditProfile(EditProfileAction.Saved(request, saved)), state)
+        assertEquals(listOf(AppRoute.MatchRegistration), state.navigation.stack)
+        assertEquals(saved, state.playerList.players.first { it.id == saved.id })
+        assertTrue(state.profile.savedEvent > state.profile.shownSavedEvent)
+        assertNull(state.editProfile.original)
+    }
+
+    @Test fun `33-1 a save that ends after logout changes nothing`() = runBlocking<Unit> {
+        val player = makePlayer().copy(birthDate = 946684800000L)
+        var state = dispatch(AppAction.EditProfile(EditProfileAction.Open(player)), loggedInStateWithData())
+        val request = EditProfileAction.BeginSave(PlayerPosition.GOALKEEPER, null, 946684800000L)
+        state = dispatch(AppAction.EditProfile(request), state)
+        val signedOut = dispatch(AppAction.Auth(AuthAction.Logout), state)
+        assertNull(signedOut.editProfile.pending)
+        assertEquals(signedOut, dispatch(AppAction.EditProfile(EditProfileAction.Saved(request, player)), signedOut))
     }
 
     @Test fun sessionExpired_resetsEveryFeatureAndFlagsMessage() = runBlocking<Unit> {
@@ -196,7 +226,8 @@ class AppMediatorTest {
         var state = dispatch(AppAction.Auth(AuthAction.LoginSuccess(makeUser(), "t")), AppState())
         state = dispatch(AppAction.MatchList(MatchListAction.FetchSuccess(listOf(makeMatch()))), state)
         state = dispatch(AppAction.MatchList(MatchListAction.MarkRegistered("m1")), state)
-        state = dispatch(AppAction.PlayerList(PlayerListAction.FetchSuccess(listOf(makePlayer()))), state)
+        val fetch = PlayerListAction.BeginFetch()
+        state = dispatch(AppAction.PlayerList(PlayerListAction.FetchSuccess(fetch, listOf(makePlayer()))), state.copy(playerList = state.playerList.copy(pending = fetch)))
         state = dispatch(AppAction.PlayerList(PlayerListAction.ShowDetail(makePlayer())), state)
         state = dispatch(AppAction.Profile(ProfileAction.ShowDeleteAccount), state)
         state = dispatch(AppAction.MatchList(MatchListAction.ShowRegistration(makeMatch())), state)

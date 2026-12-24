@@ -1,2 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <string name="players_search">Search player</string>
+    <string name="players_clear_search">Clear search</string>
+    <string name="players_offline">Offline</string>
+    <string name="players_cached">Showing what you last loaded.</string>
+    <string name="players_load_error">Could not load players</string>
+    <string name="players_retry_detail">Check your connection and try again.</string>
+    <string name="players_retry">Retry</string>
+    <string name="players_empty">No players</string>
+    <string name="players_no_results">No results for «%1$s»</string>
+    <string name="players_try_another">Try another name.</string>
+    <string name="players_position_level">%1$s · level %2$d</string>
+    <string name="players_detail_title">Player</string>
+    <string name="players_level">Level %1$d</string>
+    <string name="players_age_years">%1$d years</string>
+    <string name="players_stat_matches">Matches</string>
+    <string name="players_stat_goals">Goals</string>
+    <string name="players_stat_wins">Wins</string>
+    <string name="players_win_percent">%1$d%%</string>
+    <string name="players_position_goalkeeper">GK</string>
+    <string name="players_position_defender">DEF</string>
+    <string name="players_position_midfielder">MID</string>
+    <string name="players_position_forward">FWD</string>
+    <string name="players_detail_load_error">Could not load player</string>
+    <string name="profile_edit">Edit profile</string>
+    <string name="profile_save">Save</string>
+    <string name="profile_choose_birth_date">Choose your date of birth</string>
+    <string name="profile_primary_position">PRIMARY POSITION</string>
+    <string name="profile_secondary_position">SECONDARY POSITION</string>
+    <string name="profile_none">None</string>
+    <string name="profile_save_changes">Save changes</string>
+    <string name="profile_saving">Saving…</string>
+    <string name="profile_save_failed">We couldn\'t save your changes</string>
+    <string name="profile_retry_detail">Check your connection and try again.</string>
+    <string name="profile_changes_saved">Changes saved</string>
+    <string name="profile_logout_title">Sign out?</string>
+    <string name="profile_logout_message">You will need to sign in again with your email.</string>
+    <string name="profile_payment_methods">Payment methods</string>
+    <string name="profile_delete_description">Your profile and statistics will be deleted. This cannot be undone.</string>
+    <string name="profile_delete_failed">We couldn\'t delete your account</string>
+    <string name="profile_flag_spanish">🇵🇪</string>
+    <string name="profile_flag_english">🇺🇸</string>
+    <string name="profile_birth_date_label">Date of birth</string>
+    <string name="profile_load_failed">Could not load your profile</string>
+</resources>

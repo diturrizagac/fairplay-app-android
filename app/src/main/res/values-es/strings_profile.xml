@@ -1,2 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <string name="players_search">Buscar jugador</string>
+    <string name="players_clear_search">Borrar búsqueda</string>
+    <string name="players_offline">Sin conexión</string>
+    <string name="players_cached">Mostramos lo último que cargaste.</string>
+    <string name="players_load_error">No pudimos cargar los jugadores</string>
+    <string name="players_retry_detail">Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="players_retry">Reintentar</string>
+    <string name="players_empty">No hay jugadores</string>
+    <string name="players_no_results">Sin resultados para «%1$s»</string>
+    <string name="players_try_another">Prueba con otro nombre.</string>
+    <string name="players_position_level">%1$s · nivel %2$d</string>
+    <string name="players_detail_title">Jugador</string>
+    <string name="players_level">Nivel %1$d</string>
+    <string name="players_age_years">%1$d años</string>
+    <string name="players_stat_matches">Partidos</string>
+    <string name="players_stat_goals">Goles</string>
+    <string name="players_stat_wins">Victorias</string>
+    <string name="players_win_percent">%1$d%%</string>
+    <string name="players_position_goalkeeper">POR</string>
+    <string name="players_position_defender">DEF</string>
+    <string name="players_position_midfielder">MED</string>
+    <string name="players_position_forward">DEL</string>
+    <string name="players_detail_load_error">No pudimos cargar el jugador</string>
+    <string name="profile_edit">Editar perfil</string>
+    <string name="profile_save">Guardar</string>
+    <string name="profile_choose_birth_date">Elige tu fecha de nacimiento</string>
+    <string name="profile_primary_position">POSICIÓN PRINCIPAL</string>
+    <string name="profile_secondary_position">POSICIÓN SECUNDARIA</string>
+    <string name="profile_none">Ninguna</string>
+    <string name="profile_save_changes">Guardar cambios</string>
+    <string name="profile_saving">Guardando…</string>
+    <string name="profile_save_failed">No pudimos guardar los cambios</string>
+    <string name="profile_retry_detail">Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="profile_changes_saved">Cambios guardados</string>
+    <string name="profile_logout_title">¿Cerrar sesión?</string>
+    <string name="profile_logout_message">Tendrás que volver a entrar con tu correo.</string>
+    <string name="profile_payment_methods">Métodos de cobro</string>
+    <string name="profile_delete_description">Se borrarán tu perfil y tus estadísticas. Esta acción no se puede deshacer.</string>
+    <string name="profile_delete_failed">No pudimos eliminar tu cuenta</string>
+    <string name="profile_flag_spanish">🇵🇪</string>
+    <string name="profile_flag_english">🇺🇸</string>
+    <string name="profile_birth_date_label">Fecha de nacimiento</string>
+    <string name="profile_load_failed">No pudimos cargar tu perfil</string>
+</resources>

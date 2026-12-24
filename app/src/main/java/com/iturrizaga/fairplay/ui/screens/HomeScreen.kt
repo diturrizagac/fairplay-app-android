@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.SportsSoccer
@@ -19,10 +20,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -43,13 +40,14 @@ enum class HomeTab(@param:StringRes val labelRes: Int, val icon: ImageVector) {
 
 @Composable
 fun HomeScreen(
+    selected: HomeTab,
+    onSelect: (HomeTab) -> Unit,
     onRefreshPlayers: () -> Unit,
+    onEditProfile: (() -> Unit)?,
     matches: @Composable (PaddingValues) -> Unit,
     players: @Composable (PaddingValues) -> Unit,
     profile: @Composable (PaddingValues) -> Unit
 ) {
-    var selected by rememberSaveable { mutableStateOf(HomeTab.MATCHES) }
-
     Scaffold(
         containerColor = Color.Transparent,
         topBar = {
@@ -71,7 +69,9 @@ fun HomeScreen(
                         HomeTab.PLAYERS -> IconButton(onClick = onRefreshPlayers) {
                             Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.common_refresh))
                         }
-                        HomeTab.PROFILE -> Unit
+                        HomeTab.PROFILE -> IconButton(onClick = { onEditProfile?.invoke() }, enabled = onEditProfile != null) {
+                            Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.profile_edit))
+                        }
                     }
                 }
             }
@@ -80,7 +80,7 @@ fun HomeScreen(
             FloatingGlassTabBar(
                 tabs = HomeTab.entries.map { GlassTab(stringResource(it.labelRes), it.icon) },
                 selectedIndex = selected.ordinal,
-                onTabSelected = { selected = HomeTab.entries[it] },
+                onTabSelected = { onSelect(HomeTab.entries[it]) },
                 modifier = Modifier
                     .navigationBarsPadding()
                     .padding(

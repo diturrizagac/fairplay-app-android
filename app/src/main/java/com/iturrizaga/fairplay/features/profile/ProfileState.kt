@@ -3,7 +3,12 @@ package com.iturrizaga.fairplay.features.profile
 /** Null while the confirmation dialog is closed. */
 data class ProfileState(
     val payments: Boolean = false,
-    val deleteAccount: DeleteAccountState? = null
+    val savedEvent: Long = 0,
+    val shownSavedEvent: Long = 0,
+    val deleteAccount: DeleteAccountState? = null,
+    val deleteFailed: Boolean = false,
+    val pendingDelete: ProfileAction.BeginDelete? = null,
+    val completedDelete: ProfileAction.BeginDelete? = null
 )
 
 data class DeleteAccountState(

@@ -26,9 +26,8 @@
     <string name="profile_delete_account">Eliminar cuenta</string>
     <string name="profile_delete_account_title">¿Eliminar tu cuenta?</string>
     <string name="profile_delete_account_message">Esto elimina permanentemente tu cuenta, tu perfil de jugador y tus inscripciones a partidos. No se puede deshacer. Ingresa tu contraseña para confirmar.</string>
-    <string name="profile_delete_account_confirm">Eliminar</string>
+    <string name="profile_delete_account_confirm">Eliminar cuenta</string>
     <string name="profile_delete_account_error_password">La contraseña es incorrecta.</string>
-    <string name="profile_delete_account_error_generic">No se pudo eliminar tu cuenta. Inténtalo de nuevo.</string>
 
     <!-- Language picker -->
     <string name="language_title">Idioma</string>
@@ -67,19 +66,17 @@
 
     <!-- Player list -->
     <string name="player_loading">Cargando jugadores…</string>
-    <string name="player_retry">Reintentar</string>
 
     <!-- Player detail -->
     <string name="player_world_ranking">Ranking mundial</string>
     <string name="player_info_section">Información</string>
-    <string name="player_position_label">Posición</string>
     <string name="player_ranking_label">Ranking</string>
     <string name="player_id_label">ID</string>
 
     <!-- Player positions -->
     <string name="position_goalkeeper">Portero</string>
     <string name="position_defender">Defensa</string>
-    <string name="position_midfielder">Mediocampista</string>
+    <string name="position_midfielder">Mediocampo</string>
     <string name="position_forward">Delantero</string>
 
     <!-- Onboarding -->
@@ -146,17 +143,10 @@
     <string name="match_finish_goals_hint">Goles por jugador</string>
     <string name="match_finish_goals_exceed">Los goles de los jugadores no pueden sumar más que el marcador del equipo.</string>
     <string name="match_finish_submit">Guardar resultado</string>
-    <string name="player_empty">Aún no hay jugadores</string>
-    <string name="player_stats_section">Estadísticas</string>
-    <string name="player_performance">Rendimiento</string>
     <string name="player_games">Partidos</string>
     <string name="player_wins">Victorias</string>
-    <string name="player_losses">Derrotas</string>
     <string name="player_goals">Goles</string>
-    <string name="player_age">Edad</string>
-    <string name="player_secondary_position">Posición secundaria</string>
-    <string name="profile_admin_badge">Administrador</string>
-    <string name="profile_no_stats">Tus estadísticas aparecerán aquí cuando tengas perfil de jugador.</string>
+    <string name="profile_admin_badge">Admin</string>
     <string name="match_status_cancelled">Cancelado</string>
     <string name="match_status_unknown">Desconocido</string>
     <string name="deep_link_not_found">Esta convocatoria no existe o ya terminó.</string>

@@ -24,6 +24,10 @@ object ApiDates {
     fun formatDateTime(epochMillis: Long): String =
         utcFormat("yyyy-MM-dd'T'HH:mm:ss'Z'").format(epochMillis)
 
+    fun parseDate(raw: String): Long? = try {
+        utcFormat("yyyy-MM-dd").apply { isLenient = false }.parse(raw)?.time
+    } catch (_: Exception) { null }
+
     fun formatDate(epochMillis: Long): String = utcFormat("yyyy-MM-dd").format(epochMillis)
 
     private fun offsetMillis(zone: String): Long {

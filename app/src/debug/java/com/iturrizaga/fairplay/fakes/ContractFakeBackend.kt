@@ -5,9 +5,10 @@ import com.iturrizaga.fairplay.features.auth.AuthUser
 
 /** Shared mutable fixture for debug clients; feature lanes can extend it with their own data. */
 class ContractFakeBackend {
+    var accountDeleted = false
     var user = AuthUser("user-1", "player@example.com", "Alex", true, "player-1")
     val players = (1..14).map { n ->
-        Player("player-$n", "user-$n", "Jugador $n", PlayerPosition.MIDFIELDER, null, 0, 0, 0, 0, 50.0, 25)
+        Player("player-$n", "user-$n", "Jugador $n", PlayerPosition.MIDFIELDER, null, 0, 0, 0, 0, 50.0, 25, birthDate = 946684800000L)
     }.toMutableList()
     private val roster = players.map { RegisteredPlayer(it.userId!!, it.id, it.name, it.position, it.secondaryPosition, it.performance) }
     private val teams = (0..1).map { index ->
