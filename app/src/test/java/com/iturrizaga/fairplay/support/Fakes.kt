@@ -42,6 +42,10 @@ class FakeAPIClient private constructor(private val core: FakeCoreAPI, val teams
     var deleteAccountResult: Result<Unit>
         get() = core.deleteAccountResult
         set(value) { core.deleteAccountResult = value }
+    var updatePlayerResult: Result<Player>
+        get() = core.updatePlayerResult
+        set(value) { core.updatePlayerResult = value }
+    val playerUpdates: List<Triple<PlayerPosition, PlayerPosition?, Long>> get() = core.playerUpdates
     var deletedWithPassword: String?
         get() = core.deletedWithPassword
         set(value) { core.deletedWithPassword = value }
@@ -74,6 +78,8 @@ private class FakeCoreAPI : com.iturrizaga.fairplay.core.network.CoreAPI {
     var getMatchResult: Result<Match> = Result.failure(IllegalStateException("not stubbed"))
     var logoutCalled = false
     var deleteAccountResult: Result<Unit> = Result.success(Unit)
+    var updatePlayerResult: Result<Player> = Result.failure(IllegalStateException("not stubbed"))
+    val playerUpdates = mutableListOf<Triple<PlayerPosition, PlayerPosition?, Long>>()
     var deletedWithPassword: String? = null
     var unregisteredMatchId: String? = null
     var cancelledMatchId: String? = null
@@ -91,7 +97,12 @@ private class FakeCoreAPI : com.iturrizaga.fairplay.core.network.CoreAPI {
         deleteAccountResult.getOrThrow()
     }
     override suspend fun createPlayerProfile(position: PlayerPosition, secondaryPosition: PlayerPosition?, birthDate: Long): String = unexpected()
+    override suspend fun updatePlayerProfile(position: PlayerPosition, secondaryPosition: PlayerPosition?, birthDate: Long): Player {
+        playerUpdates.add(Triple(position, secondaryPosition, birthDate))
+        return updatePlayerResult.getOrThrow()
+    }
     override suspend fun fetchPlayers(): List<Player> = unexpected()
+    override suspend fun getPlayer(playerId: String): Player = unexpected()
     override suspend fun fetchMatches(scope: String?): List<Match> = unexpected()
     override suspend fun getMatch(matchId: String): Match = getMatchResult.getOrThrow()
     override suspend fun createMatch(name: String, date: Long, location: String, matchType: MatchType, numTeams: Int): Match = unexpected()

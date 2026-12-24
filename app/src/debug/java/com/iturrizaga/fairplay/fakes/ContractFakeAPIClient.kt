@@ -14,11 +14,13 @@ class ContractFakeAPIClient(val backend: ContractFakeBackend = ContractFakeBacke
     override suspend fun fetchCurrentUser(): AuthUser = backend.user
     override suspend fun signup(email: String, password: String, name: String): Pair<AuthUser, String> {
         failFor(email)
+        backend.accountDeleted = false
         backend.user = AuthUser("new-user", email, name)
         return backend.user to "fake-token"
     }
     override suspend fun login(email: String, password: String): Pair<AuthUser, String> {
         failFor(email)
+        if (backend.accountDeleted) throw APIError.Unauthorized()
         backend.user = backend.user.copy(isAdmin = email.substringBefore('@') != "player-only")
         return backend.user to "fake-token"
     }
@@ -34,14 +36,26 @@ class ContractFakeAPIClient(val backend: ContractFakeBackend = ContractFakeBacke
     }
 
     override suspend fun logout() { token = null }
-    override suspend fun deleteAccount(password: String) { token = null }
+    override suspend fun deleteAccount(password: String) {
+        if (password == "wrong") throw APIError.InvalidPassword()
+        if (password == "offline") throw java.io.IOException("offline")
+        backend.players.removeAll { it.userId == backend.user.id }
+        backend.accountDeleted = true
+        token = null
+    }
     override suspend fun createPlayerProfile(position: PlayerPosition, secondaryPosition: PlayerPosition?, birthDate: Long): String {
         if (backend.user.email.startsWith("profile")) throw java.io.IOException("offline")
         backend.user = backend.user.copy(playerId = "player-new")
-        backend.players.add(Player("player-new", backend.user.id, backend.user.name, position, secondaryPosition, 0, 0, 0, 0, 50.0, 25))
+        backend.players.add(Player("player-new", backend.user.id, backend.user.name, position, secondaryPosition, 0, 0, 0, 0, 50.0, 25, birthDate = birthDate))
         return "player-new"
     }
+    override suspend fun updatePlayerProfile(position: PlayerPosition, secondaryPosition: PlayerPosition?, birthDate: Long): Player {
+        val index = backend.players.indexOfFirst { it.id == backend.user.playerId }
+        if (index < 0) throw APIError.NotFound()
+        return backend.players[index].copy(position = position, secondaryPosition = secondaryPosition, birthDate = birthDate).also { backend.players[index] = it }
+    }
     override suspend fun fetchPlayers(): List<Player> = backend.players.toList()
+    override suspend fun getPlayer(playerId: String): Player = backend.players.firstOrNull { it.id == playerId } ?: throw APIError.NotFound()
     override suspend fun fetchMatches(scope: String?): List<Match> = backend.matches.values.toList().let { matches ->
         when (scope) {
             "upcoming" -> matches.filter { it.isUpcoming }.sortedBy { it.date }

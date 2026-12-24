@@ -70,9 +70,9 @@ fun MaterialListRow(
 }
 
 @Composable
-fun SelectableChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, role: Role = Role.RadioButton) {
-    Box(modifier.minimumInteractiveComponentSize().clip(ConvocadosShapes.Tag).background(if (selected) Aqua else FillTertiary)
-        .selectable(selected = selected, role = role, onClick = onClick)
+fun SelectableChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, role: Role = Role.RadioButton, enabled: Boolean = true) {
+    Box(modifier.alpha(if (enabled) 1f else DisabledOpacity).minimumInteractiveComponentSize().clip(ConvocadosShapes.Tag).background(if (selected) Aqua else FillTertiary)
+        .selectable(selected = selected, enabled = enabled, role = role, onClick = onClick)
         .padding(horizontal = ConvocadosSpacing.IconBoxPadding, vertical = ConvocadosSpacing.ChipVertical)) {
         Text(text, color = if (selected) Ink else Label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold)
     }

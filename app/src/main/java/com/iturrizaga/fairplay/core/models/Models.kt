@@ -63,7 +63,8 @@ data class Player(
     val performance: Double,
     val age: Int,
     val photoUrl: String? = null,
-    val winRatePercent: Int = 0
+    val winRatePercent: Int = 0,
+    val birthDate: Long? = null
 )
 
 data class RegisteredPlayer(

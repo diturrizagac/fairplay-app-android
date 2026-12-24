@@ -144,6 +144,6 @@ private fun LoadingStatePreview() = ComponentPreview { LoadingState() }
 private fun InlineErrorBannerPreview() = ComponentPreview {
     InlineErrorBanner(
         title = stringResource(R.string.profile_delete_account_error_password),
-        message = stringResource(R.string.profile_delete_account_error_generic)
+        message = stringResource(R.string.profile_delete_failed)
     )
 }
