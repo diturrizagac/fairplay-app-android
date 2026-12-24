@@ -30,6 +30,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
@@ -221,7 +224,9 @@ fun AccessErrorBanner(error: AuthError, failedTitle: Int, offlineDetail: Int, on
 }
 
 @Composable
-fun AccessSplash() {
+fun AccessSplash(error: AuthError? = null, errorEvent: String? = null, onRetry: () -> Unit = {}) {
+    var showChecking by remember(error) { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(error) { if (error == null) { kotlinx.coroutines.delay(1000); showChecking = true } }
     Box(Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier.align(Alignment.Center),
@@ -236,10 +241,15 @@ fun AccessSplash() {
             Wordmark(label = stringResource(R.string.auth_title))
             Text(stringResource(R.string.access_tagline), style = MaterialTheme.typography.labelSmall, color = Cloud.copy(alpha = 0.7f))
         }
-        CircularProgressIndicator(
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp).size(28.dp),
-            color = Coral,
-            strokeWidth = 3.dp
-        )
+        Column(Modifier.align(Alignment.BottomCenter).padding(ConvocadosSpacing.XLarge), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (error != null) {
+                androidx.compose.runtime.key(errorEvent) {
+                    InlineErrorBanner(title = stringResource(R.string.access_offline), message = stringResource(R.string.access_restore_failed), onRetry = onRetry, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                }
+            } else {
+                if (showChecking) Text(stringResource(R.string.access_checking_session))
+                CircularProgressIndicator(modifier = Modifier.padding(ConvocadosSpacing.Medium).size(28.dp), color = Coral, strokeWidth = 3.dp)
+            }
+        }
     }
 }

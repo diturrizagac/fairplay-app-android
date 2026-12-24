@@ -28,7 +28,9 @@ import com.iturrizaga.fairplay.core.models.Team
 import com.iturrizaga.fairplay.core.models.TeamMember
 import com.iturrizaga.fairplay.core.models.TeamResult
 import com.iturrizaga.fairplay.features.auth.AuthUser
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -64,9 +66,10 @@ internal class HttpCoreAPI(private val transport: HttpTransport) : CoreAPI {
 
     // MARK: - Auth
 
-    override suspend fun fetchCurrentUser(): AuthUser = withContext(Dispatchers.IO) {
-        getObject("/auth/me").toAuthUser()
-    }
+    // The blocking call can't be interrupted. It runs outside the caller, so a caller's timeout does not wait for the socket.
+    // The session check handles its own 401; a late one must not clear the token behind a retry.
+    override suspend fun fetchCurrentUser(): AuthUser =
+        CoroutineScope(Dispatchers.IO).async { JSONObject(send("GET", "/auth/me", reportUnauthorized = false)).toAuthUser() }.await()
 
     override suspend fun signup(email: String, password: String, name: String): Pair<AuthUser, String> = withContext(Dispatchers.IO) {
         val body = JSONObject().apply {

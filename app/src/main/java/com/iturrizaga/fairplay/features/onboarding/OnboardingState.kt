@@ -4,6 +4,7 @@ import com.iturrizaga.fairplay.features.auth.AuthUser
 import com.iturrizaga.fairplay.core.models.PlayerPosition
 
 data class OnboardingState(
+    val accountCreatedEvent: String? = null,
     val pendingUser: AuthUser? = null,
     val pendingToken: String? = null,
     val position: PlayerPosition? = null,

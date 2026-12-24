@@ -89,8 +89,8 @@ fun AppContent(viewModel: AppViewModel) {
     }
 
     when {
-        state.auth.session == AppSession.RESTORING -> com.iturrizaga.fairplay.ui.screens.AccessSplash()
-        currentRoute != null -> RenderRoute(currentRoute, state, send)
+        state.auth.session == AppSession.RESTORING -> com.iturrizaga.fairplay.ui.screens.AccessSplash(state.auth.restoreError, state.auth.restoreErrorEvent) { send(AppAction.Auth(AuthAction.OnTask)) }
+        currentRoute != null -> RenderRoute(currentRoute, state, { homeTab = HomeTab.MATCHES; send(AppAction.Navigation(NavigationAction.ClearStack)) }, send)
         state.auth.session == AppSession.UNAUTHENTICATED -> AuthScreen(
             state = state.auth,
             currentLanguage = state.language,
@@ -170,7 +170,7 @@ private fun Home(state: AppState, tab: HomeTab, onSelectTab: (HomeTab) -> Unit, 
 }
 
 @Composable
-private fun RenderRoute(route: AppRoute, state: AppState, send: (AppAction) -> Unit) {
+private fun RenderRoute(route: AppRoute, state: AppState, onViewMatches: () -> Unit, send: (AppAction) -> Unit) {
     when (route) {
         AppRoute.PasswordRecovery -> PasswordRecoveryScreen(state.passwordRecovery) { send(AppAction.PasswordRecovery(it)) }
         AppRoute.MatchShare -> MatchShareScreen(state.matchShare) { send(AppAction.MatchShare(it)) }
@@ -208,6 +208,7 @@ private fun RenderRoute(route: AppRoute, state: AppState, send: (AppAction) -> U
                 onAction = { send(AppAction.MatchRegistration(it)) },
                 currentMatch = match,
                 currentUserId = user?.id,
+                onViewMatches = onViewMatches,
                 onArrangeTeams = if (user?.isAdmin == true && match != null) {
                     { send(AppAction.MatchList(MatchListAction.ShowArrangement(match))) }
                 } else null,
@@ -216,10 +217,10 @@ private fun RenderRoute(route: AppRoute, state: AppState, send: (AppAction) -> U
                 } else null
             )
         }
-        AppRoute.MatchCreation -> MatchCreationScreen(
-            state = state.matchCreation,
-            onAction = { send(AppAction.MatchCreation(it)) }
-        )
+        AppRoute.MatchCreation -> {
+            LaunchedEffect(Unit) { state.auth.currentUser?.id?.let { send(AppAction.MatchCreation(MatchCreationAction.LoadMatchDates(it))) } }
+            MatchCreationScreen(state = state.matchCreation, onAction = { send(AppAction.MatchCreation(it)) })
+        }
         AppRoute.TeamArrangement -> TeamArrangementScreen(
             state = state.teamArrangement,
             onAction = { send(AppAction.TeamArrangement(it)) },

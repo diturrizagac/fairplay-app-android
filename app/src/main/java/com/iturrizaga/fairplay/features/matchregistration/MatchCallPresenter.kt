@@ -16,6 +16,7 @@ data class MatchCallPresentation(
     val showOrganizer: Boolean,
     val canArrange: Boolean,
     val showTeams: Boolean,
+    val cancelled: Boolean,
     val showFinish: Boolean
 )
 
@@ -43,6 +44,7 @@ fun presentMatchCall(match: Match, isRegistered: Boolean, isOrganizer: Boolean):
         showOrganizer = isOrganizer && (created || match.status == MatchStatus.READY),
         canArrange = isOrganizer && (created || match.status == MatchStatus.READY),
         showTeams = !isOrganizer && match.status == MatchStatus.READY,
+        cancelled = match.status == MatchStatus.CANCELLED,
         showFinish = isOrganizer && match.status == MatchStatus.READY
     )
 }

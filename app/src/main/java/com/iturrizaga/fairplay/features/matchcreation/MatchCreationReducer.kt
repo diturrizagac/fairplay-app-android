@@ -1,6 +1,8 @@
 package com.iturrizaga.fairplay.features.matchcreation
 
 fun matchCreationReducer(state: MatchCreationState, action: MatchCreationAction): MatchCreationState = when (action) {
+    is MatchCreationAction.LoadMatchDates -> if (state.datesRequest != null) state else state.copy(datesRequest = action, matchDates = emptyList())
+    is MatchCreationAction.MatchDatesLoaded -> if (state.datesRequest !== action.request) state else state.copy(datesRequest = null, matchDates = action.dates)
     MatchCreationAction.Reset -> MatchCreationState()
     is MatchCreationAction.SetName -> if (state.isSubmitting) state else state.copy(name = action.name)
     is MatchCreationAction.SetDate -> if (state.isSubmitting) state else state.copy(date = action.date)

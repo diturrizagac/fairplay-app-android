@@ -34,4 +34,8 @@
     <string name="recovery_try_again">Check your connection and try again.</string>
     <string name="recovery_rate_limited">Too many attempts. Wait a moment.</string>
     <string name="recovery_updating">Updating…</string>
+
+    <string name="access_account_created">Account created</string>
+    <string name="access_restore_failed">We couldn’t verify your session.</string>
+    <string name="access_checking_session">Checking session…</string>
 </resources>

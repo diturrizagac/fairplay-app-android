@@ -31,4 +31,7 @@
     <string name="matchcall_waitlist_joining">Joining…</string>
     <string name="matchcall_waitlist_leave">Leave the waitlist</string>
     <string name="matchcall_waitlist_leaving">Leaving…</string>
+    <string name="call_cancelled_title">Call cancelled</string>
+    <string name="call_cancelled_detail">The organizer cancelled this match.</string>
+    <string name="call_view_matches">View my matches</string>
 </resources>

@@ -24,4 +24,12 @@
     <string name="matches_share_text">%1$s\n%2$s\n%3$s\n%4$s</string>
     <string name="matches_name_hint">Ej. Jueves de pichanga</string>
     <string name="matches_location_hint">¿Dónde se juega?</string>
+
+    <string name="create_created_toast">Convocatoria creada</string>
+    <string name="create_previous_month">Mes anterior</string>
+    <string name="create_next_month">Mes siguiente</string>
+    <string name="create_time">Hora</string>
+    <string name="create_done">Listo</string>
+    <string name="create_day_today">hoy</string>
+    <string name="create_day_has_match">tienes un partido</string>
 </resources>

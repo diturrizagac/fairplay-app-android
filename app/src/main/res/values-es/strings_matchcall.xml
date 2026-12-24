@@ -31,4 +31,7 @@
     <string name="matchcall_waitlist_joining">Uniéndote…</string>
     <string name="matchcall_waitlist_leave">Salir de la lista de espera</string>
     <string name="matchcall_waitlist_leaving">Saliendo…</string>
+    <string name="call_cancelled_title">Convocatoria cancelada</string>
+    <string name="call_cancelled_detail">El organizador canceló este partido.</string>
+    <string name="call_view_matches">Ver mis partidos</string>
 </resources>

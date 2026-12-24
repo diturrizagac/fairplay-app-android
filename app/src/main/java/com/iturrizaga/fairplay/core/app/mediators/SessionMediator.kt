@@ -57,7 +57,7 @@ private fun authRoutes(state: AppState, action: AuthAction): List<AppAction> = w
         val mirrorUser = AppAction.MatchList(MatchListAction.SetCurrentUser(action.user.id, action.user.isAdmin))
         if (action.user.playerId == null) listOf(
             mirrorUser,
-            AppAction.Onboarding(OnboardingAction.Setup(action.user, action.token)),
+            AppAction.Onboarding(OnboardingAction.Setup(action.user, action.token, action.accountCreated)),
             push(AppRoute.Onboarding)
         ) + followUp else listOf(mirrorUser, AppAction.Navigation(NavigationAction.ClearStack)) + followUp
     }

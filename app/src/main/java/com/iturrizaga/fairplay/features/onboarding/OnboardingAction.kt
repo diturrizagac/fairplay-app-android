@@ -4,8 +4,9 @@ import com.iturrizaga.fairplay.features.auth.AuthUser
 import com.iturrizaga.fairplay.core.models.PlayerPosition
 
 sealed class OnboardingAction {
+    data object DismissAccountCreated : OnboardingAction()
     data object Reset : OnboardingAction()
-    data class Setup(val user: AuthUser, val token: String) : OnboardingAction()
+    data class Setup(val user: AuthUser, val token: String, val accountCreated: Boolean = false, val eventId: String = java.util.UUID.randomUUID().toString()) : OnboardingAction()
     data class SetPosition(val position: PlayerPosition) : OnboardingAction()
     data class SetSecondaryPosition(val position: PlayerPosition?) : OnboardingAction()
     data class SetBirthDate(val birthDate: Long) : OnboardingAction()

@@ -5,40 +5,41 @@ import com.iturrizaga.fairplay.core.network.APIError
 import com.iturrizaga.fairplay.core.session.SessionStore
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withTimeoutOrNull
 
 private val authRequestMutex = Mutex()
+private val restoreMutex = Mutex()
 
 suspend fun authEffect(
     state: AuthState,
     action: AuthAction,
     client: APIClient,
-    sessionStore: SessionStore
+    sessionStore: SessionStore,
+    restoreTimeoutMillis: Long = 10_000
 ): List<AuthAction> = when (action) {
     is AuthAction.OnTask -> {
-        val token = if (state.session == AppSession.RESTORING) sessionStore.loadToken() else null
-        when {
-            state.session != AppSession.RESTORING -> emptyList()
-            token == null -> listOf(AuthAction.RestoreFailure)
-            else -> {
+        if (state.session != AppSession.RESTORING || !restoreMutex.tryLock()) emptyList() else try {
+            val token = sessionStore.loadToken()
+            if (token == null) listOf(AuthAction.RestoreFailure) else {
                 client.token = token
                 try {
-                    listOf(AuthAction.LoginSuccess(client.fetchCurrentUser(), token))
+                    val user = withTimeoutOrNull(restoreTimeoutMillis) { client.fetchCurrentUser() }
+                    if (user == null) listOf(AuthAction.RestoreCheckFailed(AuthError.SERVER))
+                    else listOf(AuthAction.LoginSuccess(user, token))
                 } catch (e: APIError.Unauthorized) {
                     sessionStore.clear()
                     client.token = null
                     listOf(AuthAction.RestoreExpired)
-                } catch (e: Exception) {
-                    // Offline or server down: keep the token so the next launch can retry.
-                    listOf(AuthAction.RestoreFailure)
-                }
+                } catch (e: CancellationException) { throw e }
+                catch (e: Exception) { listOf(AuthAction.RestoreCheckFailed(e.toAuthError())) }
             }
-        }
+        } finally { restoreMutex.unlock() }
     }
     is AuthAction.Signup -> {
         if (!authRequestMutex.tryLock()) emptyList() else try {
             val (user, token) = client.signup(action.email, action.password, action.name)
             client.token = token
-            listOf(AuthAction.LoginSuccess(user, token))
+            listOf(AuthAction.LoginSuccess(user, token, accountCreated = true))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -81,7 +82,7 @@ suspend fun authEffect(
         emptyList()
     }
     is AuthAction.OpenRecovery, is AuthAction.RecoveryCompleted, is AuthAction.DismissRecoveryMessage -> emptyList()
-    is AuthAction.RestoreFailure, is AuthAction.RestoreExpired, is AuthAction.LoginFailure, is AuthAction.ClearError, is AuthAction.SetPasswordRecovery -> emptyList()
+    is AuthAction.RestoreFailure, is AuthAction.RestoreCheckFailed, is AuthAction.RestoreExpired, is AuthAction.LoginFailure, is AuthAction.ClearError, is AuthAction.SetPasswordRecovery -> emptyList()
 }
 internal fun Exception.toAuthError(): AuthError = when (this) {
     is java.io.IOException, is APIError.NetworkFailure -> AuthError.OFFLINE

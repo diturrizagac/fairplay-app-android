@@ -3,11 +3,21 @@ package com.iturrizaga.fairplay.features.auth
 import com.iturrizaga.fairplay.support.makeUser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AuthReducerTest {
+    @Test fun `SP-02 SP-03 session failure remains on splash and retry clears error`() {
+        val failed = authReducer(AuthState(session = AppSession.RESTORING), AuthAction.RestoreCheckFailed(AuthError.OFFLINE))
+        assertEquals(AppSession.RESTORING, failed.session)
+        assertEquals(AuthError.OFFLINE, failed.restoreError)
+        val repeated = authReducer(failed, AuthAction.RestoreCheckFailed(AuthError.OFFLINE))
+        assertNotEquals(failed.restoreErrorEvent, repeated.restoreErrorEvent)
+        assertNull(authReducer(failed, AuthAction.OnTask).restoreError)
+    }
+
     @Test fun restoreFailure_showsLogin() {
         val state = authReducer(AuthState(session = AppSession.RESTORING), AuthAction.RestoreFailure)
         assertEquals(AppSession.UNAUTHENTICATED, state.session)

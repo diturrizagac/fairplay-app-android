@@ -158,6 +158,12 @@ internal fun formatShortDateTime(epochMillis: Long, locale: Locale, timeZone: Ti
     return format.format(calendar.time).replace(".", "") + period
 }
 
+/** "8:30 pm", without the locale's periods. */
+internal fun formatTime(epochMillis: Long, locale: Locale): String {
+    val calendar = Calendar.getInstance().apply { timeInMillis = epochMillis }
+    return SimpleDateFormat("h:mm", locale).format(calendar.time) + if (calendar.get(Calendar.AM_PM) == Calendar.AM) " am" else " pm"
+}
+
 /** Whole amounts have no decimals: "10", "10.50". */
 internal fun formatSoles(cents: Int): String =
     if (cents % 100 == 0) (cents / 100).toString() else String.format(Locale.US, "%.2f", cents / 100.0)

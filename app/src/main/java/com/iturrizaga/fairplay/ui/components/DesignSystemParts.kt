@@ -174,6 +174,7 @@ fun ConfirmationSnackbar(message: String, onDismiss: () -> Unit, modifier: Modif
 @Composable
 fun DesignSystemSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss, modifier = modifier, shape = ConvocadosShapes.Sheet,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Night700, scrimColor = Scrim, content = content)
 }
 

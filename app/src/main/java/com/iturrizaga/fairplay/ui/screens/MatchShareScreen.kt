@@ -35,7 +35,6 @@ import com.iturrizaga.fairplay.ui.theme.*
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import kotlinx.coroutines.withTimeoutOrNull
 
 @Composable
 fun MatchShareContent(state: MatchShareState, onAction: (MatchShareAction) -> Unit) {
@@ -43,13 +42,17 @@ fun MatchShareContent(state: MatchShareState, onAction: (MatchShareAction) -> Un
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
     val copied = stringResource(R.string.matches_link_copied)
-    LaunchedEffect(state.copyEvent) { if (state.copyEvent > 0) withTimeoutOrNull(2000) { snackbar.showSnackbar(copied, duration = SnackbarDuration.Short) } }
+    val created = stringResource(R.string.create_created_toast)
+    LaunchedEffect(state.createdEvent) { if (state.createdEvent != null) { snackbar.showSnackbar(created); onAction(MatchShareAction.DismissCreated) } }
+    LaunchedEffect(state.copyEvent) { if (state.copyEvent > 0) { snackbar.currentSnackbarData?.dismiss(); snackbar.showSnackbar(copied) } }
     val copy = {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         clipboard.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.create_success_link), match.shareUrl))
         onAction(MatchShareAction.CopyLink)
     }
-    Scaffold(containerColor = Color.Transparent, snackbarHost = { SnackbarHost(snackbar) }) { padding ->
+    Scaffold(containerColor = Color.Transparent, snackbarHost = {
+        SnackbarHost(snackbar) { ConfirmationSnackbar(it.visuals.message, it::dismiss, Modifier.padding(ConvocadosSpacing.Medium)) }
+    }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 64.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Canvas(Modifier.size(104.dp)) {
                 val radius = size.minDimension * .43f
