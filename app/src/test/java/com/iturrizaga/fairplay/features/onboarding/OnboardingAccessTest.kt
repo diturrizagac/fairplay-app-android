@@ -1,6 +1,9 @@
 package com.iturrizaga.fairplay.features.onboarding
 
 import com.iturrizaga.fairplay.core.models.PlayerPosition
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -11,6 +14,16 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 
 class OnboardingAccessTest {
+    @Test fun `SU-08 account creation feedback is a new event only for signup`() {
+        val user = com.iturrizaga.fairplay.support.makeUser(playerId = null)
+        val first = onboardingReducer(OnboardingState(), OnboardingAction.Setup(user, "token", true))
+        val second = onboardingReducer(OnboardingState(), OnboardingAction.Setup(user, "token", true))
+        assertNotNull(first.accountCreatedEvent)
+        assertNotEquals(first.accountCreatedEvent, second.accountCreatedEvent)
+        assertNull(onboardingReducer(first, OnboardingAction.DismissAccountCreated).accountCreatedEvent)
+        assertNull(onboardingReducer(OnboardingState(), OnboardingAction.Setup(user, "token")).accountCreatedEvent)
+    }
+
     @Test fun `06-3 second submit while pending sends no request`() = runBlocking<Unit> {
         val started = CompletableDeferred<Unit>()
         val finish = CompletableDeferred<Unit>()

@@ -19,8 +19,8 @@ class ContractFakeBackend {
     var failNextFinish = true
     private val now = System.currentTimeMillis()
     val waitlists = mutableMapOf<String, MutableList<String>>()
-    val matches = (1..6).map { n ->
-        val status = when (n) { 5 -> MatchStatus.READY; 6 -> MatchStatus.FINISHED; else -> MatchStatus.CREATED }
+    val matches = (1..7).map { n ->
+        val status = when (n) { 5 -> MatchStatus.READY; 6 -> MatchStatus.FINISHED; 7 -> MatchStatus.CANCELLED; else -> MatchStatus.CREATED }
         val members = if (n == 4 || n == 5 || n == 6) roster else emptyList()
         Match("match-$n", "Partido $n", now + (if (n == 6) -1 else n).toLong() * 86400000L,
             "Cancha", MatchType.FUTBOL_7, 2, status, if (n == 6) now - 86400000L else null,

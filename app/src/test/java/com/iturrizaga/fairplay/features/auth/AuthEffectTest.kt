@@ -6,6 +6,8 @@ import com.iturrizaga.fairplay.support.FakeSessionStore
 import com.iturrizaga.fairplay.support.makeUser
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.CompletableDeferred
 import com.iturrizaga.fairplay.core.network.APIClient
 import org.junit.Assert.assertEquals
@@ -16,6 +18,27 @@ import org.junit.Test
 
 class AuthEffectTest {
     private val restoring = AuthState(session = AppSession.RESTORING)
+
+    @Test fun `SP-03 second session check while pending sends no request`() = runBlocking<Unit> {
+        val started = CompletableDeferred<Unit>()
+        val finish = CompletableDeferred<Unit>()
+        var calls = 0
+        val client = object : APIClient by FakeAPIClient() {
+            override suspend fun fetchCurrentUser(): AuthUser {
+                calls++
+                started.complete(Unit)
+                finish.await()
+                return makeUser()
+            }
+        }
+        val store = FakeSessionStore("stored")
+        val first = async { authEffect(restoring, AuthAction.OnTask, client, store) }
+        started.await()
+        assertTrue(authEffect(restoring, AuthAction.OnTask, client, store).isEmpty())
+        assertEquals(1, calls)
+        finish.complete(Unit)
+        assertEquals(listOf(AuthAction.LoginSuccess(makeUser(), "stored")), first.await())
+    }
 
     @Test fun `02-4 second login while pending sends no request`() = runBlocking<Unit> {
         val started = CompletableDeferred<Unit>()
@@ -69,12 +92,36 @@ class AuthEffectTest {
         assertNull(client.token)
     }
 
-    @Test fun onTask_offline_keepsTokenForNextLaunch() = runBlocking<Unit> {
+    @Test fun `SP-03 server failure keeps token and retries session check`() = runBlocking<Unit> {
         val client = FakeAPIClient().apply { currentUserResult = Result.failure(APIError.ServerError(503)) }
         val store = FakeSessionStore("stored")
         val actions = authEffect(restoring, AuthAction.OnTask, client, store)
-        assertEquals(listOf(AuthAction.RestoreFailure), actions)
+        assertEquals(AuthError.SERVER, (actions.single() as AuthAction.RestoreCheckFailed).error)
         assertEquals("stored", store.token)
+        client.currentUserResult = Result.success(makeUser())
+        assertEquals(listOf(AuthAction.LoginSuccess(makeUser(), "stored")), authEffect(restoring, AuthAction.OnTask, client, store))
+    }
+
+    @Test fun `SP-03 no answer within the limit keeps the token and offers a retry`() = runBlocking<Unit> {
+        val client = object : APIClient by FakeAPIClient() {
+            override suspend fun fetchCurrentUser(): AuthUser = awaitCancellation()
+        }
+        val store = FakeSessionStore("stored")
+        val actions = withTimeout(5_000) { authEffect(restoring, AuthAction.OnTask, client, store, restoreTimeoutMillis = 20) }
+        assertEquals(AuthError.SERVER, (actions.single() as AuthAction.RestoreCheckFailed).error)
+        assertEquals("stored", store.token)
+    }
+
+    @Test fun `SU-08 only a sign-up reports a created account`() = runBlocking<Unit> {
+        val client = object : APIClient by FakeAPIClient() {
+            override var token: String? = null
+            override suspend fun signup(email: String, password: String, name: String) = makeUser() to "t"
+            override suspend fun login(email: String, password: String) = makeUser() to "t"
+        }
+        val signup = authEffect(AuthState(), AuthAction.Signup("a@b.co", "password", "Ana"), client, FakeSessionStore())
+        assertTrue((signup.single() as AuthAction.LoginSuccess).accountCreated)
+        val login = authEffect(AuthState(), AuthAction.Login("a@b.co", "password"), client, FakeSessionStore())
+        assertFalse((login.single() as AuthAction.LoginSuccess).accountCreated)
     }
 
     @Test fun onTask_whenNotRestoring_doesNothing() = runBlocking<Unit> {

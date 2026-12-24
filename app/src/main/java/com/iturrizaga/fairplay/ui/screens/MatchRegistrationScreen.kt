@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -105,7 +106,8 @@ fun MatchRegistrationScreen(
     currentMatch: Match? = state.match,
     currentUserId: String? = null,
     onArrangeTeams: (() -> Unit)? = null,
-    onViewTeams: (() -> Unit)? = null
+    onViewTeams: (() -> Unit)? = null,
+    onViewMatches: () -> Unit = {}
 ) {
     val match = currentMatch ?: return
     val context = LocalContext.current
@@ -138,6 +140,13 @@ fun MatchRegistrationScreen(
         return
     }
     val presentation = presentMatchCall(match, isRegistered, onArrangeTeams != null)
+    if (presentation.cancelled) {
+        EmptyState(icon = Icons.Outlined.ErrorOutline, title = stringResource(R.string.call_cancelled_title),
+            subtitle = stringResource(R.string.call_cancelled_detail),
+            action = { PrimaryButton(text = stringResource(R.string.call_view_matches), onClick = onViewMatches) },
+            modifier = Modifier.fillMaxSize().wrapContentSize(Alignment.Center).padding(ConvocadosSpacing.XLarge))
+        return
+    }
     val registrationError = presentRegistrationError(state.error)
     val canUnregister = presentation.showUnregister
     val canJoin = presentation.button == MatchCallButton.JOIN

@@ -43,6 +43,12 @@ private suspend fun dispatch(action: AppAction, state: AppState): AppState {
 }
 
 class AppMediatorTest {
+    @Test fun `SU-08 the created account message reaches onboarding only after a sign-up`() = runBlocking<Unit> {
+        val user = makeUser(playerId = null)
+        assertTrue(dispatch(AppAction.Auth(AuthAction.LoginSuccess(user, "t", accountCreated = true)), AppState()).onboarding.accountCreatedEvent != null)
+        assertNull(dispatch(AppAction.Auth(AuthAction.LoginSuccess(user, "t")), AppState()).onboarding.accountCreatedEvent)
+    }
+
     @Test fun openingSignup_clearsTheLoginError() = runBlocking<Unit> {
         val state = AppState(auth = com.iturrizaga.fairplay.features.auth.AuthState(error = com.iturrizaga.fairplay.features.auth.AuthError.SERVER))
         val next = dispatch(AppAction.Navigation(NavigationAction.Push(AppRoute.Signup)), state)

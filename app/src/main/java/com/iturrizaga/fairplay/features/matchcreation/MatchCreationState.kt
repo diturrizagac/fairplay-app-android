@@ -8,6 +8,8 @@ data class CreationRequest(val name: String, val date: Long, val location: Strin
 enum class CreationError { OFFLINE, FORBIDDEN, SERVER }
 
 data class MatchCreationState(
+    val matchDates: List<Long> = emptyList(),
+    val datesRequest: MatchCreationAction.LoadMatchDates? = null,
     val name: String = "",
     val date: Long = 0,
     val location: String = "",

@@ -11,7 +11,17 @@ class ContractFakeAPIClient(val backend: ContractFakeBackend = ContractFakeBacke
     override var token: String? = null
     override val unauthorizedEvents: Flow<Unit> = emptyFlow()
     override suspend fun fetchConfig() = AppConfig(FeatureFlags(payments = true, passwordRecovery = true))
-    override suspend fun fetchCurrentUser(): AuthUser = backend.user
+    private var restoreFailureShown = false
+    override suspend fun fetchCurrentUser(): AuthUser {
+        if (!restoreFailureShown) {
+            when (token) {
+                "fake-restore-offline" -> { restoreFailureShown = true; throw java.io.IOException("offline") }
+                "fake-restore-error" -> { restoreFailureShown = true; throw APIError.ServerError(500) }
+                "fake-restore-timeout" -> { restoreFailureShown = true; kotlinx.coroutines.delay(11_000) }
+            }
+        }
+        return backend.user
+    }
     override suspend fun signup(email: String, password: String, name: String): Pair<AuthUser, String> {
         failFor(email)
         backend.accountDeleted = false
@@ -22,10 +32,12 @@ class ContractFakeAPIClient(val backend: ContractFakeBackend = ContractFakeBacke
         failFor(email)
         if (backend.accountDeleted) throw APIError.Unauthorized()
         backend.user = backend.user.copy(isAdmin = email.substringBefore('@') != "player-only")
-        return backend.user to "fake-token"
+        val restoreScenario = email.substringBefore('@')
+        val token = if (restoreScenario in setOf("restore-offline", "restore-error", "restore-timeout")) "fake-$restoreScenario" else "fake-token"
+        return backend.user to token
     }
 
-    /** Emails that open the error states of 02 and 04 by hand. `profile...@` signs up and then fails to save the profile. */
+    /** Emails that open the error states of 02 and 04 by hand. `profile...@` signs up and then fails to save the profile. `restore-offline@`, `restore-error@`, and `restore-timeout@` fail the first session restore after relaunch. */
     private fun failFor(email: String) = when (email.substringBefore('@')) {
         "offline" -> throw java.io.IOException("offline")
         "error" -> throw APIError.ServerError(500)

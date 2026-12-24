@@ -1,8 +1,10 @@
 package com.iturrizaga.fairplay.features.onboarding
 
 fun onboardingReducer(state: OnboardingState, action: OnboardingAction): OnboardingState = when (action) {
+    is OnboardingAction.DismissAccountCreated -> state.copy(accountCreatedEvent = null)
     is OnboardingAction.Reset -> OnboardingState()
     is OnboardingAction.Setup -> state.copy(
+        accountCreatedEvent = action.eventId.takeIf { action.accountCreated },
         pendingUser = action.user,
         pendingToken = action.token,
         position = null,

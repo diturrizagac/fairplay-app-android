@@ -5,7 +5,6 @@
     <string name="create_teams_count">%1$d teams</string>
     <string name="create_total_players">Total players</string>
     <string name="create_team_capacity">%1$d per team × %2$d teams</string>
-    <string name="create_select_date">Select a date</string>
     <string name="create_success_heading">Match call ready!</string>
     <string name="create_success_summary">%1$s · %2$s. Share the link so players can join.</string>
     <string name="create_success_link">Match call link</string>

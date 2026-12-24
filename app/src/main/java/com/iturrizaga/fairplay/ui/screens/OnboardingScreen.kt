@@ -84,8 +84,9 @@ fun OnboardingScreen(
     var step by rememberSaveable { mutableIntStateOf(0) }
     BackHandler(enabled = step == 1 && !state.isLoading) { step = 0 }
 
+    Box(modifier = modifier.fillMaxSize()) {
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding()
             .navigationBarsPadding()
@@ -154,6 +155,13 @@ fun OnboardingScreen(
             icon = if (step == 0) null else Icons.Filled.Check,
             modifier = Modifier.fillMaxWidth()
         )
+    }
+        if (state.accountCreatedEvent != null) {
+            com.iturrizaga.fairplay.ui.components.ConfirmationSnackbar(
+                message = stringResource(R.string.access_account_created),
+                onDismiss = { onAction(OnboardingAction.DismissAccountCreated) }, modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(ConvocadosSpacing.XLarge), eventKey = state.accountCreatedEvent
+            )
+        }
     }
 }
 

@@ -17,6 +17,15 @@ import org.junit.Test
 import java.io.IOException
 
 class MatchCreationFlowTest {
+    @Test fun `NP-08 created feedback has a fresh event on every creation`() {
+        val match = makeMatch()
+        val first = com.iturrizaga.fairplay.features.matchshare.matchShareReducer(com.iturrizaga.fairplay.features.matchshare.MatchShareState(), com.iturrizaga.fairplay.features.matchshare.MatchShareAction.Load(match))
+        val second = com.iturrizaga.fairplay.features.matchshare.matchShareReducer(first, com.iturrizaga.fairplay.features.matchshare.MatchShareAction.Load(match))
+        assertNotNull(first.createdEvent)
+        assertNotEquals(first.createdEvent, second.createdEvent)
+        assertNull(com.iturrizaga.fairplay.features.matchshare.matchShareReducer(second, com.iturrizaga.fairplay.features.matchshare.MatchShareAction.DismissCreated).createdEvent)
+    }
+
     private val valid = MatchCreationState(name = " Jueves ", date = 2000, location = " Cancha ")
     private class Client : APIClient by FakeAPIClient() {
         val requests = mutableListOf<CreationRequest>()
@@ -27,6 +36,24 @@ class MatchCreationFlowTest {
             return makeMatch().copy(shareUrl = "https://convocados.pe/m/k3V9xQ2mPa")
         }
     }
+    @Test fun `NP-12 NP-13 match dates use only the users matches and failure stays silent`() = runBlocking {
+        val mine = makeMatch(id = "mine", date = 1000, registeredUserIds = listOf("u"))
+        val other = makeMatch(id = "other", date = 2000)
+        val client = object : APIClient by FakeAPIClient() {
+            override suspend fun fetchMatches(scope: String?): List<Match> {
+                assertEquals("upcoming", scope)
+                return listOf(mine, other)
+            }
+        }
+        val request = MatchCreationAction.LoadMatchDates("u")
+        val loading = matchCreationReducer(MatchCreationState(), request)
+        val response = matchCreationEffect(loading, request, client).single() as MatchCreationAction.MatchDatesLoaded
+        assertEquals(listOf(1000L), response.dates)
+        assertEquals(listOf(1000L), matchCreationReducer(loading, response).matchDates)
+        val failed = matchCreationEffect(loading, request, FakeAPIClient()).single() as MatchCreationAction.MatchDatesLoaded
+        assertTrue(matchCreationReducer(loading, failed).matchDates.isEmpty())
+    }
+
     @Test fun `10-1 10-2 buttons and totals follow form`() {
         assertFalse(MatchCreationState().canSubmit)
         assertTrue(valid.canSubmit)
@@ -80,7 +107,7 @@ class MatchCreationFlowTest {
     @Test fun `12-1 success opens share then call and back closes share`() {
         val match = makeMatch().copy(shareUrl = "https://convocados.pe/m/k3V9xQ2mPa")
         val actions = matchesMediator(AppState(), AppAction.MatchCreation(MatchCreationAction.SubmitSuccess(match)))
-        assertTrue(actions.contains(AppAction.MatchShare(MatchShareAction.Load(match))))
+        assertTrue(actions.any { it is AppAction.MatchShare && it.action is MatchShareAction.Load && it.action.match == match })
         assertTrue(actions.contains(AppAction.Navigation(NavigationAction.Push(AppRoute.MatchShare))))
         val state = AppState(matchShare = MatchShareState(match))
         assertTrue(matchesMediator(state, AppAction.MatchShare(MatchShareAction.ShowMatchCall)).contains(AppAction.Navigation(NavigationAction.Push(AppRoute.MatchRegistration))))

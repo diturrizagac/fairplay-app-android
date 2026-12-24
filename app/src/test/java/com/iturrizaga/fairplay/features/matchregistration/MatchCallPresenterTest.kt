@@ -6,6 +6,15 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class MatchCallPresenterTest {
+    @Test fun `MC-11 cancelled match has no actions`() {
+        val ui = presentMatchCall(makeMatch(status = MatchStatus.CANCELLED), true, true)
+        assertTrue(ui.cancelled)
+        assertEquals(MatchCallButton.NONE, ui.button)
+        assertFalse(ui.showUnregister)
+        assertFalse(ui.showOrganizer)
+        assertFalse(ui.showFinish)
+    }
+
     @Test fun `13-1 organizer can arrange when minimum is met`() {
         val match = makeMatch().copy(registeredCount = 8, minPlayersToArrange = 8)
         val ui = presentMatchCall(match, false, true)

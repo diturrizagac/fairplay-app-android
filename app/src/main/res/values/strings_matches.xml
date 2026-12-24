@@ -24,4 +24,12 @@
     <string name="matches_share_text">%1$s\n%2$s\n%3$s\n%4$s</string>
     <string name="matches_name_hint">E.g. Thursday football</string>
     <string name="matches_location_hint">Where is it played?</string>
+
+    <string name="create_created_toast">Call created</string>
+    <string name="create_previous_month">Previous month</string>
+    <string name="create_next_month">Next month</string>
+    <string name="create_time">Time</string>
+    <string name="create_done">Done</string>
+    <string name="create_day_today">today</string>
+    <string name="create_day_has_match">you have a match</string>
 </resources>
