@@ -21,7 +21,7 @@ fun matchCallMediator(state: AppState, action: AppAction): List<AppAction> =
             is MatchRegistrationAction.ConfirmSuccess -> listOf(
                 AppAction.MatchList(MatchListAction.UpdateMatch(a.match)),
                 AppAction.MatchList(MatchListAction.MarkRegistered(a.match.id))
-            ) + if (state.matchRegistration.payments && a.match.payment?.myStatus == "pending") listOf(
+            ) + if (state.matchRegistration.payments && a.match.payment?.canPay == true) listOf(
                 AppAction.Pay(PayAction.Load(a.match)),
                 AppAction.Navigation(NavigationAction.PresentSheet(AppSheet.Pay))
             ) else emptyList()
@@ -36,7 +36,7 @@ fun matchCallMediator(state: AppState, action: AppAction): List<AppAction> =
                 val token = state.auth.token
                 if (user != null && token != null) listOf(AppAction.Onboarding(OnboardingAction.Setup(user, token)), AppAction.Navigation(NavigationAction.Push(AppRoute.Onboarding))) else emptyList()
             }
-            is MatchRegistrationAction.ShowPay -> if (state.appConfig.config.features.payments && a.match.payment?.myStatus == "pending") listOf(AppAction.Pay(PayAction.Load(a.match)), AppAction.Navigation(NavigationAction.PresentSheet(AppSheet.Pay))) else emptyList()
+            is MatchRegistrationAction.ShowPay -> if (state.appConfig.config.features.payments && a.match.payment?.canPay == true) listOf(AppAction.Pay(PayAction.Load(a.match)), AppAction.Navigation(NavigationAction.PresentSheet(AppSheet.Pay))) else emptyList()
             is MatchRegistrationAction.ShowPaymentSetup -> if (state.appConfig.config.features.payments && a.match.payment != null) listOf(AppAction.PaymentStatus(PaymentStatusAction.Load(a.match)), AppAction.Navigation(NavigationAction.Push(AppRoute.PaymentStatus))) else if (state.appConfig.config.features.payments) listOf(
                 AppAction.PaymentSetup(PaymentSetupAction.Load(a.match)),
                 AppAction.Navigation(NavigationAction.Push(AppRoute.PaymentSetup))

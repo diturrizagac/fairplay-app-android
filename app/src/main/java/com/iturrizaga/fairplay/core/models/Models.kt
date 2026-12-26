@@ -124,6 +124,9 @@ data class Match(
 
 data class MatchViewer(val isRegistered: Boolean = false, val waitlistPosition: Int? = null, val result: TeamResult? = null)
 data class Balance(val percent: Int, val label: String)
-data class MatchPayment(val currency: String, val feePerPlayerCents: Int, val methods: List<PaymentMethodPublic>?, val myStatus: String?, val summary: PaymentSummary?)
+data class MatchPayment(val currency: String, val feePerPlayerCents: Int, val methods: List<PaymentMethodPublic>?, val myStatus: String?, val summary: PaymentSummary?) {
+    /** The organizer can switch every method off, and then there is nowhere to pay. */
+    val canPay get() = myStatus == "pending" && !methods.isNullOrEmpty()
+}
 data class PaymentMethodPublic(val kind: String, val phone: String, val displayName: String)
 data class PaymentSummary(val courtTotalCents: Int, val collectedCents: Int, val confirmedCount: Int, val reportedCount: Int, val registeredCount: Int)

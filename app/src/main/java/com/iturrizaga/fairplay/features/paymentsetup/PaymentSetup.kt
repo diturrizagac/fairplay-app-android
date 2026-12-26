@@ -26,6 +26,8 @@ sealed class PaymentSetupAction {
     data class Failed(val request: BeginSave, val conflict: Boolean, val offline: Boolean = false) : PaymentSetupAction()
 }
 
+private val amountPattern = Regex("[0-9]{1,6}([.,][0-9]{1,2})?")
+
 data class PaymentSetupState(
     val match: Match? = null,
     val amount: String = "",
@@ -43,9 +45,11 @@ data class PaymentSetupState(
     val offline: Boolean = false
 ) {
     val buttonRes get() = if (pending != null) R.string.payments_saving else R.string.payments_activate
-    val cents: Int? get() = amount.replace(',', '.').toBigDecimalOrNull()?.movePointRight(2)
-        ?.let { runCatching { it.intValueExact() }.getOrNull() }
+    /** Null for "1,400" too: read as a decimal it would be S/ 1.40, not the S/ 1400 that was meant. */
+    val cents: Int? get() = amount.takeIf(amountPattern::matches)
+        ?.replace(',', '.')?.toBigDecimal()?.movePointRight(2)?.toInt()
         ?.takeIf { it in 100..1000000 }
+    val amountError get() = amount.isNotEmpty() && cents == null
     val canSave get() = loaded && loading == null && pending == null && cents != null && selected.isNotEmpty()
 }
 

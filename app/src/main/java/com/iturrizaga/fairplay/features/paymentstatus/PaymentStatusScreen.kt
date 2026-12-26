@@ -36,7 +36,7 @@ fun PaymentStatusScreen(state: PaymentStatusState, onAction: (PaymentStatusActio
     ConvocadosBackdrop {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { onAction(PaymentStatusAction.Back) }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.payments_back)) }
+                IconButton(onClick = { onAction(PaymentStatusAction.Back) }, enabled = state.marking == null) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.payments_back)) }
                 Text(stringResource(R.string.payments_status_title), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
                 IconButton(onClick = { onAction(PaymentStatusAction.Refresh) }, enabled = state.canRefresh) { Icon(Icons.Outlined.Refresh, stringResource(R.string.payments_refresh)) }
                 TextActionButton(stringResource(R.string.payments_edit), { onAction(PaymentStatusAction.Edit) })

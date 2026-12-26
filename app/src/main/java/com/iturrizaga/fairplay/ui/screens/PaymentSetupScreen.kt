@@ -15,7 +15,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -43,7 +46,9 @@ fun PaymentSetupScreen(state: PaymentSetupState, onAction: (PaymentSetupAction) 
                         val totalLabel = stringResource(R.string.payments_total)
                         Text(totalLabel, style = MaterialTheme.typography.labelMedium)
                         TextField(state.amount, { onAction(PaymentSetupAction.AmountChanged(it)) }, modifier = Modifier.fillMaxWidth().semantics { contentDescription = totalLabel }, prefix = { Text("S/ ") }, singleLine = true, textStyle = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold, fontSize = 40.sp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), enabled = state.pending == null, shape = ConvocadosShapes.Input,
-                            colors = TextFieldDefaults.colors(focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent, disabledContainerColor = Color.Transparent, focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent))
+                            isError = state.amountError,
+                            supportingText = if (state.amountError) { { Text(stringResource(R.string.payments_amount_error), Modifier.semantics { liveRegion = LiveRegionMode.Polite }) } } else null,
+                            colors = TextFieldDefaults.colors(focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent, disabledContainerColor = Color.Transparent, errorContainerColor = Color.Transparent, errorIndicatorColor = Color.Transparent, errorSupportingTextColor = RedCard, focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent))
                     }
                     Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(start = 8.dp)) {
                         state.match?.let { Text(stringResource(R.string.payments_players, it.maxPlayers), style = MaterialTheme.typography.bodySmall) }
@@ -53,7 +58,7 @@ fun PaymentSetupScreen(state: PaymentSetupState, onAction: (PaymentSetupAction) 
             }
             Text(stringResource(R.string.payments_where), style = MaterialTheme.typography.labelMedium, color = Cloud.copy(alpha = .78f))
             if (state.methods.isEmpty()) {
-                GlassCard(Modifier.fillMaxWidth().clickable { onAction(PaymentSetupAction.ShowPaymentMethods) }) {
+                GlassCard(Modifier.fillMaxWidth().clickable(role = Role.Button) { onAction(PaymentSetupAction.ShowPaymentMethods) }) {
                     Column(Modifier.padding(16.dp)) { Text(stringResource(R.string.payments_add), color = Aqua); Text(stringResource(R.string.payments_methods_description)) }
                 }
             } else {

@@ -109,16 +109,13 @@ fun AppContent(viewModel: AppViewModel) {
         else -> Home(state, homeTab, { homeTab = it }, send)
     }
 
-    var dismissedWarning by androidx.compose.runtime.remember { mutableStateOf<String?>(null) }
-    var dismissedReported by androidx.compose.runtime.remember { mutableStateOf<String?>(null) }
-    val messageId = state.paymentPreviousFeeWarningId?.takeIf { currentRoute == AppRoute.PaymentStatus && it != dismissedWarning }
-        ?: state.paymentReportedId?.takeIf { currentRoute == AppRoute.MatchRegistration && it != dismissedReported }
+    val messageId = state.paymentPreviousFeeWarningId?.takeIf { currentRoute == AppRoute.PaymentStatus }
+        ?: state.paymentReportedId?.takeIf { currentRoute == AppRoute.MatchRegistration }
     if (messageId != null) {
         val message = if (messageId == state.paymentPreviousFeeWarningId) R.string.payments_previous_fee else R.string.payments_reported_toast
         com.iturrizaga.fairplay.ui.components.ConfirmationSnackbar(
-            stringResource(message), {
-                if (message == R.string.payments_previous_fee) dismissedWarning = messageId else dismissedReported = messageId
-            },
+            stringResource(message),
+            { send(AppAction.PaymentMessageShown) },
             Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = 88.dp),
             eventKey = messageId
         )

@@ -1,6 +1,21 @@
 package com.iturrizaga.fairplay.features.payments
 
 import com.iturrizaga.fairplay.R
+import com.iturrizaga.fairplay.core.app.AppAction
+import com.iturrizaga.fairplay.core.app.AppState
+import com.iturrizaga.fairplay.core.app.appReducer
+import com.iturrizaga.fairplay.core.app.mediators.paymentsMediator
+import com.iturrizaga.fairplay.core.network.APIClient
+import com.iturrizaga.fairplay.core.network.APIError
+import com.iturrizaga.fairplay.features.appconfig.AppConfigState
+import com.iturrizaga.fairplay.features.matchregistration.MatchRegistrationAction
+import com.iturrizaga.fairplay.features.matchregistration.MatchRegistrationState
+import com.iturrizaga.fairplay.features.matchregistration.matchRegistrationEffect
+import com.iturrizaga.fairplay.features.matchregistration.matchRegistrationReducer
+import com.iturrizaga.fairplay.features.navigation.AppRoute
+import com.iturrizaga.fairplay.features.navigation.AppSheet
+import com.iturrizaga.fairplay.features.navigation.NavigationAction
+import com.iturrizaga.fairplay.features.navigation.NavigationState
 import com.iturrizaga.fairplay.core.models.*
 import com.iturrizaga.fairplay.features.pay.*
 import com.iturrizaga.fairplay.features.paymentstatus.*
@@ -63,8 +78,8 @@ class PaymentFlowTest {
         val request = PaymentStatusAction.Mark(match.id, reported.playerId, "confirmed")
         val marking = paymentStatusReducer(initial, request)
         val done = paymentStatusReducer(marking, PaymentStatusAction.Marked(request, confirmed))
-        assertEquals(1000, done.data?.collectedCents)
-        assertEquals(1, done.data?.confirmedCount)
+        assertEquals(confirmed, done.data?.items?.single())
+        assertEquals("the totals wait for the server", status.collectedCents, done.data?.collectedCents)
         assertEquals(0, done.pendingCount)
         assertEquals(done, paymentStatusReducer(done, PaymentStatusAction.Marked(request, pending)))
     }
@@ -104,9 +119,9 @@ class PaymentFlowTest {
         val marking = paymentStatusReducer(PaymentStatusState(match = match, data = status), mark)
         assertTrue(paymentStatusEffect(marking, mark, client).single() is PaymentStatusAction.Marked)
         for (code in listOf("NOT_REGISTERED", "PAYMENTS_NOT_CONFIGURED", "INVALID_MATCH_STATE")) {
-            val failing = object : com.iturrizaga.fairplay.core.network.APIClient by client {
-                override suspend fun reportPayment(matchId: String): MyPayment = throw com.iturrizaga.fairplay.core.network.APIError.Conflict("failed", code)
-                override suspend fun setPaymentStatus(matchId: String, playerId: String, status: String): PaymentItem = throw com.iturrizaga.fairplay.core.network.APIError.Conflict("failed", code)
+            val failing = object : APIClient by client {
+                override suspend fun reportPayment(matchId: String): MyPayment = throw APIError.Conflict("failed", code)
+                override suspend fun setPaymentStatus(matchId: String, playerId: String, status: String): PaymentItem = throw APIError.Conflict("failed", code)
             }
             val reportFailure = payEffect(reporting, report, failing).single() as PayAction.Failed
             assertTrue(reportFailure.conflict)
@@ -135,20 +150,18 @@ class PaymentFlowTest {
         val before = paymentStatusReducer(PaymentStatusState(match = match, data = status), request)
         val action = PaymentStatusAction.Marked(request, confirmed)
         val after = paymentStatusReducer(before, action)
-        val config = com.iturrizaga.fairplay.features.appconfig.AppConfigState(config = AppConfig(FeatureFlags(payments = true)))
-        val actions = com.iturrizaga.fairplay.core.app.mediators.paymentsMediator(com.iturrizaga.fairplay.core.app.AppState(appConfig = config, paymentStatus = after), com.iturrizaga.fairplay.core.app.AppAction.PaymentStatus(action))
-        assertTrue(actions.any { it is com.iturrizaga.fairplay.core.app.AppAction.MatchRegistration && it.action is com.iturrizaga.fairplay.features.matchregistration.MatchRegistrationAction.Reload })
-        val update = actions.filterIsInstance<com.iturrizaga.fairplay.core.app.AppAction.MatchRegistration>().first().action as com.iturrizaga.fairplay.features.matchregistration.MatchRegistrationAction.UpdateMatch
-        assertEquals(1000, update.match.payment!!.summary!!.collectedCents)
-        assertTrue(com.iturrizaga.fairplay.core.app.mediators.paymentsMediator(com.iturrizaga.fairplay.core.app.AppState(appConfig = config, paymentStatus = before), com.iturrizaga.fairplay.core.app.AppAction.PaymentStatus(action)).isEmpty())
+        val config = AppConfigState(config = AppConfig(FeatureFlags(payments = true)))
+        val actions = paymentsMediator(AppState(appConfig = config, paymentStatus = after), AppAction.PaymentStatus(action))
+        assertTrue(actions.any { it is AppAction.MatchRegistration && it.action is MatchRegistrationAction.Reload })
+        assertTrue(paymentsMediator(AppState(appConfig = config, paymentStatus = before), AppAction.PaymentStatus(action)).isEmpty())
     }
     @Test fun `21-4 report invalidates in flight match refresh`() {
-        val request = com.iturrizaga.fairplay.features.matchregistration.MatchRegistrationAction.Reload()
-        val initial = com.iturrizaga.fairplay.features.matchregistration.MatchRegistrationState(match = match)
-        val loading = com.iturrizaga.fairplay.features.matchregistration.matchRegistrationReducer(initial, request)
+        val request = MatchRegistrationAction.Reload()
+        val initial = MatchRegistrationState(match = match)
+        val loading = matchRegistrationReducer(initial, request)
         val reportedMatch = match.copy(payment = match.payment!!.copy(myStatus = "reported"))
-        val updated = com.iturrizaga.fairplay.features.matchregistration.matchRegistrationReducer(loading, com.iturrizaga.fairplay.features.matchregistration.MatchRegistrationAction.UpdateMatch(reportedMatch))
-        val late = com.iturrizaga.fairplay.features.matchregistration.matchRegistrationReducer(updated, com.iturrizaga.fairplay.features.matchregistration.MatchRegistrationAction.LoadSuccess(request.requestId, match))
+        val updated = matchRegistrationReducer(loading, MatchRegistrationAction.UpdateMatch(reportedMatch))
+        val late = matchRegistrationReducer(updated, MatchRegistrationAction.LoadSuccess(request.requestId, match))
         assertEquals("reported", late.match!!.payment!!.myStatus)
     }
 
@@ -157,26 +170,64 @@ class PaymentFlowTest {
         val before = paymentStatusReducer(PaymentStatusState(match = match, data = status), request)
         val marked = PaymentStatusAction.Marked(request, confirmed)
         val after = paymentStatusReducer(before, marked)
-        val config = com.iturrizaga.fairplay.features.appconfig.AppConfigState(config = AppConfig(FeatureFlags(payments = true)))
-        val actions = com.iturrizaga.fairplay.core.app.mediators.paymentsMediator(
-            com.iturrizaga.fairplay.core.app.AppState(appConfig = config, paymentStatus = after),
-            com.iturrizaga.fairplay.core.app.AppAction.PaymentStatus(marked)
+        val config = AppConfigState(config = AppConfig(FeatureFlags(payments = true)))
+        val actions = paymentsMediator(
+            AppState(appConfig = config, paymentStatus = after),
+            AppAction.PaymentStatus(marked)
         )
-        val reload = actions.filterIsInstance<com.iturrizaga.fairplay.core.app.AppAction.MatchRegistration>()
-            .map { it.action }.filterIsInstance<com.iturrizaga.fairplay.features.matchregistration.MatchRegistrationAction.Reload>().single()
-        val initial = com.iturrizaga.fairplay.features.matchregistration.MatchRegistrationState(match = match)
-        val loading = com.iturrizaga.fairplay.features.matchregistration.matchRegistrationReducer(initial, reload)
+        val reload = actions.filterIsInstance<AppAction.MatchRegistration>()
+            .map { it.action }.filterIsInstance<MatchRegistrationAction.Reload>().single()
+        val initial = MatchRegistrationState(match = match)
+        val loading = matchRegistrationReducer(initial, reload)
         val serverMatch = match.copy(payment = match.payment!!.copy(myStatus = "confirmed"))
-        val client = object : com.iturrizaga.fairplay.core.network.APIClient by FakeAPIClient() {
+        val client = object : APIClient by FakeAPIClient() {
             override suspend fun getMatch(matchId: String) = serverMatch
         }
-        val result = com.iturrizaga.fairplay.features.matchregistration.matchRegistrationEffect(loading, reload, client).single()
-        assertEquals("confirmed", com.iturrizaga.fairplay.features.matchregistration.matchRegistrationReducer(loading, result).match?.payment?.myStatus)
+        val result = matchRegistrationEffect(loading, reload, client).single()
+        assertEquals("confirmed", matchRegistrationReducer(loading, result).match?.payment?.myStatus)
     }
     @Test fun `marking ignores confirm and option changes`() = runBlocking {
         val mark = PaymentStatusAction.Mark(match.id, pending.playerId, "confirmed")
         val state = PaymentStatusState(match = match, data = status, marking = mark, selected = pending, target = "confirmed")
         assertTrue(paymentStatusEffect(state, PaymentStatusAction.Confirm, FakeAPIClient()).isEmpty())
         assertEquals(state, paymentStatusReducer(state, PaymentStatusAction.Choose("pending")))
+    }
+
+    private val enabled = AppConfigState(config = AppConfig(FeatureFlags(payments = true)))
+
+    @Test fun `AC-8 a mark reloads the totals and a failed reload keeps the row`() = runBlocking {
+        val mark = PaymentStatusAction.Mark(match.id, reported.playerId, "confirmed")
+        val marking = paymentStatusReducer(PaymentStatusState(match = match, data = status), mark)
+        val marked = PaymentStatusAction.Marked(mark, confirmed)
+        val done = paymentStatusReducer(marking, marked)
+        val fetch = paymentStatusEffect(done, marked, FakeAPIClient()).single() as PaymentStatusAction.Fetch
+        val offline = object : APIClient by FakeAPIClient() {
+            override suspend fun getPaymentStatus(matchId: String): PaymentStatus = throw java.io.IOException()
+        }
+        val loading = paymentStatusReducer(done, fetch)
+        val failed = paymentStatusReducer(loading, paymentStatusEffect(loading, fetch, offline).single())
+        assertTrue(failed.offline)
+        assertEquals(confirmed, failed.data?.items?.single())
+        val server = status.copy(collectedCents = 3000, confirmedCount = 3, items = listOf(confirmed))
+        assertEquals(server, paymentStatusReducer(loading, PaymentStatusAction.Loaded(fetch, server)).data)
+    }
+
+    @Test fun `21-4 a report updates 13, closes the sheet and shows its message once`() {
+        val request = PayAction.Begin(match.id)
+        val result = PayAction.Reported(request, MyPayment("reported", 1000, null, null))
+        val pay = payReducer(payReducer(payReducer(PayState(), PayAction.Load(match)), request), result)
+        val open = NavigationState(stack = listOf(AppRoute.MatchRegistration), sheet = AppSheet.Pay)
+        val state = AppState(appConfig = enabled, pay = pay, navigation = open)
+        val after = paymentsMediator(state, AppAction.Pay(result)).fold(state, ::appReducer)
+        assertNull(after.navigation.sheet)
+        assertNotNull(after.paymentReportedId)
+        assertNull(appReducer(after, AppAction.PaymentMessageShown).paymentReportedId)
+        assertNull(appReducer(after, AppAction.Navigation(NavigationAction.Pop)).paymentReportedId)
+    }
+
+    @Test fun `21-1 a match without methods cannot be paid`() {
+        assertTrue(match.payment!!.canPay)
+        assertFalse(match.payment!!.copy(methods = emptyList()).canPay)
+        assertFalse(match.payment!!.copy(myStatus = "reported").canPay)
     }
 }

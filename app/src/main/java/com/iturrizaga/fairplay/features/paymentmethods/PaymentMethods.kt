@@ -9,7 +9,13 @@ import kotlinx.coroutines.CancellationException
 
 data class MethodForm(val kind: String, val enabled: Boolean = false,
     val phone: String = "", val name: String = "", val configured: Boolean = false,
-    val phoneError: Boolean = false, val nameError: Boolean = false) {
+    val phoneError: Boolean = false, val nameError: Boolean = false,
+    val savedPhone: String = "", val savedName: String = "") {
+    constructor(saved: PaymentMethod) : this(saved.kind, saved.enabled, saved.phone, saved.displayName,
+        configured = true, savedPhone = saved.phone, savedName = saved.displayName)
+    /** Edits hidden by the switch are not sent: they were never validated. */
+    val sentPhone get() = if (enabled) phone else savedPhone
+    val sentName get() = if (enabled) name.trim() else savedName
     val labelRes get() = if (kind == "yape") R.string.payments_yape else R.string.payments_plin
     val headingRes get() = if (enabled) R.string.payments_active else labelRes
 }
@@ -56,9 +62,7 @@ private fun MethodForm.validated() = copy(
 )
 
 private fun List<MethodForm>.updatedFrom(methods: List<PaymentMethod>) = map { form ->
-    methods.firstOrNull { it.kind == form.kind }
-        ?.let { MethodForm(it.kind, it.enabled, it.phone, it.displayName, configured = true) }
-        ?: form
+    methods.firstOrNull { it.kind == form.kind }?.let(::MethodForm) ?: form
 }
 
 fun paymentMethodsReducer(state: PaymentMethodsState, action: PaymentMethodsAction): PaymentMethodsState = when (action) {
@@ -136,7 +140,7 @@ private suspend fun saveMethods(request: PaymentMethodsAction.BeginSave, client:
     val completed = mutableListOf<PaymentMethod>()
     request.forms.forEachIndexed { index, form ->
         try {
-            completed += client.putPaymentMethod(form.kind, form.phone, form.name.trim(), form.enabled)
+            completed += client.putPaymentMethod(form.kind, form.sentPhone, form.sentName, form.enabled)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

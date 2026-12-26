@@ -24,6 +24,7 @@ import com.iturrizaga.fairplay.features.teamarrangement.TeamArrangementAction
 
 sealed class AppAction {
     data class PaymentReported(val eventId: String = java.util.UUID.randomUUID().toString()) : AppAction()
+    data object PaymentMessageShown : AppAction()
     data class PaymentPreviousFeeWarning(val eventId: String = java.util.UUID.randomUUID().toString()) : AppAction()
     data class Navigation(val action: NavigationAction) : AppAction()
     data class Auth(val action: AuthAction) : AppAction()
