@@ -19,7 +19,10 @@ fun onboardingReducer(state: OnboardingState, action: OnboardingAction): Onboard
     )
     is OnboardingAction.SetPosition -> state.copy(position = action.position)
     is OnboardingAction.SetSecondaryPosition -> state.copy(secondaryPosition = action.position)
-    is OnboardingAction.SetBirthDate -> state.copy(birthDate = action.birthDate, error = null)
+    is OnboardingAction.SetBirthDate -> state.copy(
+        birthDate = action.birthDate,
+        error = state.error.takeUnless { it == PROFILE_MINIMUM_AGE }
+    )
     is OnboardingAction.Submit -> if (state.canContinue(1)) state.copy(isLoading = true, error = null, requestId = UUID.randomUUID().toString()) else state
     is OnboardingAction.SubmitSuccess ->
         if (action.requestId != null && action.requestId != state.requestId) state

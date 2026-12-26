@@ -203,6 +203,17 @@ class ContractExamplesTest {
     }
 
     @Test
+    fun `an unchanged birth date is not sent`() {
+        lateinit var connection: StubConnection
+        val player = responses.single { it.file == "patch_players_me_response.json" }
+        val transport = HttpTransport(AppEnvironment.LOCAL, open = { url ->
+            StubConnection(url, player.status, player.body).also { connection = it }
+        })
+        runBlocking { HttpAPIClient(transport).updatePlayerProfile(PlayerPosition.FORWARD, null, null) }
+        assertEquals(setOf("position", "secondary_position"), JSONObject(connection.sentBody).keySet())
+    }
+
+    @Test
     fun `error example keeps its code and status`() {
         val error = assertThrows(APIError.Conflict::class.java) { decode("error.json") }
         assertEquals("MATCH_FULL", error.code)

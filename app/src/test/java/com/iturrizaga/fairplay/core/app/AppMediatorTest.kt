@@ -76,9 +76,27 @@ class AppMediatorTest {
         assertTrue(state.matchList.isAdmin)
     }
 
+    private suspend fun submittingProfile(): AppState {
+        val login = AppAction.Auth(AuthAction.LoginSuccess(makeUser(playerId = null), "t"))
+        return listOf(
+            OnboardingAction.SetPosition(PlayerPosition.FORWARD),
+            OnboardingAction.SetBirthDate(1L),
+            OnboardingAction.Submit
+        ).fold(dispatch(login, AppState())) { state, action -> dispatch(AppAction.Onboarding(action), state) }
+    }
+
+    @Test fun lateOnboardingSuccess_doesNotGiveItsPlayerToTheNewSession() = runBlocking<Unit> {
+        val old = submittingProfile().onboarding.requestId!!
+        val current = submittingProfile()
+        val state = dispatch(AppAction.Onboarding(OnboardingAction.SubmitSuccess("old-player", old)), current)
+        assertEquals(current, state)
+        assertNull(state.auth.currentUser?.playerId)
+    }
+
     @Test fun onboardingSuccess_completesLoginWithPlayerId() = runBlocking<Unit> {
-        var state = dispatch(AppAction.Auth(AuthAction.LoginSuccess(makeUser(playerId = null), "t")), AppState())
-        state = dispatch(AppAction.Onboarding(OnboardingAction.SubmitSuccess("new-player")), state)
+        var state = submittingProfile()
+        val answer = OnboardingAction.SubmitSuccess("new-player", state.onboarding.requestId!!)
+        state = dispatch(AppAction.Onboarding(answer), state)
         assertEquals("new-player", state.auth.currentUser?.playerId)
         assertTrue(state.navigation.stack.isEmpty())
     }
