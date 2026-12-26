@@ -70,4 +70,4 @@ password manager or the CI secret store; `*.jks` and `*.keystore` are ignored by
 
 ### Local checks
 
-Run `scripts/check.sh fast` for unit tests or `scripts/check.sh full` for contract comparison, unit tests, and debug and release builds. Use `scripts/check.sh full --record` to fetch the API contract and record the result on the current GitHub commit. Set `FAIRPLAY_API_REPO` to override the API checkout location. Run `scripts/sync-contract.sh` to update the contract examples from the API’s `origin/develop`.
+Run `scripts/check.sh fast` for unit and UI tests or `scripts/check.sh full` for contract comparison, unit and UI tests, and debug and release builds. Use `scripts/check.sh full --record` to fetch the API contract and record the result on the current GitHub commit. Set `FAIRPLAY_API_REPO` to override the API checkout location. Run `scripts/sync-contract.sh` to update the contract examples from the API’s `origin/develop`.

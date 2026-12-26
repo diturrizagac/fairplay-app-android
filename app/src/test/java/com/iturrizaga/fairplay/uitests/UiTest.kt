@@ -1,14 +1,24 @@
 package com.iturrizaga.fairplay.uitests
 
+import android.app.Application
+import android.content.Context
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.printToString
 import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
 import com.iturrizaga.fairplay.MainActivity
+import com.iturrizaga.fairplay.core.app.PREF_LANGUAGE
 import com.iturrizaga.fairplay.core.network.UiTestOverrides
 import com.iturrizaga.fairplay.core.session.SessionStore
 import com.iturrizaga.fairplay.fakes.ContractFakeAPIClient
@@ -29,6 +39,12 @@ abstract class UiTest {
     @Before fun start() {
         UiTestOverrides.client = api
         UiTestOverrides.sessionStore = MemorySessionStore()
+        // Without a saved language the app follows the JVM's default, which another test can change.
+        ApplicationProvider.getApplicationContext<Application>()
+            .getSharedPreferences("fairplay", Context.MODE_PRIVATE)
+            .edit()
+            .putString(PREF_LANGUAGE, "es")
+            .commit()
         scenario = ActivityScenario.launch(MainActivity::class.java)
     }
 
@@ -39,16 +55,38 @@ abstract class UiTest {
     }
 
     protected fun waitFor(text: String) = waitFor(hasText(text))
-    protected fun waitFor(matcher: SemanticsMatcher) = compose.waitUntilAtLeastOneExists(matcher, timeoutMillis = 5_000)
+    protected fun waitFor(matcher: SemanticsMatcher) {
+        try {
+            compose.waitUntilAtLeastOneExists(matcher, timeoutMillis = 5_000)
+        } catch (e: ComposeTimeoutException) {
+            val screen = compose.onAllNodes(isRoot()).printToString(maxDepth = Int.MAX_VALUE)
+            throw AssertionError("${matcher.description} is not on screen:\n$screen", e)
+        }
+    }
 
+    /** The state changes outside the test's clock, so a button can take a moment to become enabled. */
     protected fun tap(text: String) {
-        waitFor(text)
+        waitFor(hasText(text) and isEnabled())
         compose.onNodeWithText(text).performClick()
     }
 
     protected fun type(field: String, text: String) {
         waitFor(field)
         compose.onNodeWithText(field).performTextReplacement(text)
+    }
+
+    protected fun signIn() {
+        type("Correo", "player@example.com")
+        type("Contraseña", "password123")
+        tap("Entrar")
+        waitFor("Hola, Alex")
+        waitFor("CONVOCATORIA ABIERTA")
+    }
+
+    protected fun openMatch(location: String) {
+        val row = hasText(location, substring = true)
+        compose.onNode(hasScrollAction()).performScrollToNode(row)
+        compose.onNode(row).performClick()
     }
 }
 
