@@ -67,3 +67,7 @@ values are set, either as Gradle properties or as environment variables:
 If any value is missing, the release build stays unsigned (`app-release-unsigned.apk`). CI runs
 `assembleRelease` without these secrets, so it still succeeds. Keep the keystore and its passwords in a
 password manager or the CI secret store; `*.jks` and `*.keystore` are ignored by git.
+
+### Local checks
+
+Run `scripts/check.sh fast` for unit tests or `scripts/check.sh full` for contract comparison, unit tests, and debug and release builds. Use `scripts/check.sh full --record` to fetch the API contract and record the result on the current GitHub commit. Set `FAIRPLAY_API_REPO` to override the API checkout location. Run `scripts/sync-contract.sh` to update the contract examples from the API’s `origin/develop`.
