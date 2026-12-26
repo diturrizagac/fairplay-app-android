@@ -2,6 +2,7 @@ package com.iturrizaga.fairplay
 
 import android.content.Intent
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.os.Bundle
@@ -66,9 +67,8 @@ class MainActivity : ComponentActivity() {
 }
 
 /**
- * Overrides LocalContext with a locale-configured context. That context is not an Activity,
- * and LocalActivity is derived by unwrapping LocalContext, so it would be null below this point.
- * The Activity is read from the outer context and provided explicitly, so dialogs can use it.
+ * Overrides the resources of LocalContext with the app's language. The context still wraps the
+ * Activity, so screens can open other apps from it.
  *
  * Dialogs, sheets and menus open their own window and read their text from the Activity, not from
  * LocalContext, so the Activity's resources get the locale too.
@@ -77,8 +77,9 @@ class MainActivity : ComponentActivity() {
 internal fun LocalizedContent(locale: Locale, content: @Composable () -> Unit) {
     val outerContext = LocalContext.current
     val activity = LocalActivity.current
-    val localizedContext = outerContext.withLocale(locale)
-    remember(activity, locale, LocalConfiguration.current) { activity?.resources?.applyLocale(locale) }
+    val configuration = LocalConfiguration.current
+    val localizedContext = remember(outerContext, locale, configuration) { outerContext.withLocale(locale) }
+    remember(activity, locale, configuration) { activity?.resources?.applyLocale(locale) }
     CompositionLocalProvider(
         LocalContext provides localizedContext,
         LocalConfiguration provides localizedContext.resources.configuration,
@@ -89,7 +90,10 @@ internal fun LocalizedContent(locale: Locale, content: @Composable () -> Unit) {
 
 private fun Context.withLocale(locale: Locale): Context {
     val config = Configuration(resources.configuration).apply { setLocale(locale) }
-    return createConfigurationContext(config)
+    val localized = createConfigurationContext(config).resources
+    return object : ContextWrapper(this) {
+        override fun getResources(): Resources = localized
+    }
 }
 
 // Deprecated in favour of createConfigurationContext, which cannot reach an Activity that already exists.
