@@ -9,7 +9,11 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
-class HttpTransport(environment: AppEnvironment, private val languageProvider: () -> Language = { Language.ENGLISH }) {
+class HttpTransport(
+    environment: AppEnvironment,
+    private val languageProvider: () -> Language = { Language.ENGLISH },
+    private val open: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection }
+) {
     var token: String? = null
     private val _unauthorizedEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val unauthorizedEvents: Flow<Unit> = _unauthorizedEvents.asSharedFlow()
@@ -46,7 +50,7 @@ class HttpTransport(environment: AppEnvironment, private val languageProvider: (
         authorized: Boolean = true,
         reportUnauthorized: Boolean = true
     ): String {
-        val conn = URL(baseUrl + path).openConnection() as HttpURLConnection
+        val conn = open(URL(baseUrl + path))
         try {
             conn.requestMethod = method
             conn.setRequestProperty("Content-Type", "application/json")

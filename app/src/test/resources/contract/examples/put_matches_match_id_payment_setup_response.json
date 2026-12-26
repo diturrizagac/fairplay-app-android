@@ -1,0 +1,13 @@
+{
+  "court_total_cents": 14000,
+  "fee_per_player_cents": 1000,
+  "currency": "PEN",
+  "methods": [
+    {
+      "kind": "yape",
+      "phone": "900000000",
+      "display_name": "Example"
+    }
+  ],
+  "has_payments_at_previous_fee": false
+}

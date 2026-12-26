@@ -1,0 +1,16 @@
+{
+  "id": "00000000-0000-4000-8000-000000000001",
+  "user_id": "00000000-0000-4000-8000-000000000002",
+  "name": "Example Player",
+  "position": "forward",
+  "secondary_position": "midfielder",
+  "wins": 0,
+  "losses": 0,
+  "total_games": 0,
+  "goals_scored": 0,
+  "performance": 50.0,
+  "birth_date": "1990-01-01",
+  "age": 36,
+  "photo_url": null,
+  "win_rate_percent": 0
+}

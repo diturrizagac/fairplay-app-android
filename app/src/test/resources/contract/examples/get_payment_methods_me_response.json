@@ -1,0 +1,11 @@
+{
+  "methods": [
+    {
+      "kind": "yape",
+      "phone": "900000000",
+      "display_name": "Example",
+      "enabled": true,
+      "updated_at": "2026-12-08T16:00:00Z"
+    }
+  ]
+}

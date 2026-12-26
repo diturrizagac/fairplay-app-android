@@ -1,0 +1,5 @@
+{
+  "http_status": 409,
+  "error_code": "MATCH_FULL",
+  "error_description": "El partido está lleno"
+}
