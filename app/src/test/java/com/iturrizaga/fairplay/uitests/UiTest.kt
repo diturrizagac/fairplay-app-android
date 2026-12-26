@@ -36,7 +36,10 @@ abstract class UiTest {
     protected val api = ContractFakeAPIClient()
     private lateinit var scenario: ActivityScenario<MainActivity>
 
+    protected open fun configureBackend() {}
+
     @Before fun start() {
+        configureBackend()
         UiTestOverrides.client = api
         UiTestOverrides.sessionStore = MemorySessionStore()
         // Without a saved language the app follows the JVM's default, which another test can change.
@@ -62,6 +65,10 @@ abstract class UiTest {
             val screen = compose.onAllNodes(isRoot()).printToString(maxDepth = Int.MAX_VALUE)
             throw AssertionError("${matcher.description} is not on screen:\n$screen", e)
         }
+    }
+
+    protected fun waitUntilGone(text: String) {
+        compose.waitUntilDoesNotExist(hasText(text), timeoutMillis = 5_000)
     }
 
     /** The state changes outside the test's clock, so a button can take a moment to become enabled. */

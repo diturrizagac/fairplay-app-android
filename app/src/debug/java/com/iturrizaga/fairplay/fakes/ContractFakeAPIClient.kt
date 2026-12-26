@@ -10,7 +10,8 @@ class ContractFakeAPIClient(val backend: ContractFakeBackend = ContractFakeBacke
     APIClient, com.iturrizaga.fairplay.core.network.passwordrecovery.PasswordRecoveryAPI by FakePasswordRecoveryAPI() {
     override var token: String? = null
     override val unauthorizedEvents: Flow<Unit> = emptyFlow()
-    override suspend fun fetchConfig() = AppConfig(FeatureFlags(payments = true, passwordRecovery = true))
+    override suspend fun fetchConfig() =
+        AppConfig(FeatureFlags(payments = backend.paymentsEnabled, passwordRecovery = true))
     private val paymentMethods = mutableMapOf(
         "yape" to PaymentMethod("yape", "999999999", "Alex", true, "2026-12-08T15:00:00Z")
     )
