@@ -115,10 +115,10 @@ internal class HttpCoreAPI(private val transport: HttpTransport) : CoreAPI {
         postObject("/players/me", body).getString("id")
     }
 
-    override suspend fun updatePlayerProfile(position: PlayerPosition, secondaryPosition: PlayerPosition?, birthDate: Long): Player = withContext(Dispatchers.IO) {
+    override suspend fun updatePlayerProfile(position: PlayerPosition, secondaryPosition: PlayerPosition?, birthDate: Long?): Player = withContext(Dispatchers.IO) {
         val body = JSONObject().put("position", position.apiValue)
             .put("secondary_position", secondaryPosition?.apiValue ?: JSONObject.NULL)
-            .put("birth_date", ApiDates.formatDate(birthDate))
+        if (birthDate != null) body.put("birth_date", ApiDates.formatDate(birthDate))
         transport.patchObject("/players/me", body).toPlayer() ?: throw IllegalArgumentException("Invalid player position")
     }
 

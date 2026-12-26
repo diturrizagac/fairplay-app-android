@@ -51,10 +51,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.iturrizaga.fairplay.R
+import com.iturrizaga.fairplay.core.models.latestBirthDate
 import com.iturrizaga.fairplay.core.models.PlayerPosition
 import com.iturrizaga.fairplay.features.onboarding.OnboardingAction
 import com.iturrizaga.fairplay.features.onboarding.canContinue
 import com.iturrizaga.fairplay.features.onboarding.OnboardingState
+import com.iturrizaga.fairplay.features.onboarding.PROFILE_MINIMUM_AGE
 import com.iturrizaga.fairplay.features.onboarding.PROFILE_OFFLINE
 import com.iturrizaga.fairplay.ui.components.ConvocadosBackdrop
 import com.iturrizaga.fairplay.ui.components.GlassSurface
@@ -71,6 +73,7 @@ import com.iturrizaga.fairplay.ui.theme.Midnight
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
+import java.util.TimeZone
 
 private const val STEP_COUNT = 2
 
@@ -113,7 +116,9 @@ fun OnboardingScreen(
                 }
                 if (page > 0) state.error?.let { error ->
                     val offline = error == PROFILE_OFFLINE
-                    InlineErrorBanner(
+                    if (error == PROFILE_MINIMUM_AGE) {
+                        InlineErrorBanner(title = stringResource(R.string.profile_minimum_age))
+                    } else InlineErrorBanner(
                         title = stringResource(if (offline) R.string.access_offline else R.string.access_profile_failed),
                         message = stringResource(if (offline) R.string.access_offline_profile else R.string.access_retry_detail),
                         onRetry = { onAction(OnboardingAction.Submit) }
@@ -282,7 +287,7 @@ private fun SecondaryPositions(
 @Composable
 private fun BirthDateField(birthDate: Long?, onDateSelected: (Long) -> Unit) {
     val activity = LocalActivity.current
-    val birth = Calendar.getInstance().apply {
+    val birth = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
         if (birthDate != null) timeInMillis = birthDate else add(Calendar.YEAR, -25)
     }
     val today = Calendar.getInstance()
@@ -292,7 +297,9 @@ private fun BirthDateField(birthDate: Long?, onDateSelected: (Long) -> Unit) {
     val age = today.get(Calendar.YEAR) - birth.get(Calendar.YEAR) - if (hasHadBirthday) 0 else 1
     val locale = LocalConfiguration.current.locales[0]
     val dateLabel = stringResource(R.string.onboarding_birth_date_title)
-    val formattedDate = birthDate?.let { SimpleDateFormat("dd/MM/yyyy", locale).format(Date(it)) }
+    val formattedDate = birthDate?.let {
+        SimpleDateFormat("dd/MM/yyyy", locale).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date(it))
+    }
         ?: stringResource(R.string.access_choose_date)
 
     Column(verticalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XSmall)) {
@@ -305,7 +312,7 @@ private fun BirthDateField(birthDate: Long?, onDateSelected: (Long) -> Unit) {
                 DatePickerDialog(
                     host,
                     { _, year, month, day ->
-                        val selected = Calendar.getInstance().apply {
+                        val selected = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
                             clear()
                             set(year, month, day)
                         }
@@ -315,8 +322,17 @@ private fun BirthDateField(birthDate: Long?, onDateSelected: (Long) -> Unit) {
                     birth.get(Calendar.MONTH),
                     birth.get(Calendar.DAY_OF_MONTH)
                 ).apply {
-                    // Preserve the existing minimum age on the birth-date picker.
-                    datePicker.maxDate = Calendar.getInstance().apply { add(Calendar.YEAR, -13) }.timeInMillis
+                    val limit = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+                        timeInMillis = latestBirthDate(System.currentTimeMillis(), TimeZone.getDefault())
+                    }
+                    datePicker.minDate = Calendar.getInstance().apply {
+                        clear()
+                        set(1920, Calendar.JANUARY, 1)
+                    }.timeInMillis
+                    datePicker.maxDate = Calendar.getInstance().apply {
+                        clear()
+                        set(limit.get(Calendar.YEAR), limit.get(Calendar.MONTH), limit.get(Calendar.DAY_OF_MONTH))
+                    }.timeInMillis
                 }.show()
             }
         ) {

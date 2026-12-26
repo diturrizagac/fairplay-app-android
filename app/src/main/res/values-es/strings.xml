@@ -152,4 +152,5 @@
     <string name="deep_link_not_found">Esta convocatoria no existe o ya terminó.</string>
     <string name="deep_link_go_matches">Ir a partidos</string>
     <string name="deep_link_error">No se pudo abrir la convocatoria. Inténtalo más tarde.</string>
+    <string name="profile_minimum_age">Debes tener al menos 14 años</string>
 </resources>

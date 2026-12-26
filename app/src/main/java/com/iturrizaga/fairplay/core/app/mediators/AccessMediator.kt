@@ -33,7 +33,9 @@ private fun onboardingRoutes(state: AppState, action: OnboardingAction): List<Ap
     is OnboardingAction.SubmitSuccess -> {
         val user = state.onboarding.pendingUser
         val token = state.onboarding.pendingToken
-        if (user == null || token == null) listOf(AppAction.Navigation(NavigationAction.ClearStack))
+        val isLate = action.requestId != null && action.requestId != state.onboarding.completedRequestId
+        if (isLate) emptyList()
+        else if (user == null || token == null) listOf(AppAction.Navigation(NavigationAction.ClearStack))
         else listOf(AppAction.Auth(AuthAction.LoginSuccess(user.copy(playerId = action.playerId), token)))
     }
     else -> emptyList()

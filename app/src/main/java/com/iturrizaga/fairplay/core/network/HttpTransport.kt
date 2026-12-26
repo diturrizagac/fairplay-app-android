@@ -84,7 +84,9 @@ class HttpTransport(environment: AppEnvironment, private val languageProvider: (
                 // Other 404 codes (NOT_REGISTERED, FEATURE_DISABLED) are not a missing resource.
                 if (code == 404 && (errorCode == null || errorCode.endsWith("_NOT_FOUND"))) throw APIError.NotFound()
                 val errorDesc = parseErrorDescription(body)
-                if (errorDesc != null) throw APIError.Conflict(errorDesc, errorCode)
+                if (errorDesc != null || (code == 422 && errorCode == "VALIDATION_ERROR")) {
+                    throw APIError.Conflict(errorDesc ?: "", errorCode, code)
+                }
                 throw APIError.ServerError(code)
             }
         }

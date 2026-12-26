@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.iturrizaga.fairplay.R
+import com.iturrizaga.fairplay.core.models.latestBirthDate
 import com.iturrizaga.fairplay.core.models.PlayerPosition
 import com.iturrizaga.fairplay.core.models.displayName
 import com.iturrizaga.fairplay.ui.components.*
@@ -43,13 +44,21 @@ fun EditProfileScreen(state: EditProfileState, onAction: (EditProfileAction) -> 
             Text(stringResource(R.string.profile_edit), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
             TextButton(onClick = { onAction(EditProfileAction.Save) }, enabled = state.canSave, colors = ButtonDefaults.textButtonColors(contentColor = Aqua)) { Text(stringResource(R.string.profile_save)) }
         }
+        if (state.birthDateRejected) InlineErrorBanner(stringResource(R.string.profile_minimum_age))
         if (state.failed != null) InlineErrorBanner(stringResource(R.string.profile_save_failed), message = stringResource(R.string.profile_retry_detail), onRetry = { onAction(EditProfileAction.Retry) })
         state.original?.let { player ->
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Avatar(AvatarData(initials(player.name), Coral), size = 84.dp)
             }
         }
-        val birth = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply { state.date?.let { timeInMillis = it } ?: add(Calendar.YEAR, -13) }
+        val limit = latestBirthDate(System.currentTimeMillis(), TimeZone.getDefault())
+        val minimum = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+            clear()
+            set(1920, Calendar.JANUARY, 1)
+        }.timeInMillis
+        val birth = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+            timeInMillis = (state.date ?: limit).coerceIn(minimum, limit)
+        }
         val openDatePicker: () -> Unit = {
             // The localized context has no window: the platform dialog needs the hosting Activity.
             if (activity != null) DatePickerDialog(activity, { _, year, month, day ->
@@ -57,7 +66,11 @@ fun EditProfileScreen(state: EditProfileState, onAction: (EditProfileAction) -> 
                 onAction(EditProfileAction.SetBirthDate(selected.timeInMillis))
             }, birth.get(Calendar.YEAR), birth.get(Calendar.MONTH), birth.get(Calendar.DAY_OF_MONTH)).apply {
                 datePicker.minDate = Calendar.getInstance().apply { clear(); set(1920, Calendar.JANUARY, 1) }.timeInMillis
-                datePicker.maxDate = Calendar.getInstance().apply { add(Calendar.YEAR, -13) }.timeInMillis
+                datePicker.maxDate = Calendar.getInstance().apply {
+                    val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply { timeInMillis = limit }
+                    clear()
+                    set(utc.get(Calendar.YEAR), utc.get(Calendar.MONTH), utc.get(Calendar.DAY_OF_MONTH))
+                }.timeInMillis
             }.show()
         }
         val shownDate = state.date?.let { date ->

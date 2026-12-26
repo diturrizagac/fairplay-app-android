@@ -11,7 +11,9 @@ data class OnboardingState(
     val secondaryPosition: PlayerPosition? = null,
     val birthDate: Long? = null,
     val isLoading: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+    val requestId: String? = null,
+    val completedRequestId: String? = null
 )
 
 
@@ -20,3 +22,5 @@ fun OnboardingState.canContinue(step: Int): Boolean =
 
 const val PROFILE_OFFLINE = "offline"
 const val PROFILE_SERVER_ERROR = "server"
+
+const val PROFILE_MINIMUM_AGE = "minimum_age"
