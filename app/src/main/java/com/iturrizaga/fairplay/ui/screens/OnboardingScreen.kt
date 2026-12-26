@@ -164,7 +164,12 @@ fun OnboardingScreen(
         if (state.accountCreatedEvent != null) {
             com.iturrizaga.fairplay.ui.components.ConfirmationSnackbar(
                 message = stringResource(R.string.access_account_created),
-                onDismiss = { onAction(OnboardingAction.DismissAccountCreated) }, modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(ConvocadosSpacing.XLarge), eventKey = state.accountCreatedEvent
+                onDismiss = { onAction(OnboardingAction.DismissAccountCreated) },
+                // Above the button, so it does not take its taps.
+                modifier = Modifier.align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(start = ConvocadosSpacing.XLarge, end = ConvocadosSpacing.XLarge, bottom = 88.dp),
+                eventKey = state.accountCreatedEvent
             )
         }
     }
