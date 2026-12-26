@@ -1,6 +1,7 @@
 package com.iturrizaga.fairplay.features.editprofile
 
 import com.iturrizaga.fairplay.core.models.PlayerPosition
+import com.iturrizaga.fairplay.core.network.APIError
 import com.iturrizaga.fairplay.support.makePlayer
 import org.junit.Assert.*
 import org.junit.Test
@@ -46,5 +47,31 @@ class EditProfileTest {
         assertTrue(initial.isPrimarySelected(initial.position!!))
         assertFalse(initial.canSelectSecondary(initial.position))
         assertTrue(initial.isSecondarySelected(initial.secondary))
+    }
+    @Test fun `unchanged date is omitted and validation requires a sent date`() = runBlocking {
+        val client = FakeAPIClient().apply {
+            updatePlayerResult = Result.failure(APIError.Conflict("invalid", "VALIDATION_ERROR", 422))
+        }
+        val initial = editProfileReducer(
+            EditProfileState(),
+            EditProfileAction.Open(makePlayer().copy(birthDate = 946684800000L))
+        )
+        val changed = editProfileReducer(initial, EditProfileAction.SetPosition(PlayerPosition.GOALKEEPER))
+        val request = editProfileEffect(changed, EditProfileAction.Save, client).single() as EditProfileAction.BeginSave
+        assertNull(request.date)
+        val busy = editProfileReducer(changed, request)
+        val failure = editProfileEffect(busy, request, client).single() as EditProfileAction.Failed
+        assertFalse(failure.birthDateRejected)
+        assertNull(client.playerUpdates.single().third)
+        val dated = editProfileReducer(changed, EditProfileAction.SetBirthDate(978307200000L))
+        val datedRequest = editProfileEffect(dated, EditProfileAction.Save, client).single() as EditProfileAction.BeginSave
+        val datedBusy = editProfileReducer(dated, datedRequest)
+        val rejected = editProfileEffect(datedBusy, datedRequest, client).single() as EditProfileAction.Failed
+        assertTrue(rejected.birthDateRejected)
+        val failed = editProfileReducer(datedBusy, rejected)
+        assertTrue(failed.birthDateRejected)
+        assertNull(failed.failed)
+        assertFalse(editProfileReducer(failed, EditProfileAction.SetBirthDate(1L)).birthDateRejected)
+        assertEquals(EditProfileState(), editProfileReducer(EditProfileState(), rejected))
     }
 }

@@ -127,10 +127,10 @@ class ContractFakeAPIClient(val backend: ContractFakeBackend = ContractFakeBacke
         backend.players.add(Player("player-new", backend.user.id, backend.user.name, position, secondaryPosition, 0, 0, 0, 0, 50.0, 25, birthDate = birthDate))
         return "player-new"
     }
-    override suspend fun updatePlayerProfile(position: PlayerPosition, secondaryPosition: PlayerPosition?, birthDate: Long): Player {
+    override suspend fun updatePlayerProfile(position: PlayerPosition, secondaryPosition: PlayerPosition?, birthDate: Long?): Player {
         val index = backend.players.indexOfFirst { it.id == backend.user.playerId }
         if (index < 0) throw APIError.NotFound()
-        return backend.players[index].copy(position = position, secondaryPosition = secondaryPosition, birthDate = birthDate).also { backend.players[index] = it }
+        return backend.players[index].copy(position = position, secondaryPosition = secondaryPosition, birthDate = birthDate ?: backend.players[index].birthDate).also { backend.players[index] = it }
     }
     override suspend fun fetchPlayers(): List<Player> = backend.players.toList()
     override suspend fun getPlayer(playerId: String): Player = backend.players.firstOrNull { it.id == playerId } ?: throw APIError.NotFound()

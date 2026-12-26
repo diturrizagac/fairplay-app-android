@@ -30,7 +30,7 @@ interface CoreAPI {
     // Players
     /** Returns the new player's id. */
     suspend fun createPlayerProfile(position: PlayerPosition, secondaryPosition: PlayerPosition?, birthDate: Long): String
-    suspend fun updatePlayerProfile(position: PlayerPosition, secondaryPosition: PlayerPosition?, birthDate: Long): Player
+    suspend fun updatePlayerProfile(position: PlayerPosition, secondaryPosition: PlayerPosition?, birthDate: Long?): Player
     suspend fun fetchPlayers(): List<Player>
     suspend fun getPlayer(playerId: String): Player
 

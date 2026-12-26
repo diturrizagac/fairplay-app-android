@@ -11,6 +11,6 @@ sealed class OnboardingAction {
     data class SetSecondaryPosition(val position: PlayerPosition?) : OnboardingAction()
     data class SetBirthDate(val birthDate: Long) : OnboardingAction()
     data object Submit : OnboardingAction()
-    data class SubmitSuccess(val playerId: String) : OnboardingAction()
-    data class SubmitFailure(val error: String) : OnboardingAction()
+    data class SubmitSuccess(val playerId: String, val requestId: String? = null) : OnboardingAction()
+    data class SubmitFailure(val error: String, val requestId: String? = null, val birthDate: Long? = null) : OnboardingAction()
 }
