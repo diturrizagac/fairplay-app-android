@@ -5,6 +5,7 @@ import com.iturrizaga.fairplay.features.auth.AuthUser
 
 /** Shared mutable fixture for debug clients; feature lanes can extend it with their own data. */
 class ContractFakeBackend {
+    var paymentsEnabled = true
     var accountDeleted = false
     var user = AuthUser("user-1", "player@example.com", "Alex", true, "player-1")
     val players = (1..14).map { n ->
