@@ -40,7 +40,7 @@ class PaymentsUiTest : UiTest() {
         compose.onNodeWithContentDescription("TOTAL CANCHA").performTextReplacement("1,400")
         waitFor("Ingresa un monto entre S/ 1 y S/ 10000")
         compose.onNodeWithText("Guardar y activar cobro").assertIsNotEnabled()
-        compose.onNodeWithContentDescription("TOTAL CANCHA").performTextReplacement("140")
+        compose.onNodeWithContentDescription("TOTAL CANCHA").performTextReplacement("280")
         tap("Guardar y activar cobro")
         waitFor("Pagos")
         waitFor("Reportado")
@@ -51,7 +51,7 @@ class PaymentsUiTest : UiTest() {
         tap("Confirmar")
         waitFor("Pagó")
         waitFor("S/ 10")
-        assertEquals(14000, api.backend.matches.getValue(match.id).payment?.summary?.courtTotalCents)
+        assertEquals(28000, api.backend.matches.getValue(match.id).payment?.summary?.courtTotalCents)
     }
 
     @Test

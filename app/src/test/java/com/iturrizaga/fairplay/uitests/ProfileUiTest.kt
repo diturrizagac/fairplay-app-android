@@ -15,7 +15,7 @@ import org.junit.Test
 
 /**
  * Deleting the account is not here: a text field inside a dialog never becomes idle in Robolectric,
- * with or without this app's components. It works on a device, so the end-to-end tests cover it.
+ * with or without this app's components. It works on a device, so the end-to-end tests will cover it.
  */
 class ProfileUiTest : UiTest() {
     private fun tapDialog(text: String) {
@@ -39,5 +39,15 @@ class ProfileUiTest : UiTest() {
         waitFor("¿Cerrar sesión?")
         tapDialog("Cerrar sesión")
         waitFor("Inicia sesión")
+    }
+
+    @Test
+    fun languageCanBeChanged() {
+        signIn()
+        tap("Perfil")
+        waitFor("Idioma")
+        compose.onNode(hasText("Idioma")).performScrollTo().performClick()
+        tap("English")
+        waitFor("Edit profile")
     }
 }

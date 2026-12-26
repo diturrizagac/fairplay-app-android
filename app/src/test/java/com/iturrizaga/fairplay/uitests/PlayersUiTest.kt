@@ -23,6 +23,7 @@ class PlayersUiTest : UiTest() {
         waitFor("Jugador 1")
         tap("Jugador 1")
         waitFor("Goles")
+        waitFor("Jugador 1")
         compose.onNodeWithText("Jugador 1").assertIsDisplayed()
         compose.onNodeWithContentDescription("Volver").performClick()
         waitFor("Buscar jugador")
