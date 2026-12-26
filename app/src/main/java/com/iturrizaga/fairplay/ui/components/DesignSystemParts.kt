@@ -172,9 +172,18 @@ fun ConfirmationSnackbar(message: String, onDismiss: () -> Unit, modifier: Modif
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DesignSystemSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun DesignSystemSheet(
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    canDismiss: Boolean = true,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val dismissible by rememberUpdatedState(canDismiss)
     ModalBottomSheet(onDismissRequest = onDismiss, modifier = modifier, shape = ConvocadosShapes.Sheet,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberModalBottomSheetState(
+            skipPartiallyExpanded = true,
+            confirmValueChange = { dismissible || it != SheetValue.Hidden }
+        ),
         containerColor = Night700, scrimColor = Scrim, content = content)
 }
 

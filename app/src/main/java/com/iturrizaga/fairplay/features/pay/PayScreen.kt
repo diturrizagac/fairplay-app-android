@@ -26,7 +26,7 @@ fun PayScreen(state: PayState, onAction: (PayAction) -> Unit) {
     val context = LocalContext.current
     val copied = stringResource(R.string.payments_copied)
     val unavailable = stringResource(R.string.payments_wallet_unavailable, method.kind.replaceFirstChar { it.uppercase() })
-    DesignSystemSheet(onDismiss = { onAction(PayAction.Back) }) {
+    DesignSystemSheet(onDismiss = { onAction(PayAction.Back) }, canDismiss = state.pending == null) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.payments_pay_title), style = MaterialTheme.typography.titleLarge)
             Text(stringResource(R.string.payments_match_detail, formatCallDate(match.date), match.location))

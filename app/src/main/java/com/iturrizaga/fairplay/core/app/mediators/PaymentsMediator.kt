@@ -15,8 +15,12 @@ fun paymentsMediator(state: AppState, action: AppAction): List<AppAction> {
     val pop = AppAction.Navigation(NavigationAction.Pop)
     return when (action) {
         is AppAction.PaymentMethods -> when (val a = action.action) {
-            PaymentMethodsAction.Back -> if (state.paymentMethods.pending == null) listOf(pop) else emptyList()
-            is PaymentMethodsAction.Saved -> if (state.paymentMethods.saved === a.request && state.navigation.stack.lastOrNull() == AppRoute.PaymentMethods) listOf(pop, AppAction.PaymentMethods(PaymentMethodsAction.Reset)) + if (state.navigation.stack.dropLast(1).lastOrNull() == AppRoute.PaymentSetup) listOf(AppAction.PaymentSetup(PaymentSetupAction.LoadMethods())) else emptyList() else emptyList()
+            // Leaving after a partial save also changes what 20 can offer.
+            PaymentMethodsAction.Back -> if (state.paymentMethods.pending == null) listOf(pop) + reloadSetupMethods(state) else emptyList()
+            is PaymentMethodsAction.Saved ->
+                if (state.paymentMethods.saved === a.request && state.navigation.stack.lastOrNull() == AppRoute.PaymentMethods) {
+                    listOf(pop, AppAction.PaymentMethods(PaymentMethodsAction.Reset)) + reloadSetupMethods(state)
+                } else emptyList()
             else -> emptyList()
         }
         is AppAction.PaymentSetup -> when (val a = action.action) {
@@ -24,10 +28,29 @@ fun paymentsMediator(state: AppState, action: AppAction): List<AppAction> {
             PaymentSetupAction.Back -> if (state.paymentSetup.pending == null) listOf(pop) else emptyList()
             is PaymentSetupAction.Saved -> if (state.paymentSetup.saved === a.request && state.navigation.stack.lastOrNull() == AppRoute.PaymentSetup) {
                 val match = state.paymentSetup.match?.takeIf { it.id == a.request.matchId } ?: return emptyList()
-                val old = match.payment
-                val summary = old?.summary
-                val updated = match.copy(payment = MatchPayment(a.setup.currency, a.setup.feePerPlayerCents, a.setup.methods, old?.myStatus, PaymentSummary(a.setup.courtTotalCents, summary?.collectedCents ?: 0, summary?.confirmedCount ?: 0, summary?.reportedCount ?: 0, summary?.registeredCount ?: match.registeredCount)))
-                listOf(AppAction.MatchRegistration(MatchRegistrationAction.UpdateMatch(updated)), AppAction.MatchList(MatchListAction.UpdateMatch(updated)), pop, AppAction.PaymentSetup(PaymentSetupAction.Reset), AppAction.PaymentStatus(PaymentStatusAction.Load(updated))) + (if (state.navigation.stack.dropLast(1).lastOrNull() == AppRoute.PaymentStatus) emptyList() else listOf(AppAction.Navigation(NavigationAction.Push(AppRoute.PaymentStatus)))) + if (a.setup.hasPaymentsAtPreviousFee) listOf(AppAction.PaymentPreviousFeeWarning()) else emptyList()
+                val summary = match.payment?.summary
+                val updated = match.copy(
+                    payment = MatchPayment(
+                        a.setup.currency, a.setup.feePerPlayerCents, a.setup.methods, match.payment?.myStatus,
+                        PaymentSummary(
+                            a.setup.courtTotalCents, summary?.collectedCents ?: 0, summary?.confirmedCount ?: 0,
+                            summary?.reportedCount ?: 0, summary?.registeredCount ?: match.registeredCount
+                        )
+                    )
+                )
+                buildList {
+                    add(AppAction.MatchRegistration(MatchRegistrationAction.UpdateMatch(updated)))
+                    add(AppAction.MatchList(MatchListAction.UpdateMatch(updated)))
+                    // On a first setup, only the server knows the organizer's own `my_status`.
+                    add(AppAction.MatchRegistration(MatchRegistrationAction.Reload()))
+                    add(pop)
+                    add(AppAction.PaymentSetup(PaymentSetupAction.Reset))
+                    add(AppAction.PaymentStatus(PaymentStatusAction.Load(updated)))
+                    if (state.navigation.stack.dropLast(1).lastOrNull() != AppRoute.PaymentStatus) {
+                        add(AppAction.Navigation(NavigationAction.Push(AppRoute.PaymentStatus)))
+                    }
+                    if (a.setup.hasPaymentsAtPreviousFee) add(AppAction.PaymentPreviousFeeWarning())
+                }
             } else emptyList()
             else -> emptyList()
         }
@@ -41,15 +64,11 @@ fun paymentsMediator(state: AppState, action: AppAction): List<AppAction> {
             else -> emptyList()
         }
         is AppAction.PaymentStatus -> when (val a = action.action) {
-            is PaymentStatusAction.Marked -> {
-                val match = state.paymentStatus.match
-                if (state.paymentStatus.completed === a.request && match?.id == a.request.matchId) listOf(
-                    AppAction.MatchRegistration(MatchRegistrationAction.UpdateMatch(match)),
-                    AppAction.MatchList(MatchListAction.UpdateMatch(match)),
-                    // The organizer may have marked their own payment, and only the server sends `my_status`.
-                    AppAction.MatchRegistration(MatchRegistrationAction.Reload())
-                ) else emptyList()
-            }
+            // The totals on 13 and the organizer's own `my_status` come from the server.
+            is PaymentStatusAction.Marked ->
+                if (state.paymentStatus.completed === a.request) {
+                    listOf(AppAction.MatchRegistration(MatchRegistrationAction.Reload()))
+                } else emptyList()
             PaymentStatusAction.Back -> if (state.paymentStatus.marking == null) listOf(pop, AppAction.PaymentStatus(PaymentStatusAction.Reset)) else emptyList()
             PaymentStatusAction.Edit -> state.paymentStatus.match?.let { listOf(AppAction.PaymentSetup(PaymentSetupAction.Load(it)), AppAction.Navigation(NavigationAction.Push(AppRoute.PaymentSetup))) } ?: emptyList()
             else -> emptyList()
@@ -57,3 +76,7 @@ fun paymentsMediator(state: AppState, action: AppAction): List<AppAction> {
         else -> emptyList()
     }
 }
+
+private fun reloadSetupMethods(state: AppState): List<AppAction> =
+    if (state.navigation.stack.dropLast(1).lastOrNull() != AppRoute.PaymentSetup) emptyList()
+    else listOf(AppAction.PaymentSetup(PaymentSetupAction.LoadMethods()))

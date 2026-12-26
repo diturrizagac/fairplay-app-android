@@ -84,33 +84,19 @@ fun presentPaymentRow(item: PaymentItem): PaymentRowPresentation {
     )
 }
 
-private fun PaymentItem.counts(status: String) = if (this.status == status && !refundPending) 1 else 0
-private val PaymentItem.collectedCents get() = if (counts("confirmed") == 1) amountCents ?: 0 else 0
-
 /** The server's order: pending, reported, confirmed, then refunds; by name inside each group. */
 private val serverOrder = compareBy<PaymentItem>(
     { if (it.refundPending) 3 else listOf("pending", "reported").indexOf(it.status).let { i -> if (i < 0) 2 else i } },
     { it.name }
 )
 
-private fun PaymentStatus.replacing(old: PaymentItem, new: PaymentItem): PaymentStatus {
+/** Replaces only the row. The totals come from the server, with the fetch that follows. */
+private fun PaymentStatus.replacing(new: PaymentItem): PaymentStatus {
     // A settled refund comes back as plain `pending`, but that player already left the match.
-    val settled = old.refundPending && new.status == "pending"
-    return copy(
-        items = items.mapNotNull { if (it.playerId != new.playerId) it else new.takeUnless { settled } }.sortedWith(serverOrder),
-        collectedCents = collectedCents - old.collectedCents + new.collectedCents,
-        confirmedCount = confirmedCount - old.counts("confirmed") + new.counts("confirmed"),
-        reportedCount = reportedCount - old.counts("reported") + new.counts("reported")
-    )
+    val settled = new.status == "pending" && items.any { it.playerId == new.playerId && it.refundPending }
+    val updated = items.mapNotNull { if (it.playerId != new.playerId) it else new.takeUnless { settled } }
+    return copy(items = updated.sortedWith(serverOrder))
 }
-
-private fun Match.withSummary(data: PaymentStatus) = copy(
-    payment = payment?.copy(
-        summary = PaymentSummary(
-            data.courtTotalCents, data.collectedCents, data.confirmedCount, data.reportedCount, data.registeredCount
-        )
-    )
-)
 
 fun paymentStatusReducer(state: PaymentStatusState, action: PaymentStatusAction): PaymentStatusState = when (action) {
     PaymentStatusAction.Reset -> PaymentStatusState()
@@ -132,16 +118,7 @@ fun paymentStatusReducer(state: PaymentStatusState, action: PaymentStatusAction)
         )
     is PaymentStatusAction.Marked ->
         if (state.marking !== action.request) state
-        else {
-            val old = state.data?.items?.firstOrNull { it.playerId == action.item.playerId }
-            val updated = if (old != null) state.data.replacing(old, action.item) else state.data
-            state.copy(
-                marking = null,
-                completed = action.request,
-                data = updated,
-                match = if (updated != null) state.match?.withSummary(updated) else state.match
-            )
-        }
+        else state.copy(marking = null, completed = action.request, data = state.data?.replacing(action.item))
     is PaymentStatusAction.Failed ->
         if (state.loading !== action.request && state.marking !== action.request) state
         else state.copy(
@@ -164,6 +141,10 @@ suspend fun paymentStatusEffect(
         if (state.marking == null) listOf(PaymentStatusAction.Fetch(action.match.id)) else emptyList()
     PaymentStatusAction.Refresh ->
         if (state.match != null && state.canRefresh) listOf(PaymentStatusAction.Fetch(state.match.id)) else emptyList()
+    is PaymentStatusAction.Marked ->
+        if (state.completed === action.request && state.canRefresh) {
+            listOf(PaymentStatusAction.Fetch(action.request.matchId))
+        } else emptyList()
     PaymentStatusAction.Confirm ->
         if (state.canRefresh && state.selected != null && state.match != null && state.target != null) {
             listOf(PaymentStatusAction.Mark(state.match.id, state.selected.playerId, state.target))

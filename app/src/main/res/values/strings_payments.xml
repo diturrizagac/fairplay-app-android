@@ -20,6 +20,7 @@
     <string name="payments_paid">I paid ✓</string>
     <string name="payments_pay_title">Pay for your spot</string>
     <string name="payments_match_detail">%1$s · %2$s</string>
+    <string name="payments_amount_error">Enter an amount between S/ 1 and S/ 10000</string>
     <string name="payments_amount">S/ %1$s</string>
     <string name="payments_to">%1$s to %2$s · %3$s</string>
     <string name="payments_open_wallet">Open %1$s</string>

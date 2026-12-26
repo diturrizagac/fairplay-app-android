@@ -219,7 +219,7 @@ fun MatchRegistrationScreen(
                     InlineErrorBanner(modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }, title = stringResource(if (joining) R.string.matchcall_join_failed else R.string.matchcall_leave_failed), message = stringResource(R.string.matchcall_retry_message), onRetry = { onAction(MatchRegistrationAction.WaitlistRequest(joining)) })
                 }
             }
-            MatchCallCard(match, presentation.status, if (state.payments && match.viewer.isRegistered && match.payment?.myStatus == "pending") { { onAction(MatchRegistrationAction.ShowPay(match)) } } else null, state.payments)
+            MatchCallCard(match, presentation.status, if (state.payments && match.viewer.isRegistered && match.payment?.canPay == true) { { onAction(MatchRegistrationAction.ShowPay(match)) } } else null, state.payments)
             if (presentation.showWaitlist) WaitlistCard(presentation.waitlistPosition, presentation.waitlistCount)
             if (presentation.showWaitlist && registrationError == RegistrationErrorPresentation.PROFILE) androidx.compose.runtime.key(state.errorEventId) {
                 InlineErrorBanner(title = stringResource(R.string.matchcall_profile_required), actionLabel = stringResource(R.string.matchcall_complete_profile), onRetry = { onAction(MatchRegistrationAction.OpenProfile) })

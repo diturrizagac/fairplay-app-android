@@ -184,4 +184,43 @@ class PaymentsTest {
         val failure = paymentSetupEffect(PaymentSetupState(loading = load), load, client).single() as PaymentSetupAction.MethodsFailed
         assertTrue(failure.offline)
     }
+
+    @Test fun `20-1 only plain amounts with two decimals are accepted`() {
+        fun cents(amount: String) = PaymentSetupState(amount = amount).cents
+        assertEquals(14000, cents("140"))
+        assertEquals(14550, cents("145.50"))
+        assertEquals(14550, cents("145,5"))
+        assertEquals(1000000, cents("10000"))
+        for (amount in listOf("1,400", "1.000", "1,400.50", "140.", ".5", "0", "10001")) {
+            assertNull(amount, cents(amount))
+            assertTrue(amount, PaymentSetupState(amount = amount).amountError)
+        }
+        assertFalse(PaymentSetupState().amountError)
+    }
+
+    @Test fun `34-1 a method switched off is sent with its saved data`() = runBlocking {
+        val form = MethodForm(method).copy(enabled = false, phone = "98", name = "")
+        val save = PaymentMethodsAction.BeginSave(listOf(form))
+        val state = paymentMethodsReducer(PaymentMethodsState(forms = listOf(form), loaded = true), save)
+        val sent = mutableListOf<List<Any>>()
+        val client = object : com.iturrizaga.fairplay.core.network.APIClient by FakeAPIClient() {
+            override suspend fun putPaymentMethod(
+                kind: String, phone: String, displayName: String, enabled: Boolean
+            ): PaymentMethod {
+                sent += listOf(kind, phone, displayName, enabled)
+                return method.copy(enabled = false)
+            }
+        }
+        paymentMethodsEffect(state, save, client)
+        assertEquals(listOf(listOf<Any>("yape", "987654321", "Diego I.", false)), sent)
+    }
+
+    @Test fun `leaving 34 reloads the methods of 20 below it`() {
+        val config = com.iturrizaga.fairplay.features.appconfig.AppConfigState(config = AppConfig(FeatureFlags(payments = true)))
+        val stack = listOf(AppRoute.PaymentSetup, AppRoute.PaymentMethods)
+        val state = AppState(appConfig = config, navigation = NavigationState(stack = stack))
+        val back = AppAction.PaymentMethods(PaymentMethodsAction.Back)
+        val actions = com.iturrizaga.fairplay.core.app.mediators.paymentsMediator(state, back)
+        assertTrue(actions.any { it is AppAction.PaymentSetup && it.action is PaymentSetupAction.LoadMethods })
+    }
 }
