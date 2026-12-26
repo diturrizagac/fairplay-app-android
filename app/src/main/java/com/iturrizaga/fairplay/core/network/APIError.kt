@@ -10,3 +10,5 @@ sealed class APIError(message: String) : Exception(message) {
     class NetworkFailure(cause: Exception) : APIError(cause.message ?: "Error de red.")
     class DecodingFailed : APIError("Error al procesar la respuesta del servidor.")
 }
+
+fun Throwable.isOffline(): Boolean = this is java.io.IOException || this is APIError.NetworkFailure

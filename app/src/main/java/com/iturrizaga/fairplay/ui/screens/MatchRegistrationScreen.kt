@@ -219,7 +219,7 @@ fun MatchRegistrationScreen(
                     InlineErrorBanner(modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }, title = stringResource(if (joining) R.string.matchcall_join_failed else R.string.matchcall_leave_failed), message = stringResource(R.string.matchcall_retry_message), onRetry = { onAction(MatchRegistrationAction.WaitlistRequest(joining)) })
                 }
             }
-            MatchCallCard(match, presentation.status)
+            MatchCallCard(match, presentation.status, if (state.payments && match.viewer.isRegistered && match.payment?.myStatus == "pending") { { onAction(MatchRegistrationAction.ShowPay(match)) } } else null, state.payments)
             if (presentation.showWaitlist) WaitlistCard(presentation.waitlistPosition, presentation.waitlistCount)
             if (presentation.showWaitlist && registrationError == RegistrationErrorPresentation.PROFILE) androidx.compose.runtime.key(state.errorEventId) {
                 InlineErrorBanner(title = stringResource(R.string.matchcall_profile_required), actionLabel = stringResource(R.string.matchcall_complete_profile), onRetry = { onAction(MatchRegistrationAction.OpenProfile) })
@@ -275,7 +275,7 @@ fun MatchRegistrationScreen(
 }
 
 @Composable
-private fun MatchCallCard(match: Match, callStatus: com.iturrizaga.fairplay.features.matchregistration.MatchCallStatus) {
+private fun MatchCallCard(match: Match, callStatus: com.iturrizaga.fairplay.features.matchregistration.MatchCallStatus, onPay: (() -> Unit)?, paymentsEnabled: Boolean) {
     GlassCard(Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(ConvocadosSpacing.Medium),
@@ -312,8 +312,10 @@ private fun MatchCallCard(match: Match, callStatus: com.iturrizaga.fairplay.feat
                     color = Cloud.copy(alpha = 0.78f)
                 )
             }
-            match.payment?.let { payment ->
+            val payLabel = stringResource(R.string.payments_pay_title)
+            match.payment?.takeIf { paymentsEnabled }?.let { payment ->
                 Row(
+                    modifier = if (onPay != null) Modifier.clickable(onClickLabel = payLabel, role = Role.Button, onClick = onPay).heightIn(min = 48.dp) else Modifier,
                     horizontalArrangement = Arrangement.spacedBy(ConvocadosSpacing.XSmall),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -321,6 +323,7 @@ private fun MatchCallCard(match: Match, callStatus: com.iturrizaga.fairplay.feat
                     Text(stringResource(R.string.matchcall_fee, formatSoles(payment.feePerPlayerCents)), style = MaterialTheme.typography.bodyMedium, color = Cloud.copy(alpha = 0.78f))
                 }
             }
+            if (paymentsEnabled && match.payment?.myStatus == "reported") Text(stringResource(R.string.payments_awaiting), style = MaterialTheme.typography.bodyMedium, color = Cloud.copy(alpha = 0.78f))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -534,7 +537,7 @@ private fun ConfirmRegistrationSheet(
                     )
                 }
             }
-            match.payment?.let { payment ->
+            match.payment?.takeIf { state.payments }?.let { payment ->
                 GlassCard(Modifier.fillMaxWidth()) {
                     Row(Modifier.fillMaxWidth().padding(ConvocadosSpacing.Medium), horizontalArrangement = Arrangement.SpaceBetween) {
                         Column {

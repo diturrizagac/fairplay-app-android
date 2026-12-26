@@ -14,7 +14,8 @@ import com.iturrizaga.fairplay.features.matchcreation.matchCreationReducer
 import com.iturrizaga.fairplay.features.matchfinish.matchFinishReducer
 import com.iturrizaga.fairplay.features.matchregistration.matchRegistrationReducer
 import com.iturrizaga.fairplay.features.matches.matchListReducer
-import com.iturrizaga.fairplay.features.navigation.navigationReducer
+import com.iturrizaga.fairplay.features.navigation.*
+import com.iturrizaga.fairplay.features.auth.AuthAction
 import com.iturrizaga.fairplay.features.onboarding.onboardingReducer
 import com.iturrizaga.fairplay.features.players.playerDetailReducer
 import com.iturrizaga.fairplay.features.players.playerListReducer
@@ -22,8 +23,10 @@ import com.iturrizaga.fairplay.features.profile.profileReducer
 import com.iturrizaga.fairplay.features.teamarrangement.teamArrangementReducer
 
 fun appReducer(state: AppState, action: AppAction): AppState = when (action) {
-    is AppAction.Navigation      -> state.copy(navigation      = navigationReducer(state.navigation, action.action))
-    is AppAction.Auth            -> state.copy(auth            = authReducer(state.auth, action.action))
+    is AppAction.PaymentReported -> state.copy(paymentReportedId = action.eventId)
+    is AppAction.PaymentPreviousFeeWarning -> state.copy(paymentPreviousFeeWarningId = action.eventId)
+    is AppAction.Navigation      -> if (!state.appConfig.config.features.payments && ((action.action is NavigationAction.Push && action.action.route in paymentRoutes) || (action.action is NavigationAction.PresentSheet && action.action.sheet == AppSheet.Pay))) state else state.copy(navigation = navigationReducer(state.navigation, action.action))
+    is AppAction.Auth            -> if (action.action is AuthAction.Logout || action.action is AuthAction.SessionExpired || action.action is AuthAction.AccountDeleted) state.copy(auth = authReducer(state.auth, action.action), paymentReportedId = null, paymentPreviousFeeWarningId = null) else state.copy(auth = authReducer(state.auth, action.action))
     is AppAction.Onboarding      -> state.copy(onboarding      = onboardingReducer(state.onboarding, action.action))
     is AppAction.PlayerList      -> state.copy(playerList      = playerListReducer(state.playerList, action.action))
     is AppAction.PlayerDetail    -> state.copy(playerDetail    = playerDetailReducer(state.playerDetail, action.action))
@@ -40,7 +43,12 @@ fun appReducer(state: AppState, action: AppAction): AppState = when (action) {
     is AppAction.PaymentStatus -> state.copy(paymentStatus = paymentStatusReducer(state.paymentStatus, action.action))
     is AppAction.PaymentMethods -> state.copy(paymentMethods = paymentMethodsReducer(state.paymentMethods, action.action))
     is AppAction.EditProfile -> state.copy(editProfile = editProfileReducer(state.editProfile, action.action))
-    is AppAction.AppConfig -> state.copy(appConfig = appConfigReducer(state.appConfig, action.action))
+    is AppAction.AppConfig -> {
+        val config = appConfigReducer(state.appConfig, action.action)
+        if (action.action is AppConfigAction.Loaded && action.action.generation == state.appConfig.generation && !config.config.features.payments) {
+            state.copy(appConfig = config, navigation = state.navigation.copy(stack = state.navigation.stack.filterNot { it in paymentRoutes }, pendingPush = state.navigation.pendingPush?.takeUnless { it in paymentRoutes }, sheet = state.navigation.sheet?.takeUnless { it == AppSheet.Pay }), paymentMethods = PaymentMethodsState(), paymentSetup = PaymentSetupState(), pay = PayState(), paymentStatus = PaymentStatusState(), paymentPreviousFeeWarningId = null, paymentReportedId = null)
+        } else state.copy(appConfig = config)
+    }
     is AppAction.DeepLink -> state.copy(deepLink = deepLinkReducer(state.deepLink, action.action))
     is AppAction.SetLanguage     -> state.copy(language        = action.language)
 }

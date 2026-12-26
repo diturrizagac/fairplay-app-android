@@ -7,6 +7,7 @@ import com.iturrizaga.fairplay.features.navigation.AppSheet
 import com.iturrizaga.fairplay.features.navigation.AppRoute
 import com.iturrizaga.fairplay.features.paymentsetup.PaymentSetupAction
 import com.iturrizaga.fairplay.features.pay.PayAction
+import com.iturrizaga.fairplay.features.paymentstatus.PaymentStatusAction
 import com.iturrizaga.fairplay.features.onboarding.OnboardingAction
 
 import com.iturrizaga.fairplay.core.app.AppAction
@@ -20,7 +21,7 @@ fun matchCallMediator(state: AppState, action: AppAction): List<AppAction> =
             is MatchRegistrationAction.ConfirmSuccess -> listOf(
                 AppAction.MatchList(MatchListAction.UpdateMatch(a.match)),
                 AppAction.MatchList(MatchListAction.MarkRegistered(a.match.id))
-            ) + if (state.matchRegistration.payments && a.match.payment != null) listOf(
+            ) + if (state.matchRegistration.payments && a.match.payment?.myStatus == "pending") listOf(
                 AppAction.Pay(PayAction.Load(a.match)),
                 AppAction.Navigation(NavigationAction.PresentSheet(AppSheet.Pay))
             ) else emptyList()
@@ -35,10 +36,11 @@ fun matchCallMediator(state: AppState, action: AppAction): List<AppAction> =
                 val token = state.auth.token
                 if (user != null && token != null) listOf(AppAction.Onboarding(OnboardingAction.Setup(user, token)), AppAction.Navigation(NavigationAction.Push(AppRoute.Onboarding))) else emptyList()
             }
-            is MatchRegistrationAction.ShowPaymentSetup -> listOf(
+            is MatchRegistrationAction.ShowPay -> if (state.appConfig.config.features.payments && a.match.payment?.myStatus == "pending") listOf(AppAction.Pay(PayAction.Load(a.match)), AppAction.Navigation(NavigationAction.PresentSheet(AppSheet.Pay))) else emptyList()
+            is MatchRegistrationAction.ShowPaymentSetup -> if (state.appConfig.config.features.payments && a.match.payment != null) listOf(AppAction.PaymentStatus(PaymentStatusAction.Load(a.match)), AppAction.Navigation(NavigationAction.Push(AppRoute.PaymentStatus))) else if (state.appConfig.config.features.payments) listOf(
                 AppAction.PaymentSetup(PaymentSetupAction.Load(a.match)),
                 AppAction.Navigation(NavigationAction.Push(AppRoute.PaymentSetup))
-            )
+            ) else emptyList()
             is MatchRegistrationAction.ShowFinish -> listOf(
                 AppAction.MatchList(MatchListAction.ShowFinish(a.match))
             )

@@ -14,7 +14,7 @@ import org.junit.Test
 class MatchCallRoutingTest {
     @Test fun `14-2 payment sheet requires both match payment and flag`() {
         val match = makeMatch()
-        val paid = match.copy(payment = MatchPayment("PEN", 1000, null, null, null))
+        val paid = match.copy(payment = MatchPayment("PEN", 1000, null, "pending", null))
         val sheet = AppAction.Navigation(NavigationAction.PresentSheet(AppSheet.Pay))
         fun route(enabled: Boolean, paymentMatch: com.iturrizaga.fairplay.core.models.Match) =
             matchCallMediator(AppState(matchRegistration = MatchRegistrationState(payments = enabled)), AppAction.MatchRegistration(MatchRegistrationAction.ConfirmSuccess(paymentMatch)))
