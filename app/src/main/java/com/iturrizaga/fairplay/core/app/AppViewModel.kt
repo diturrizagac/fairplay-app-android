@@ -15,7 +15,7 @@ import androidx.lifecycle.viewModelScope
 import com.iturrizaga.fairplay.core.network.APIClient
 import com.iturrizaga.fairplay.core.network.AppEnvironment
 import com.iturrizaga.fairplay.core.network.createApiClient
-import com.iturrizaga.fairplay.core.session.KeystoreSessionStore
+import com.iturrizaga.fairplay.core.network.createSessionStore
 import com.iturrizaga.fairplay.core.session.SessionStore
 import com.iturrizaga.fairplay.core.store.Store
 import com.iturrizaga.fairplay.core.store.scopedEffect
@@ -51,7 +51,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         createApiClient(AppEnvironment.current) { store.state.value.language }
     }
 
-    private val sessionStore: SessionStore = KeystoreSessionStore(application)
+    private val sessionStore: SessionStore = createSessionStore(application)
 
     private val store = Store(
         initialState = AppState(

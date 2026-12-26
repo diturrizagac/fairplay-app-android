@@ -80,6 +80,10 @@ android {
         compose = true
         buildConfig = true
     }
+    testOptions {
+        // The UI tests run on the JVM with Robolectric and need the real strings.
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 dependencies {
@@ -104,6 +108,9 @@ dependencies {
     testImplementation(libs.junit)
     // android.jar only has stubs of org.json, so JVM tests need the real classes.
     testImplementation(libs.json)
+    testImplementation(composeBom)
+    testImplementation(libs.androidx.ui.test.junit4)
+    testImplementation(libs.robolectric)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(composeBom)
