@@ -15,6 +15,8 @@ private val SENSITIVE_KEYS = setOf(
 )
 
 object NetworkLogger {
+    /** Replaced in JVM tests, where android.util.Log does not exist. */
+    internal var write: (String) -> Unit = { Log.d(TAG, it) }
 
     fun logRequest(method: String, url: String, headers: Map<String, String>, body: String?) {
         if (!BuildConfig.DEBUG) return
@@ -29,7 +31,7 @@ object NetworkLogger {
             sb.append(describe(body))
         }
 
-        Log.d(TAG, sb.toString().trimEnd())
+        write(sb.toString().trimEnd())
     }
 
     fun logResponse(statusCode: Int, url: String, body: String) {
@@ -38,7 +40,7 @@ object NetworkLogger {
         val sb = StringBuilder("← $statusCode $url\n")
         if (body.isNotEmpty()) sb.append(describe(body))
 
-        Log.d(TAG, sb.toString().trimEnd())
+        write(sb.toString().trimEnd())
     }
 
     internal fun describe(body: String): String = try {

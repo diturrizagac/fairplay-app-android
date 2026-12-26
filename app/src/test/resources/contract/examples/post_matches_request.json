@@ -1,0 +1,7 @@
+{
+  "name": "Example match",
+  "date": "2026-12-08T16:00:00Z",
+  "location": "Example field",
+  "match_type": "futbol_7",
+  "num_teams": 2
+}

@@ -38,7 +38,7 @@ import org.json.JSONObject
 
 interface APIClient : CoreAPI, PasswordRecoveryAPI, MatchLinkAPI, TeamsAPI, PaymentsAPI, WaitlistAPI, ConfigAPI
 
-class HttpAPIClient private constructor(transport: HttpTransport) : APIClient,
+class HttpAPIClient internal constructor(transport: HttpTransport) : APIClient,
     CoreAPI by HttpCoreAPI(transport),
     PasswordRecoveryAPI by HttpPasswordRecoveryAPI(transport),
     MatchLinkAPI by HttpMatchLinkAPI(transport),

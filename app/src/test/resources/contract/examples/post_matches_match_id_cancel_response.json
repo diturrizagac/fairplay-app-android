@@ -1,0 +1,26 @@
+{
+  "id": "00000000-0000-4000-8000-000000000001",
+  "name": "Example match",
+  "date": "2026-12-08T16:00:00Z",
+  "location": "Example field",
+  "match_type": "futbol_7",
+  "num_teams": 2,
+  "status": "cancelled",
+  "finished_at": null,
+  "max_players": 14,
+  "registered_count": 0,
+  "registered_players": [],
+  "teams": [],
+  "slug": "k3V9xQ2mPa",
+  "share_url": "https://convocados.pe/m/k3V9xQ2mPa",
+  "spots_left": 14,
+  "min_players_to_arrange": 14,
+  "viewer": {
+    "is_registered": false,
+    "waitlist_position": null,
+    "result": null
+  },
+  "waitlist_count": 0,
+  "balance": null,
+  "payment": null
+}

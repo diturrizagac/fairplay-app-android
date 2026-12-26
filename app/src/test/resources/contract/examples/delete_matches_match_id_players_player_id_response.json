@@ -1,0 +1,270 @@
+{
+  "id": "00000000-0000-4000-8000-000000000001",
+  "name": "Example match",
+  "date": "2026-12-08T16:00:00Z",
+  "location": "Example field",
+  "match_type": "futbol_7",
+  "num_teams": 2,
+  "status": "ready",
+  "finished_at": null,
+  "max_players": 14,
+  "registered_count": 13,
+  "registered_players": [
+    {
+      "user_id": "00000000-0000-4000-8000-000000000100",
+      "player_id": "00000000-0000-4000-8000-000000000200",
+      "name": "Ana Rios",
+      "position": "goalkeeper",
+      "secondary_position": "midfielder",
+      "performance": 50.0
+    },
+    {
+      "user_id": "00000000-0000-4000-8000-000000000101",
+      "player_id": "00000000-0000-4000-8000-000000000201",
+      "name": "Bruno Vega",
+      "position": "defender",
+      "secondary_position": null,
+      "performance": 50.0
+    },
+    {
+      "user_id": "00000000-0000-4000-8000-000000000102",
+      "player_id": "00000000-0000-4000-8000-000000000202",
+      "name": "Carla Solis",
+      "position": "defender",
+      "secondary_position": null,
+      "performance": 50.0
+    },
+    {
+      "user_id": "00000000-0000-4000-8000-000000000103",
+      "player_id": "00000000-0000-4000-8000-000000000203",
+      "name": "Diego Paz",
+      "position": "midfielder",
+      "secondary_position": null,
+      "performance": 50.0
+    },
+    {
+      "user_id": "00000000-0000-4000-8000-000000000104",
+      "player_id": "00000000-0000-4000-8000-000000000204",
+      "name": "Elena Mora",
+      "position": "midfielder",
+      "secondary_position": null,
+      "performance": 50.0
+    },
+    {
+      "user_id": "00000000-0000-4000-8000-000000000105",
+      "player_id": "00000000-0000-4000-8000-000000000205",
+      "name": "Felix Leon",
+      "position": "forward",
+      "secondary_position": null,
+      "performance": 50.0
+    },
+    {
+      "user_id": "00000000-0000-4000-8000-000000000106",
+      "player_id": "00000000-0000-4000-8000-000000000206",
+      "name": "Gabriela Cruz",
+      "position": "forward",
+      "secondary_position": null,
+      "performance": 50.0
+    },
+    {
+      "user_id": "00000000-0000-4000-8000-000000000107",
+      "player_id": "00000000-0000-4000-8000-000000000207",
+      "name": "Hugo Vera",
+      "position": "goalkeeper",
+      "secondary_position": null,
+      "performance": 50.0
+    },
+    {
+      "user_id": "00000000-0000-4000-8000-000000000108",
+      "player_id": "00000000-0000-4000-8000-000000000208",
+      "name": "Ines Silva",
+      "position": "defender",
+      "secondary_position": null,
+      "performance": 50.0
+    },
+    {
+      "user_id": "00000000-0000-4000-8000-000000000109",
+      "player_id": "00000000-0000-4000-8000-000000000209",
+      "name": "Javier Soto",
+      "position": "defender",
+      "secondary_position": null,
+      "performance": 50.0
+    },
+    {
+      "user_id": "00000000-0000-4000-8000-000000000110",
+      "player_id": "00000000-0000-4000-8000-000000000210",
+      "name": "Karla Luna",
+      "position": "midfielder",
+      "secondary_position": null,
+      "performance": 50.0
+    },
+    {
+      "user_id": "00000000-0000-4000-8000-000000000111",
+      "player_id": "00000000-0000-4000-8000-000000000211",
+      "name": "Luis Rojas",
+      "position": "midfielder",
+      "secondary_position": null,
+      "performance": 50.0
+    },
+    {
+      "user_id": "00000000-0000-4000-8000-000000000112",
+      "player_id": "00000000-0000-4000-8000-000000000212",
+      "name": "Marta Pino",
+      "position": "forward",
+      "secondary_position": null,
+      "performance": 50.0
+    }
+  ],
+  "teams": [
+    {
+      "id": "00000000-0000-4000-8000-000000000300",
+      "name": "A",
+      "score": null,
+      "result": null,
+      "members": [
+        {
+          "id": "00000000-0000-4000-8000-000000000400",
+          "player_id": "00000000-0000-4000-8000-000000000200",
+          "player_name": "Ana Rios",
+          "assigned_position": "goalkeeper",
+          "goals_scored": 0,
+          "position": "goalkeeper",
+          "performance": 50.0
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000401",
+          "player_id": "00000000-0000-4000-8000-000000000201",
+          "player_name": "Bruno Vega",
+          "assigned_position": "defender",
+          "goals_scored": 0,
+          "position": "defender",
+          "performance": 50.0
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000402",
+          "player_id": "00000000-0000-4000-8000-000000000202",
+          "player_name": "Carla Solis",
+          "assigned_position": "defender",
+          "goals_scored": 0,
+          "position": "defender",
+          "performance": 50.0
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000403",
+          "player_id": "00000000-0000-4000-8000-000000000203",
+          "player_name": "Diego Paz",
+          "assigned_position": "midfielder",
+          "goals_scored": 0,
+          "position": "midfielder",
+          "performance": 50.0
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000404",
+          "player_id": "00000000-0000-4000-8000-000000000204",
+          "player_name": "Elena Mora",
+          "assigned_position": "midfielder",
+          "goals_scored": 0,
+          "position": "midfielder",
+          "performance": 50.0
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000405",
+          "player_id": "00000000-0000-4000-8000-000000000205",
+          "player_name": "Felix Leon",
+          "assigned_position": "forward",
+          "goals_scored": 0,
+          "position": "forward",
+          "performance": 50.0
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000406",
+          "player_id": "00000000-0000-4000-8000-000000000206",
+          "player_name": "Gabriela Cruz",
+          "assigned_position": "forward",
+          "goals_scored": 0,
+          "position": "forward",
+          "performance": 50.0
+        }
+      ],
+      "average_level": 50.0
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000301",
+      "name": "B",
+      "score": null,
+      "result": null,
+      "members": [
+        {
+          "id": "00000000-0000-4000-8000-000000000407",
+          "player_id": "00000000-0000-4000-8000-000000000207",
+          "player_name": "Hugo Vera",
+          "assigned_position": "goalkeeper",
+          "goals_scored": 0,
+          "position": "goalkeeper",
+          "performance": 50.0
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000408",
+          "player_id": "00000000-0000-4000-8000-000000000208",
+          "player_name": "Ines Silva",
+          "assigned_position": "defender",
+          "goals_scored": 0,
+          "position": "defender",
+          "performance": 50.0
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000409",
+          "player_id": "00000000-0000-4000-8000-000000000209",
+          "player_name": "Javier Soto",
+          "assigned_position": "defender",
+          "goals_scored": 0,
+          "position": "defender",
+          "performance": 50.0
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000410",
+          "player_id": "00000000-0000-4000-8000-000000000210",
+          "player_name": "Karla Luna",
+          "assigned_position": "midfielder",
+          "goals_scored": 0,
+          "position": "midfielder",
+          "performance": 50.0
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000411",
+          "player_id": "00000000-0000-4000-8000-000000000211",
+          "player_name": "Luis Rojas",
+          "assigned_position": "midfielder",
+          "goals_scored": 0,
+          "position": "midfielder",
+          "performance": 50.0
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000412",
+          "player_id": "00000000-0000-4000-8000-000000000212",
+          "player_name": "Marta Pino",
+          "assigned_position": "forward",
+          "goals_scored": 0,
+          "position": "forward",
+          "performance": 50.0
+        }
+      ],
+      "average_level": 50.0
+    }
+  ],
+  "slug": "k3V9xQ2mPa",
+  "share_url": "https://convocados.pe/m/k3V9xQ2mPa",
+  "spots_left": 1,
+  "min_players_to_arrange": 14,
+  "viewer": {
+    "is_registered": true,
+    "waitlist_position": null,
+    "result": null
+  },
+  "waitlist_count": 0,
+  "balance": {
+    "percent": 100,
+    "label": "even"
+  },
+  "payment": null
+}

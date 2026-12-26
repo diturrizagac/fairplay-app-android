@@ -1,0 +1,47 @@
+{
+  "currency": "PEN",
+  "court_total_cents": 14000,
+  "fee_per_player_cents": 1000,
+  "collected_cents": 1000,
+  "confirmed_count": 1,
+  "reported_count": 1,
+  "registered_count": 3,
+  "items": [
+    {
+      "player_id": "00000000-0000-4000-8000-000000000200",
+      "name": "Ana Rios",
+      "status": "pending",
+      "amount_cents": null,
+      "reported_at": null,
+      "confirmed_at": null,
+      "refund_pending": false
+    },
+    {
+      "player_id": "00000000-0000-4000-8000-000000000201",
+      "name": "Bruno Vega",
+      "status": "reported",
+      "amount_cents": 1000,
+      "reported_at": "2026-12-08T15:00:00Z",
+      "confirmed_at": null,
+      "refund_pending": false
+    },
+    {
+      "player_id": "00000000-0000-4000-8000-000000000202",
+      "name": "Carla Solis",
+      "status": "confirmed",
+      "amount_cents": 1000,
+      "reported_at": "2026-12-08T15:00:00Z",
+      "confirmed_at": "2026-12-08T16:00:00.123456Z",
+      "refund_pending": false
+    },
+    {
+      "player_id": "00000000-0000-4000-8000-000000000203",
+      "name": "Diego Paz",
+      "status": "confirmed",
+      "amount_cents": 1000,
+      "reported_at": "2026-12-08T15:00:00Z",
+      "confirmed_at": "2026-12-08T16:00:00.123456Z",
+      "refund_pending": true
+    }
+  ]
+}

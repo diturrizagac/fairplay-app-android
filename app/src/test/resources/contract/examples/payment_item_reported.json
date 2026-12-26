@@ -1,0 +1,9 @@
+{
+  "player_id": "00000000-0000-4000-8000-000000000001",
+  "name": "Example Player",
+  "status": "reported",
+  "amount_cents": 1000,
+  "reported_at": "2026-12-08T16:00:00Z",
+  "confirmed_at": null,
+  "refund_pending": false
+}
