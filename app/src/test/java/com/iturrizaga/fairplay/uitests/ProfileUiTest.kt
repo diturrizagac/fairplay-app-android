@@ -49,5 +49,9 @@ class ProfileUiTest : UiTest() {
         compose.onNode(hasText("Idioma")).performScrollTo().performClick()
         tap("English")
         waitFor("Edit profile")
+        // Robolectric keeps the last language for the next tests, so this one ends in Spanish.
+        compose.onNode(hasText("Language")).performScrollTo().performClick()
+        tap("Español")
+        waitFor("Editar perfil")
     }
 }
