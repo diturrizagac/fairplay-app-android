@@ -16,6 +16,8 @@ sealed class AppRoute {
     data object MatchFinish : AppRoute()
 }
 
+val paymentRoutes = setOf(AppRoute.PaymentMethods, AppRoute.PaymentSetup, AppRoute.PaymentStatus)
+
 sealed class AppSheet {
     data object MatchDate : AppSheet()
     data object RegistrationConfirmation : AppSheet()

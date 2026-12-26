@@ -13,6 +13,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.iturrizaga.fairplay.R
 import com.iturrizaga.fairplay.core.app.AppAction
 import com.iturrizaga.fairplay.core.app.AppState
 import com.iturrizaga.fairplay.core.app.AppViewModel
@@ -24,11 +27,12 @@ import com.iturrizaga.fairplay.features.matchfinish.MatchFinishAction
 import com.iturrizaga.fairplay.features.matchregistration.MatchRegistrationAction
 import com.iturrizaga.fairplay.ui.screens.PasswordRecoveryScreen
 import com.iturrizaga.fairplay.features.matchshare.MatchShareScreen
-import com.iturrizaga.fairplay.features.paymentsetup.PaymentSetupScreen
+import com.iturrizaga.fairplay.ui.screens.PaymentSetupScreen
 import com.iturrizaga.fairplay.features.paymentstatus.PaymentStatusScreen
-import com.iturrizaga.fairplay.features.paymentmethods.PaymentMethodsScreen
+import com.iturrizaga.fairplay.ui.screens.PaymentMethodsScreen
 import com.iturrizaga.fairplay.features.editprofile.EditProfileScreen
 import com.iturrizaga.fairplay.features.navigation.AppRoute
+import com.iturrizaga.fairplay.features.navigation.paymentRoutes
 import com.iturrizaga.fairplay.features.navigation.AppSheet
 import com.iturrizaga.fairplay.features.pay.PayScreen
 import com.iturrizaga.fairplay.features.navigation.NavigationAction
@@ -79,7 +83,7 @@ fun AppContent(viewModel: AppViewModel) {
             }) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(com.iturrizaga.fairplay.R.string.deep_link_go_matches)) } }
         )
     }
-    val currentRoute = state.navigation.stack.lastOrNull()
+    val currentRoute = visibleRoute(state.navigation.stack.lastOrNull(), state.appConfig.config.features.payments)
     // Kept here because Home leaves the screen while a route is open. Another account starts on its matches.
     var homeTab by rememberSaveable(state.auth.currentUser?.id) { mutableStateOf(HomeTab.MATCHES) }
     // Onboarding can't be skipped: the account has no player profile yet.
@@ -88,6 +92,7 @@ fun AppContent(viewModel: AppViewModel) {
         else if (currentRoute != AppRoute.TeamArrangement || com.iturrizaga.fairplay.features.teamarrangement.presentTeams(state.teamArrangement).canLeave) send(backAction(currentRoute))
     }
 
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
     when {
         state.auth.session == AppSession.RESTORING -> com.iturrizaga.fairplay.ui.screens.AccessSplash(state.auth.restoreError, state.auth.restoreErrorEvent) { send(AppAction.Auth(AuthAction.OnTask)) }
         currentRoute != null -> RenderRoute(currentRoute, state, { homeTab = HomeTab.MATCHES; send(AppAction.Navigation(NavigationAction.ClearStack)) }, send)
@@ -104,14 +109,33 @@ fun AppContent(viewModel: AppViewModel) {
         else -> Home(state, homeTab, { homeTab = it }, send)
     }
 
+    var dismissedWarning by androidx.compose.runtime.remember { mutableStateOf<String?>(null) }
+    var dismissedReported by androidx.compose.runtime.remember { mutableStateOf<String?>(null) }
+    val messageId = state.paymentPreviousFeeWarningId?.takeIf { currentRoute == AppRoute.PaymentStatus && it != dismissedWarning }
+        ?: state.paymentReportedId?.takeIf { currentRoute == AppRoute.MatchRegistration && it != dismissedReported }
+    if (messageId != null) {
+        val message = if (messageId == state.paymentPreviousFeeWarningId) R.string.payments_previous_fee else R.string.payments_reported_toast
+        com.iturrizaga.fairplay.ui.components.ConfirmationSnackbar(
+            stringResource(message), {
+                if (message == R.string.payments_previous_fee) dismissedWarning = messageId else dismissedReported = messageId
+            },
+            Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = 88.dp),
+            eventKey = messageId
+        )
+    }
+    }
+
     // Shared by several flows, so it is hosted here. Other sheets belong to their screen.
-    if (state.navigation.sheet == AppSheet.Pay) {
+    if (state.appConfig.config.features.payments && state.navigation.sheet == AppSheet.Pay) {
         PayScreen(state.pay) { send(AppAction.Pay(it)) }
     }
 }
 
 /** Leaving a screen through its feature's own action lets the feature reset its state. */
 private fun backAction(route: AppRoute?): AppAction = when (route) {
+    AppRoute.PaymentMethods -> AppAction.PaymentMethods(com.iturrizaga.fairplay.features.paymentmethods.PaymentMethodsAction.Back)
+    AppRoute.PaymentStatus -> AppAction.PaymentStatus(com.iturrizaga.fairplay.features.paymentstatus.PaymentStatusAction.Back)
+    AppRoute.PaymentSetup -> AppAction.PaymentSetup(com.iturrizaga.fairplay.features.paymentsetup.PaymentSetupAction.Back)
     AppRoute.EditProfile -> AppAction.EditProfile(com.iturrizaga.fairplay.features.editprofile.EditProfileAction.Back)
     AppRoute.PasswordRecovery -> AppAction.PasswordRecovery(com.iturrizaga.fairplay.features.passwordrecovery.PasswordRecoveryAction.Back)
     AppRoute.MatchRegistration -> AppAction.MatchRegistration(MatchRegistrationAction.Cancel)
@@ -135,7 +159,7 @@ private fun Home(state: AppState, tab: HomeTab, onSelectTab: (HomeTab) -> Unit, 
         matches = { padding ->
             val modifier = Modifier.padding(padding).consumeWindowInsets(padding)
             MatchListScreen(
-                state = state.matchList,
+                state = if (state.appConfig.config.features.payments) state.matchList else state.matchList.copy(matches = state.matchList.matches.map { it.copy(payment = null) }),
                 onAction = { send(AppAction.MatchList(it)) },
                 modifier = modifier,
                 userName = user?.name,
@@ -154,7 +178,7 @@ private fun Home(state: AppState, tab: HomeTab, onSelectTab: (HomeTab) -> Unit, 
                 user = user,
                 player = player,
                 language = state.language,
-                profile = state.profile,
+                profile = if (state.appConfig.config.features.payments) state.profile else state.profile.copy(payments = false),
                 onLanguageChange = { send(AppAction.SetLanguage(it)) },
                 onLogout = { send(AppAction.Auth(AuthAction.Logout)) },
                 onEdit = edit,
@@ -200,10 +224,10 @@ private fun RenderRoute(route: AppRoute, state: AppState, onViewMatches: () -> U
             }
         )
         AppRoute.MatchRegistration -> {
-            val match = state.matchRegistration.match
+            val match = state.matchRegistration.match?.let { if (state.appConfig.config.features.payments) it else it.copy(payment = null) }
             val user = state.auth.currentUser
             MatchRegistrationScreen(
-                state = state.matchRegistration,
+                state = if (state.appConfig.config.features.payments) state.matchRegistration else state.matchRegistration.copy(match = match, payments = false),
                 isRegistered = match?.viewer?.isRegistered == true,
                 onAction = { send(AppAction.MatchRegistration(it)) },
                 currentMatch = match,
@@ -243,3 +267,5 @@ private fun LaunchScreen() {
         CircularProgressIndicator()
     }
 }
+
+internal fun visibleRoute(route: AppRoute?, paymentsEnabled: Boolean): AppRoute? = route?.takeUnless { !paymentsEnabled && it in paymentRoutes }

@@ -1,2 +1,63 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <string name="payments_methods_title">Payment methods</string>
+    <string name="payments_methods_heading">How you get paid</string>
+    <string name="payments_methods_description">Your players will see these details when paying for their spot.</string>
+    <string name="payments_yape">Yape</string><string name="payments_plin">Plin</string>
+    <string name="payments_active">%1$s active</string>
+    <string name="payments_phone">Mobile number</string><string name="payments_name">Name shown to players</string>
+    <string name="payments_phone_error">Enter a 9-digit mobile number</string><string name="payments_name_error">Enter the name players will see</string>
+    <string name="payments_save">Save</string><string name="payments_saving">Saving…</string>
+    <string name="payments_save_error">Could not save changes</string><string name="payments_setup_error">Could not activate payments</string>
+    <string name="payments_load_error">Could not load payment methods</string><string name="payments_error_detail">Check your connection and try again.</string>
+    <string name="payments_setup_title">Court fee</string><string name="payments_total">COURT TOTAL</string><string name="payments_where">WHERE YOU GET PAID</string>
+    <string name="payments_add">Add Yape or Plin</string><string name="payments_activate">Save and activate payments</string>
+    <string name="payments_legal">Payments go directly to the organizer. Convocados does not process money.</string>
+    <string name="payments_players">%1$d players</string><string name="payments_each">S/ %1$s each</string><string name="payments_back">Back</string>
+    <string name="payments_previous_fee">Some players have already paid the previous amount.</string>
+    <string name="payments_offline">No connection</string>
+    <string name="payments_selected">Active</string>
+    <string name="payments_reporting">Reporting…</string>
+    <string name="payments_paid">I paid ✓</string>
+    <string name="payments_pay_title">Pay for your spot</string>
+    <string name="payments_match_detail">%1$s · %2$s</string>
+    <string name="payments_amount">S/ %1$s</string>
+    <string name="payments_to">%1$s to %2$s · %3$s</string>
+    <string name="payments_open_wallet">Open %1$s</string>
+    <string name="payments_wallet_unavailable">Could not open %1$s. Pay using the number shown.</string>
+    <string name="payments_status_title">Payments</string>
+    <string name="payments_edit">Edit</string>
+    <string name="payments_collected">COLLECTED</string>
+    <string name="payments_count">%1$d of %2$d</string>
+    <string name="payments_players_title">PLAYERS</string>
+    <string name="payments_no_players">No players have joined yet</string>
+    <plurals name="payments_remind">
+        <item quantity="one">Remind the pending player</item>
+        <item quantity="other">Remind the %1$d pending</item>
+    </plurals>
+    <string name="payments_reminder_share">Share reminder</string>
+    <string name="payments_reminder_text">Reminder: %1$s · %2$s · %3$s. Fee per player: S/ %4$s. %5$s</string>
+    <string name="payments_refund_confirm">Mark this refund as settled?</string>
+    <string name="payments_pending_confirm">Mark this payment as pending?</string>
+    <string name="payments_paid_confirm">Confirm this payment?</string>
+    <string name="payments_confirm">Confirm</string>
+    <string name="payments_cancel">Cancel</string>
+    <string name="payments_refund">Refund pending</string>
+    <string name="payments_confirmed">Paid</string>
+    <string name="payments_reported">Reported</string>
+    <string name="payments_pending">Pending</string>
+    <string name="payments_reported_toast">Payment reported</string>
+    <string name="payments_awaiting">Payment pending confirmation</string>
+    <string name="payments_copy_number">Copy payment number</string>
+    <string name="payments_mark_confirmed">Confirm payment</string>
+    <string name="payments_mark_pending">Mark pending</string>
+    <string name="payments_refund_settled">Refund settled</string>
+    <string name="payments_refresh">Refresh payments</string>
+    <string name="payments_status_error">Could not load payments</string>
+    <string name="payments_showing_cached">Showing what you last loaded.</string>
+    <string name="payments_report_error">Could not report your payment</string>
+    <string name="payments_copied">Number copied</string>
+    <string name="payments_methods_conflict">Payment details were rejected. Check them and try again.</string>
+    <string name="payments_setup_conflict">Your payment setup changed. Check the details.</string>
+    <string name="payments_pay_conflict">Your payment could not be reported. Check the match.</string>
+    <string name="payments_status_conflict">The payment status changed. Refresh payments.</string>
+</resources>

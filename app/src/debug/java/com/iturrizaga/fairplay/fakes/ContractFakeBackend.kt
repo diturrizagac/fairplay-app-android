@@ -26,7 +26,7 @@ class ContractFakeBackend {
             "Cancha", MatchType.FUTBOL_7, 2, status, if (n == 6) now - 86400000L else null,
             14, members.size, members, if (n >= 5) teams else emptyList(),
             slug = "partido0$n", shareUrl = "https://convocados.pe/m/partido0$n", balance = if (n >= 5) Balance(100, "even") else null,
-            payment = MatchPayment("PEN", 1000, listOf(PaymentMethodPublic("yape", "999999999", "Alex")), null, null))
+            payment = MatchPayment("PEN", 1000, listOf(PaymentMethodPublic("yape", "999999999", "Alex")), null, PaymentSummary(14000, 0, 0, 0, members.size)))
     }.associateBy { it.id }.toMutableMap().apply {
         put("match-teams-retry", Match("match-teams-retry", "Equipos: reintento", now + 6 * 86400000L,
             "Cancha", MatchType.FUTBOL_7, 2, MatchStatus.CREATED, null, 14, 14, roster,

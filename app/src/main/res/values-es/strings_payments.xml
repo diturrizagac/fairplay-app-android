@@ -1,2 +1,63 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <string name="payments_methods_title">Métodos de cobro</string>
+    <string name="payments_methods_heading">Cómo te pagan</string>
+    <string name="payments_methods_description">Tus jugadores verán estos datos al pagar su cupo.</string>
+    <string name="payments_yape">Yape</string><string name="payments_plin">Plin</string>
+    <string name="payments_active">%1$s activo</string>
+    <string name="payments_phone">Número de celular</string><string name="payments_name">Nombre que verá el jugador</string>
+    <string name="payments_phone_error">Ingresa un celular de 9 dígitos</string><string name="payments_name_error">Ingresa el nombre que verán</string>
+    <string name="payments_save">Guardar</string><string name="payments_saving">Guardando…</string>
+    <string name="payments_save_error">No pudimos guardar los cambios</string><string name="payments_setup_error">No pudimos activar el cobro</string>
+    <string name="payments_load_error">No pudimos cargar los métodos de cobro</string><string name="payments_error_detail">Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="payments_setup_title">Cobro de la cancha</string><string name="payments_total">TOTAL CANCHA</string><string name="payments_where">DÓNDE TE PAGAN</string>
+    <string name="payments_add">Agregar Yape o Plin</string><string name="payments_activate">Guardar y activar cobro</string>
+    <string name="payments_legal">Los pagos se hacen directo al organizador. Convocados no procesa dinero.</string>
+    <string name="payments_players">%1$d jugadores</string><string name="payments_each">S/ %1$s c/u</string><string name="payments_back">Volver</string>
+    <string name="payments_previous_fee">Algunos jugadores ya pagaron el monto anterior.</string>
+    <string name="payments_offline">Sin conexión</string>
+    <string name="payments_selected">Activo</string>
+    <string name="payments_reporting">Registrando…</string>
+    <string name="payments_paid">Ya pagué ✓</string>
+    <string name="payments_pay_title">Paga tu cupo</string>
+    <string name="payments_match_detail">%1$s · %2$s</string>
+    <string name="payments_amount">S/ %1$s</string>
+    <string name="payments_to">%1$s a %2$s · %3$s</string>
+    <string name="payments_open_wallet">Abrir %1$s</string>
+    <string name="payments_wallet_unavailable">No pudimos abrir %1$s. Paga con el número mostrado.</string>
+    <string name="payments_status_title">Pagos</string>
+    <string name="payments_edit">Editar</string>
+    <string name="payments_collected">RECAUDADO</string>
+    <string name="payments_count">%1$d de %2$d</string>
+    <string name="payments_players_title">JUGADORES</string>
+    <string name="payments_no_players">Aún no hay jugadores anotados</string>
+    <plurals name="payments_remind">
+        <item quantity="one">Recordar al pendiente</item>
+        <item quantity="other">Recordar a los %1$d pendientes</item>
+    </plurals>
+    <string name="payments_reminder_share">Compartir recordatorio</string>
+    <string name="payments_reminder_text">Recordatorio: %1$s · %2$s · %3$s. Pago por jugador: S/ %4$s. %5$s</string>
+    <string name="payments_refund_confirm">¿Marcar este reembolso como realizado?</string>
+    <string name="payments_pending_confirm">¿Marcar este pago como pendiente?</string>
+    <string name="payments_paid_confirm">¿Confirmar este pago?</string>
+    <string name="payments_confirm">Confirmar</string>
+    <string name="payments_cancel">Cancelar</string>
+    <string name="payments_refund">Reembolso pendiente</string>
+    <string name="payments_confirmed">Pagó</string>
+    <string name="payments_reported">Reportado</string>
+    <string name="payments_pending">Pendiente</string>
+    <string name="payments_reported_toast">Pago reportado</string>
+    <string name="payments_awaiting">Pago por confirmar</string>
+    <string name="payments_copy_number">Copiar número de pago</string>
+    <string name="payments_mark_confirmed">Confirmar pago</string>
+    <string name="payments_mark_pending">Marcar pendiente</string>
+    <string name="payments_refund_settled">Reembolso realizado</string>
+    <string name="payments_refresh">Actualizar pagos</string>
+    <string name="payments_status_error">No pudimos cargar los pagos</string>
+    <string name="payments_showing_cached">Mostramos lo último que cargaste.</string>
+    <string name="payments_report_error">No pudimos reportar tu pago</string>
+    <string name="payments_copied">Número copiado</string>
+    <string name="payments_methods_conflict">No se aceptaron los datos. Revísalos e inténtalo de nuevo.</string>
+    <string name="payments_setup_conflict">El cobro cambió. Revisa los datos.</string>
+    <string name="payments_pay_conflict">No se pudo reportar tu pago. Revisa el partido.</string>
+    <string name="payments_status_conflict">El estado del pago cambió. Actualiza los pagos.</string>
+</resources>

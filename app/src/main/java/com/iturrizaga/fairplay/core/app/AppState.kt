@@ -23,6 +23,8 @@ import com.iturrizaga.fairplay.features.profile.ProfileState
 import com.iturrizaga.fairplay.features.teamarrangement.TeamArrangementState
 
 data class AppState(
+    val paymentReportedId: String? = null,
+    val paymentPreviousFeeWarningId: String? = null,
     val navigation: NavigationState = NavigationState(),
     val auth: AuthState = AuthState(),
     val onboarding: OnboardingState = OnboardingState(),
