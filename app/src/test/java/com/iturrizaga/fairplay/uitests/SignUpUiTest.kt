@@ -59,6 +59,9 @@ class SignUpUiTest : UiTest() {
         fillSignup("profile@example.com")
         completeOnboarding()
         waitFor("Sin conexión")
-        compose.onNodeWithText("Reintentar").assertIsDisplayed()
+        // The fake fails by email, so another one makes the retry work.
+        api.backend.user = api.backend.user.copy(email = "ana@example.com")
+        tap("Reintentar")
+        waitFor("Hola, Ana")
     }
 }
